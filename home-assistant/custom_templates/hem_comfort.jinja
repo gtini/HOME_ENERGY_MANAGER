@@ -1,0 +1,21 @@
+{# La scadenza assoluta sopravvive al riavvio di Home Assistant. #}
+{% macro residuo(stanza, stagione) -%}
+  {% set record = states('input_text.hem_boost_' ~ stanza).split('|') %}
+  {% set consentito = stagione in ['Inverno', 'Estate']
+      and is_state('input_select.hem_modalita_richiesta', stagione)
+      and states('input_select.hem_profilo_richiesto') not in ['Assente', 'Vacanza'] %}
+  {{ [0, (record[1]|int(0) - as_timestamp(now()))|round(0, 'ceil')|int]|max
+     if consentito and record|length == 2 and record[0] == stagione else 0 }}
+{%- endmacro %}
+
+{% macro setpoint(stanza, stagione, notte) -%}
+  {% set suffisso = 'inverno' if stagione == 'Inverno' else 'estate' %}
+  {% set giorno = 'input_number.ct_' ~ suffisso ~ '_' ~ stanza %}
+  {% set ridotto = 'input_number.ct_setpoint_notte' if stagione == 'Inverno'
+      else 'input_number.ct_estate_notte' %}
+  {% set boost = states('input_text.hem_boost_' ~ suffisso)|float(25 if stagione == 'Inverno' else 23) %}
+  {% set valido = boost is not none and (15 <= boost <= 25 if stagione == 'Inverno'
+      else 20 <= boost <= 30) %}
+  {{ boost if residuo(stanza, stagione)|int(0) > 0 and valido
+     else states(ridotto if notte else giorno) }}
+{%- endmacro %}

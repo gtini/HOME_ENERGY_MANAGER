@@ -11,7 +11,7 @@ class States:
  def change(self,k,v):self.set(k,v,self[k].attributes)
  def attr(self,k,a,v):self[k].attributes[a]=v
  def expand(self,es):return [self[e] for e in es if e in self.d]
-st=States();env=jinja2.Environment(undefined=jinja2.StrictUndefined)
+st=States();env=jinja2.Environment(undefined=jinja2.StrictUndefined, loader=jinja2.FileSystemLoader(root/'custom_templates'))
 def ffloat(v,default=0):
  try:return float(v)
  except (ValueError,TypeError):return default
@@ -57,4 +57,68 @@ check('Rilascia con 5 uscite allineate',render(release),'True');st.change('input
 reset();st.change(GP,83);st.change(GM,77);st.change(B,83);check('Soglia guardia configurabile ON',g('off'),'True');st.change(B,77);check('Soglia guardia configurabile OFF',g('on'),'False');st.change(GM,83);check('Configurazione soglie non valida',sense('sensor.ct_controller_guardia_config'),'ERRORE: soglie non valide');check('Soglie invalide: non arresta DAB',allow(D+'|state|off'),'False');
 reset();st.attr(ts[0],'hvac_action','idle');check('Assenza richiesta valida in esercizio normale',sense(N),'True');st.change(O,'on');check('Timer arresto sospeso durante ripristino',sense(N),'False');st.change(O,'off');st.change(G,'on');check('Timer arresto sospeso in dissipazione',sense(N),'False');st.change(G,'off');st.set(N,'on',age=119);check('DAB ritardo 119s',gen(),'ATTESA');st.set(N,'on',age=120);check('DAB arresto dopo 120s',gen(),D+'|state|off');st.attr(ts[1],'hvac_action','heating');check('Nuova richiesta annulla arresto',gen(),'ATTESA');st.change(D,'off');st.change(P,'on');st.attr(ts[1],'hvac_action','idle');st.set(N,'on',age=299);check('PDC ritardo 299s',gen(),'ATTESA');st.set(N,'on',age=300);check('PDC arresto dopo 300s',gen(),P+'|state|off');st.change('input_select.modalita_climatica','Estate');check('Estate non esecutiva',render(op),'False');st.change('input_select.modalita_climatica','Inverno');st.change('input_select.ct_controller_modo','Manuale');check('Manuale non esecutivo',render(op),'False');
 reset();st.change(B,85);st.change(O,'on');st.change(G,'on');st.change(D,'off');st.change(P,'off');st.change('input_text.ct_controller_retry_pdc',P+'|state|on;'+str(int(NOW.timestamp())));check('Pendenti PDC bloccano avvio DAB',pick(),'ATTESA');st.change('input_text.ct_controller_retry_pdc','');check('Ripresa senza cambio modalità',pick(),D+'|state|on');st.change('input_text.ct_controller_retry_dab',D+'|state|on;'+str(int(NOW.timestamp()-10)));check('Cooldown retry 10s',pick(),'ATTESA');st.change('input_text.ct_controller_retry_dab',D+'|state|on;'+str(int(NOW.timestamp()-31)));check('Retry dopo 30s',pick(),D+'|state|on');
-text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text);(root/'test-controller.txt').write_text(text)
+# Regressioni del consolidamento, sui template effettivamente caricati da HA.
+reset()
+retry_pdc = 'input_text.ct_controller_retry_pdc'
+st.change(P, 'on')
+st.change(D, 'off')
+st.change(B, 85)
+st.change(G, 'on')
+st.change(O, 'on')
+st.change(retry_pdc, f'{P}|state|on;{int(NOW.timestamp()-31)};1')
+check('Un comando contrario non sostituisce un feedback pendente', pick(), 'ATTESA')
+st.change(retry_pdc, f'{P}|state|off;{int(NOW.timestamp()-31)};3')
+check('Priorità termica oltre il limite retry ordinario', pick(), P+'|state|off')
+st.change(B, 31)
+st.change(F, 'off')
+st.change(G, 'off')
+st.change(O, 'off')
+st.change(P, 'off')
+st.change(retry_pdc, f'{P}|state|on;{int(NOW.timestamp()-31)};3')
+check('Retry ordinario limitato a tre tentativi', pick(), 'ATTESA')
+confirmed = a['actions'][0]['variables']['confirmed']
+st.change(P, 'on')
+check('Feedback tardivo riconciliato anche dopo tre tentativi', retry_pdc in render(confirmed), True)
+
+reset()
+boost = 'input_text.hem_boost_ingresso'
+st.set('input_select.hem_modalita_richiesta', 'Inverno')
+st.set('input_select.hem_profilo_richiesto', 'Casa')
+saved_now = NOW
+NOW = NOW.replace(hour=22, minute=59, second=59)
+st.set('input_number.ct_inverno_ingresso', 21.5)
+check('Prima delle 23:00 profilo giorno', sense('sensor.ct_controller_profilo'), 'Giorno')
+st.set(boost, f'Inverno|{int(NOW.timestamp())+61}')
+check('Boost individuale sopra il setpoint giorno', prof(), ts[0]+'|temperature|25.0')
+NOW = NOW.replace(hour=23, minute=0, second=0)
+check('Alle 23:00 profilo notte', sense('sensor.ct_controller_profilo'), 'Notte')
+check('Boost resta valido durante il cambio giorno-notte', prof(), ts[0]+'|temperature|25.0')
+st.set('input_select.hem_profilo_richiesto', 'Vacanza')
+check('Vacanza sospende il Boost', prof(), 'ATTESA')
+st.set('input_select.hem_profilo_richiesto', 'Casa')
+NOW = NOW.replace(minute=1, second=0)
+check('Alla scadenza torna il profilo notturno corrente', prof(), 'ATTESA')
+NOW = NOW.replace(hour=4, minute=59, second=59)
+check('Prima delle 05:00 profilo notte', sense('sensor.ct_controller_profilo'), 'Notte')
+NOW = NOW.replace(hour=5, minute=0, second=0)
+check('Alle 05:00 profilo giorno', sense('sensor.ct_controller_profilo'), 'Giorno')
+NOW = saved_now
+
+reset()
+diag = yaml.safe_load((root/'packages/hem_diagnostica.yaml').read_text())
+fault, heartbeat = [entry['state'] for entry in diag['template'][0]['sensor']]
+st.set('sensor.ct_controller_decisione', 'Accumulo')
+st.set('sensor.ct_controller_stato_feedback', 'Nessun comando in attesa')
+st.set('input_text.ct_controller_ultimo_errore', 'Interblocco/dati non validi: Allineamento profilo')
+check('Un evento storico non appare come anomalia attiva', render(fault), 'Nessuna')
+st.change(retry_pdc, f'{P}|state|on;{int(NOW.timestamp()-9)};1')
+check('Timeout attivo dal registro pendente', render(fault), 'Timeout feedback (1)')
+st.change(retry_pdc, '')
+check('Rientro dell’anomalia con feedback riconciliato', render(fault), 'Nessuna')
+st.set('sensor.hem_modalita_effettiva', 'Inverno')
+st.set('input_text.hem_ultimo_ciclo', int(NOW.timestamp()) - 31)
+check('Heartbeat scaduto', render(heartbeat), 'Ciclo dispatcher non recente')
+st.change('input_text.hem_ultimo_ciclo', int(NOW.timestamp()) - 1)
+check('Heartbeat ripristinato', render(heartbeat), 'Ciclo dispatcher recente')
+
+text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text)

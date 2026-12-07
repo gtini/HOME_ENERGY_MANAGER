@@ -1,0 +1,85 @@
+input_text:
+  hem_ultima_anomalia_risolta:
+    name: HEM Ultima anomalia risolta
+    max: 255
+
+template:
+- sensor:
+  - name: HEM Anomalia attiva
+    unique_id: hem_anomalia_attiva
+    default_entity_id: sensor.hem_anomalia_attiva
+    state: >-
+      {% set decisione = states('sensor.ct_controller_decisione') %}
+      {% set profilo = states('sensor.ct_controller_stato_profilo') %}
+      {% set feedback = states('sensor.ct_controller_stato_feedback') %}
+      {% set scaduti = namespace(totale=0) %}
+      {% for helper in [
+        'input_text.ct_controller_retry_dab',
+        'input_text.ct_controller_retry_pdc',
+        'input_text.ct_controller_retry_fan',
+        'input_text.ct_controller_retry_sala',
+        'input_text.ct_controller_retry_camera',
+        'input_text.ct_controller_retry_cucina',
+        'input_text.ct_controller_retry_cameretta',
+        'input_text.ct_controller_retry_studio',
+        'input_text.ct_controller_retry_t1',
+        'input_text.ct_controller_retry_t2',
+        'input_text.ct_controller_retry_t3',
+        'input_text.ct_controller_retry_t4',
+        'input_text.ct_controller_retry_t5'
+      ] %}
+        {% set record = states(helper).split(';') %}
+        {% if record|length >= 2 and '|' in record[0]
+            and ((record|length >= 3 and record[2]|int(1) > 1)
+                 or as_timestamp(now()) - record[1]|int(as_timestamp(now())) >= 8) %}
+          {% set scaduti.totale = scaduti.totale + 1 %}
+        {% endif %}
+      {% endfor %}
+      {% if scaduti.totale > 0 %}
+        Timeout feedback ({{ scaduti.totale }})
+      {% elif is_state('input_select.ct_controller_modo', 'Automatico')
+          and (decisione.startswith('Degradato:') or decisione == 'Interblocco generatori') %}
+        {{ decisione }}
+      {% elif is_state('input_select.ct_controller_modo', 'Automatico')
+          and (profilo == 'Parametri non validi' or ('non validi' in profilo and not profilo.endswith(': 0'))) %}
+        Dati profilo non validi
+      {% elif decisione in ['unknown', 'unavailable'] or feedback in ['unknown', 'unavailable'] %}
+        Diagnostica indisponibile
+      {% else %}
+        Nessuna
+      {% endif %}
+  - name: HEM Supervisione dispatcher
+    unique_id: hem_supervisione_dispatcher
+    default_entity_id: sensor.hem_supervisione_dispatcher
+    state: >-
+      {% set ultimo = states('input_text.hem_ultimo_ciclo') | float(none) %}
+      {% set soglia = [30, states('input_number.ct_timeout_heartbeat') | int(30)] | max %}
+      {% if not is_state('input_select.ct_controller_modo', 'Automatico') %}
+        Manuale
+      {% elif not is_state('sensor.hem_modalita_effettiva', 'Inverno') %}
+        In attesa di configurazione verificata
+      {% elif ultimo is none or as_timestamp(now()) - ultimo > soglia %}
+        Ciclo dispatcher non recente
+      {% else %}
+        Ciclo dispatcher recente
+      {% endif %}
+
+automation:
+- id: hem_registra_anomalia_risolta
+  alias: HEM Registra risoluzione anomalia
+  triggers:
+  - trigger: state
+    entity_id: sensor.hem_anomalia_attiva
+    to: Nessuna
+  conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.from_state.state
+         not in ['unknown', 'unavailable', 'Nessuna', 'Diagnostica indisponibile']
+         and is_state('input_select.ct_controller_modo', 'Automatico') }}
+  actions:
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.hem_ultima_anomalia_risolta
+    data:
+      value: "{{ now().isoformat() ~ ' ' ~ trigger.from_state.state }}"

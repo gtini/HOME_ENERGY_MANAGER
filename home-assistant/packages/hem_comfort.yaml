@@ -1,0 +1,151 @@
+# Le selezioni richieste sono indipendenti dalla modalità v4.6 verificata.
+input_select:
+  hem_modalita_richiesta:
+    name: HEM Modalità richiesta
+    options: [Inverno, Estate, Solo ACS, 'OFF']
+  hem_profilo_richiesto:
+    name: HEM Profilo richiesto
+    options: [Casa, Notte, Assente, Vacanza]
+input_boolean:
+  hem_impostazioni_avanzate:
+    name: HEM Impostazioni avanzate
+    initial: false
+# I campi vuoti usano rispettivamente 25 °C, 23 °C e 60 minuti.
+input_text:
+  hem_boost_inverno:
+    name: HEM Setpoint Boost inverno (°C)
+    max: 5
+  hem_boost_estate:
+    name: HEM Setpoint Boost estate (°C)
+    max: 5
+  hem_boost_durata:
+    name: HEM Durata Boost (minuti)
+    max: 4
+  hem_boost_ingresso:
+    name: HEM Scadenza Boost Ingresso
+    max: 40
+  hem_boost_camera:
+    name: HEM Scadenza Boost Camera
+    max: 40
+  hem_boost_cucina:
+    name: HEM Scadenza Boost Cucina
+    max: 40
+  hem_boost_cameretta:
+    name: HEM Scadenza Boost Cameretta
+    max: 40
+  hem_boost_studio:
+    name: HEM Scadenza Boost Studio
+    max: 40
+
+script:
+  hem_boost:
+    alias: HEM Attiva o annulla Boost
+    mode: queued
+    sequence:
+    - condition: template
+      value_template: "{{ stanza | default('') in ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] }}"
+    - variables:
+        helper: "{{ 'input_text.hem_boost_' ~ stanza }}"
+        stagione: "{{ states('input_select.modalita_climatica') }}"
+        minuti: "{{ states('input_text.hem_boost_durata') | int(60) }}"
+        residuo: >-
+          {% from 'hem_comfort.jinja' import residuo %}
+          {{ residuo(stanza, stagione) | int(0) }}
+    - if: "{{ residuo | int(0) > 0 }}"
+      then:
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ helper }}"
+        data:
+          value: ''
+      else:
+      - condition: template
+        value_template: >-
+          {{ stagione == 'Inverno'
+             and is_state('input_select.hem_modalita_richiesta', 'Inverno')
+             and is_state('input_select.ct_controller_modo', 'Automatico')
+             and is_state('input_boolean.ct_controller_inverno_verificato', 'on')
+             and is_state('input_boolean.ct_controller_v46_pronto', 'on')
+             and states('input_select.hem_profilo_richiesto') in ['Casa', 'Notte']
+             and 5 <= minuti | int(0) <= 180 }}
+      - action: input_text.set_value
+        target:
+          entity_id: "{{ helper }}"
+        data:
+          value: "{{ stagione ~ '|' ~ ((as_timestamp(now()) + minuti | int * 60) | int) }}"
+
+automation:
+- id: hem_annulla_boost_cambio_contesto
+  alias: HEM Annulla Boost al cambio di contesto
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_select.modalita_climatica
+    - input_select.hem_modalita_richiesta
+    from:
+    - Inverno
+    - Estate
+    - Solo ACS
+    - 'OFF'
+  - trigger: state
+    entity_id: input_select.hem_profilo_richiesto
+    to:
+    - Assente
+    - Vacanza
+  actions:
+  - action: input_text.set_value
+    target:
+      entity_id:
+      - input_text.hem_boost_ingresso
+      - input_text.hem_boost_camera
+      - input_text.hem_boost_cucina
+      - input_text.hem_boost_cameretta
+      - input_text.hem_boost_studio
+    data:
+      value: ''
+
+template:
+- sensor:
+  - name: HEM Modalità effettiva
+    unique_id: hem_modalita_effettiva
+    default_entity_id: sensor.hem_modalita_effettiva
+    state: >-
+      {{ 'Inverno' if is_state('input_select.modalita_climatica', 'Inverno')
+         and is_state('input_boolean.ct_controller_inverno_verificato', 'on')
+         and is_state('input_boolean.ct_controller_v46_pronto', 'on')
+         else 'Da verificare' }}
+  - name: HEM Boost Ingresso
+    unique_id: hem_boost_ingresso
+    default_entity_id: sensor.hem_boost_ingresso
+    state: >-
+      {% from 'hem_comfort.jinja' import residuo %}
+      {% set secondi = residuo('ingresso', states('input_select.modalita_climatica')) | int(0) %}
+      {{ ((secondi / 60) | round(0, 'ceil') | int) ~ ' min' if secondi else 'Disattivato' }}
+  - name: HEM Boost Camera
+    unique_id: hem_boost_camera
+    default_entity_id: sensor.hem_boost_camera
+    state: >-
+      {% from 'hem_comfort.jinja' import residuo %}
+      {% set secondi = residuo('camera', states('input_select.modalita_climatica')) | int(0) %}
+      {{ ((secondi / 60) | round(0, 'ceil') | int) ~ ' min' if secondi else 'Disattivato' }}
+  - name: HEM Boost Cucina
+    unique_id: hem_boost_cucina
+    default_entity_id: sensor.hem_boost_cucina
+    state: >-
+      {% from 'hem_comfort.jinja' import residuo %}
+      {% set secondi = residuo('cucina', states('input_select.modalita_climatica')) | int(0) %}
+      {{ ((secondi / 60) | round(0, 'ceil') | int) ~ ' min' if secondi else 'Disattivato' }}
+  - name: HEM Boost Cameretta
+    unique_id: hem_boost_cameretta
+    default_entity_id: sensor.hem_boost_cameretta
+    state: >-
+      {% from 'hem_comfort.jinja' import residuo %}
+      {% set secondi = residuo('cameretta', states('input_select.modalita_climatica')) | int(0) %}
+      {{ ((secondi / 60) | round(0, 'ceil') | int) ~ ' min' if secondi else 'Disattivato' }}
+  - name: HEM Boost Studio
+    unique_id: hem_boost_studio
+    default_entity_id: sensor.hem_boost_studio
+    state: >-
+      {% from 'hem_comfort.jinja' import residuo %}
+      {% set secondi = residuo('studio', states('input_select.modalita_climatica')) | int(0) %}
+      {{ ((secondi / 60) | round(0, 'ceil') | int) ~ ' min' if secondi else 'Disattivato' }}
