@@ -537,78 +537,14 @@ template:
     unique_id: ct_controller_stato_profilo
     default_entity_id: sensor.ct_controller_stato_profilo
     state: |-
-      {% set season = states('input_select.modalita_climatica') %}
-      {% set ts = ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] %}
-      {% set rooms = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
-      {% set nt = states('input_datetime.ct_ora_notte') %}
-      {% set mt = states('input_datetime.ct_ora_mattina') %}
-      {% set timeok = nt|length == 8 and mt|length == 8 and mt < nt %}
-      {% set night = timeok and (is_state('input_select.hem_profilo_richiesto', 'Notte') or now().strftime('%H:%M:%S') >= nt or now().strftime('%H:%M:%S') < mt) %}
-      {% set ready = is_state('input_boolean.ct_controller_profili_pronti','on') and is_state('input_boolean.ct_parametri_inizializzati','on') and is_state('input_boolean.ct_controller_v46_pronto','on') %}
-      {% set n = namespace(cmd='', pending=0, invalid=0, held=0) %}
-      {% set hv = 'heat' if season == 'Inverno' else 'cool' if season == 'Estate' else 'off' %}
-      {% set start = (as_timestamp(now()) // 10)|int % 5 %}
-      {% for i in range(5) %}
-        {% set idx = (i+start)%5 %}{% set e = ts[idx] %}{% set room = rooms[idx] %}
-        {% from 'hem_comfort.jinja' import setpoint %}
-        {% set target = setpoint(room, season, night)|trim|float(none) %}
-        {% set v = state_attr(e,'temperature')|float(none) %}
-        {% set item = '' %}
-        {% if states(e) not in ['heat','cool','off'] or (hv != 'off' and (target is none or not 10 <= target <= 35.5)) %}
-          {% set n.invalid = n.invalid + 1 %}
-        {% elif states(e) != hv %}{% set item = e ~ '|state|' ~ hv %}
-        {% elif hv != 'off' and state_attr(e,'preset_mode') != 'manual' %}{% set item = e ~ '|preset_mode|manual' %}
-        {% elif hv != 'off' and (v is none or (v-target)|abs > 0.11) %}{% set item = e ~ '|temperature|' ~ target %}
-        {% endif %}
-        {% if item %}
-          {% set n.pending = n.pending + 1 %}
-          {% if not (is_number(states('sensor.ct_puffer300_alto')) and 0 <= states('sensor.ct_puffer300_alto')|float <= 100 and (is_state('binary_sensor.ct_controller_guardia_termica','off') or (expand(['switch.inim_smartliving_conv_sala', 'switch.inim_smartliving_conv_camera', 'switch.inim_smartliving_conv_cucina', 'switch.inim_smartliving_conv_cameretta', 'switch.inim_smartliving_conv_studio'])|selectattr('state','eq','on')|list|count == 5 and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_abil_convettori','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('input_boolean.ct_controller_override_fan','on')))) %}
-            {% set n.held = n.held + 1 %}
-          {% elif not n.cmd %}
-            {% set r = states({'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'}[e]).split(';') %}
-            {% if not (r|length >= 2 and r[0] == item and as_timestamp(now()) - r[1]|float(0) < 30) %}{% set n.cmd = item %}{% endif %}
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-      {{ 'Parametri non validi' if not ready or not timeok else 'Attesa carico dissipazione' if n.held else ('Da allineare: ' ~ n.pending ~ ', non validi: ' ~ n.invalid) if n.pending or n.invalid else 'Allineato' }}
+      {% from 'hem_profili.jinja' import profilo %}
+      {{ profilo('stato') }}
   - name: CT Prossimo comando profilo
     unique_id: ct_controller_comando_profilo
     default_entity_id: sensor.ct_controller_comando_profilo
     state: |-
-      {% set season = states('input_select.modalita_climatica') %}
-      {% set ts = ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] %}
-      {% set rooms = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
-      {% set nt = states('input_datetime.ct_ora_notte') %}
-      {% set mt = states('input_datetime.ct_ora_mattina') %}
-      {% set timeok = nt|length == 8 and mt|length == 8 and mt < nt %}
-      {% set night = timeok and (is_state('input_select.hem_profilo_richiesto', 'Notte') or now().strftime('%H:%M:%S') >= nt or now().strftime('%H:%M:%S') < mt) %}
-      {% set ready = is_state('input_boolean.ct_controller_profili_pronti','on') and is_state('input_boolean.ct_parametri_inizializzati','on') and is_state('input_boolean.ct_controller_v46_pronto','on') %}
-      {% set n = namespace(cmd='', pending=0, invalid=0, held=0) %}
-      {% set hv = 'heat' if season == 'Inverno' else 'cool' if season == 'Estate' else 'off' %}
-      {% set start = (as_timestamp(now()) // 10)|int % 5 %}
-      {% for i in range(5) %}
-        {% set idx = (i+start)%5 %}{% set e = ts[idx] %}{% set room = rooms[idx] %}
-        {% from 'hem_comfort.jinja' import setpoint %}
-        {% set target = setpoint(room, season, night)|trim|float(none) %}
-        {% set v = state_attr(e,'temperature')|float(none) %}
-        {% set item = '' %}
-        {% if states(e) not in ['heat','cool','off'] or (hv != 'off' and (target is none or not 10 <= target <= 35.5)) %}
-          {% set n.invalid = n.invalid + 1 %}
-        {% elif states(e) != hv %}{% set item = e ~ '|state|' ~ hv %}
-        {% elif hv != 'off' and state_attr(e,'preset_mode') != 'manual' %}{% set item = e ~ '|preset_mode|manual' %}
-        {% elif hv != 'off' and (v is none or (v-target)|abs > 0.11) %}{% set item = e ~ '|temperature|' ~ target %}
-        {% endif %}
-        {% if item %}
-          {% set n.pending = n.pending + 1 %}
-          {% if not (is_number(states('sensor.ct_puffer300_alto')) and 0 <= states('sensor.ct_puffer300_alto')|float <= 100 and (is_state('binary_sensor.ct_controller_guardia_termica','off') or (expand(['switch.inim_smartliving_conv_sala', 'switch.inim_smartliving_conv_camera', 'switch.inim_smartliving_conv_cucina', 'switch.inim_smartliving_conv_cameretta', 'switch.inim_smartliving_conv_studio'])|selectattr('state','eq','on')|list|count == 5 and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_abil_convettori','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('input_boolean.ct_controller_override_fan','on')))) %}
-            {% set n.held = n.held + 1 %}
-          {% elif not n.cmd %}
-            {% set r = states({'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'}[e]).split(';') %}
-            {% if not (r|length >= 2 and r[0] == item and as_timestamp(now()) - r[1]|float(0) < 30) %}{% set n.cmd = item %}{% endif %}
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-      {{ n.cmd if ready and timeok and n.cmd else 'ATTESA' }}
+      {% from 'hem_profili.jinja' import profilo %}
+      {{ profilo('comando') }}
   - name: CT Assenza richiesta secondi
     unique_id: ct_controller_idle_s
     default_entity_id: sensor.ct_controller_idle_s
@@ -637,15 +573,7 @@ template:
   - name: CT Stato comunicazione uscite
     unique_id: ct_controller_stato_feedback
     default_entity_id: sensor.ct_controller_stato_feedback
-    state: '{% set m={''switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'': ''input_text.ct_controller_retry_dab'',
-      ''switch.inim_smartliving_pompa_di_calore'': ''input_text.ct_controller_retry_pdc'', ''switch.inim_smartliving_abil_convettori'':
-      ''input_text.ct_controller_retry_fan'', ''switch.inim_smartliving_conv_sala'': ''input_text.ct_controller_retry_sala'',
-      ''switch.inim_smartliving_conv_camera'': ''input_text.ct_controller_retry_camera'', ''switch.inim_smartliving_conv_cucina'':
-      ''input_text.ct_controller_retry_cucina'', ''switch.inim_smartliving_conv_cameretta'': ''input_text.ct_controller_retry_cameretta'',
-      ''switch.inim_smartliving_conv_studio'': ''input_text.ct_controller_retry_studio'', ''climate.inim_smartliving_thermostat_1'':
-      ''input_text.ct_controller_retry_t1'', ''climate.inim_smartliving_thermostat_2'': ''input_text.ct_controller_retry_t2'',
-      ''climate.inim_smartliving_thermostat_3'': ''input_text.ct_controller_retry_t3'', ''climate.inim_smartliving_thermostat_4'':
-      ''input_text.ct_controller_retry_t4'', ''climate.inim_smartliving_thermostat_5'': ''input_text.ct_controller_retry_t5''}
+    state: '{% from ''hem_mappa.jinja'' import feedback_mappa %}{% set mappa_feedback = namespace(valori={}) %}{% set _ = feedback_mappa(mappa_feedback) %}{% set m=mappa_feedback.valori
       %}{% set n=namespace(pending=[]) %}{% for e,h in m.items() %}{% set r=states(h).split('';'') %}{% if r|length>=2 and
       ''|'' in r[0] %}{% set n.pending=n.pending+[e.split(''.'')[-1]] %}{% endif %}{% endfor %}{{ ''Feedback in attesa: ''
       ~ n.pending|join('', '') if n.pending else ''Nessun comando in attesa'' }}'
@@ -653,46 +581,14 @@ template:
     unique_id: ct_controller_comando_override
     default_entity_id: sensor.ct_controller_comando_override
     state: |-
-      {% set gon=states('input_number.ct_guardia_puffer_on')|float(none) %}{% set goff=states('input_number.ct_guardia_puffer_off')|float(none) %}{% set gc=gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}{% set p=states('sensor.ct_puffer300_alto')|float(none) %}{% set pgood=p is not none and 0 <= p <= 100 %}
-      {% set fm={'switch.inim_smartliving_conv_sala': 'climate.inim_smartliving_thermostat_1', 'switch.inim_smartliving_conv_camera': 'climate.inim_smartliving_thermostat_2', 'switch.inim_smartliving_conv_cucina': 'climate.inim_smartliving_thermostat_3', 'switch.inim_smartliving_conv_cameretta': 'climate.inim_smartliving_thermostat_4', 'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'} %}{% set rr={'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'} %}
-      {% set owner=is_state('input_boolean.ct_controller_override_fan','on') %}{% set active=pgood and gc and (p >= gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}
-      {% set n=namespace(cmd='',pending=0,invalid=0,on=0) %}
-      {% set start=(as_timestamp(now())//10)|int % 5 %}
-      {% set fs=fm.keys()|list %}
-      {% for i in range(5) %}
-        {% set e=fs[(i+start)%5] %}{% set t=fm[e] %}{% set v=state_attr(t,'hvac_action') %}{% set temp=state_attr(t,'current_temperature')|float(none) %}
-        {% set valid=states(t)=='heat' and v in ['heating','idle','off'] and temp is not none and 0 <= temp <= 50 %}
-        {% set desired='on' if active or v=='heating' else 'off' %}
-        {% if states(e)=='on' %}{% set n.on=n.on+1 %}{% endif %}
-        {% if states(e) not in ['on','off'] or (not active and not valid) %}{% set n.invalid=n.invalid+1 %}
-        {% elif states(e)!=desired %}
-          {% set n.pending=n.pending+1 %}{% set item=e ~ '|state|' ~ desired %}{% set r=states(rr[e]).split(';') %}
-          {% if not n.cmd and not (r|length>=2 and r[0]==item and as_timestamp(now())-r[1]|float(0)<30) %}{% set n.cmd=item %}{% endif %}
-        {% endif %}
-      {% endfor %}
-      {{ n.cmd if owner and pgood and gc and (active and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('switch.inim_smartliving_abil_convettori','on') or (not active and is_state('binary_sensor.ct_controller_guardia_termica','off'))) and n.cmd else 'ATTESA' }}
+      {% from 'hem_dissipazione.jinja' import dissipazione %}
+      {{ dissipazione('comando') }}
   - name: CT Stato override fancoil
     unique_id: ct_controller_stato_override
     default_entity_id: sensor.ct_controller_stato_override
     state: |-
-      {% set gon=states('input_number.ct_guardia_puffer_on')|float(none) %}{% set goff=states('input_number.ct_guardia_puffer_off')|float(none) %}{% set gc=gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}{% set p=states('sensor.ct_puffer300_alto')|float(none) %}{% set pgood=p is not none and 0 <= p <= 100 %}
-      {% set fm={'switch.inim_smartliving_conv_sala': 'climate.inim_smartliving_thermostat_1', 'switch.inim_smartliving_conv_camera': 'climate.inim_smartliving_thermostat_2', 'switch.inim_smartliving_conv_cucina': 'climate.inim_smartliving_thermostat_3', 'switch.inim_smartliving_conv_cameretta': 'climate.inim_smartliving_thermostat_4', 'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'} %}{% set rr={'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'} %}
-      {% set owner=is_state('input_boolean.ct_controller_override_fan','on') %}{% set active=pgood and gc and (p >= gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}
-      {% set n=namespace(cmd='',pending=0,invalid=0,on=0) %}
-      {% set start=(as_timestamp(now())//10)|int % 5 %}
-      {% set fs=fm.keys()|list %}
-      {% for i in range(5) %}
-        {% set e=fs[(i+start)%5] %}{% set t=fm[e] %}{% set v=state_attr(t,'hvac_action') %}{% set temp=state_attr(t,'current_temperature')|float(none) %}
-        {% set valid=states(t)=='heat' and v in ['heating','idle','off'] and temp is not none and 0 <= temp <= 50 %}
-        {% set desired='on' if active or v=='heating' else 'off' %}
-        {% if states(e)=='on' %}{% set n.on=n.on+1 %}{% endif %}
-        {% if states(e) not in ['on','off'] or (not active and not valid) %}{% set n.invalid=n.invalid+1 %}
-        {% elif states(e)!=desired %}
-          {% set n.pending=n.pending+1 %}{% set item=e ~ '|state|' ~ desired %}{% set r=states(rr[e]).split(';') %}
-          {% if not n.cmd and not (r|length>=2 and r[0]==item and as_timestamp(now())-r[1]|float(0)<30) %}{% set n.cmd=item %}{% endif %}
-        {% endif %}
-      {% endfor %}
-      {{ 'Dissipazione: ' ~ n.on ~ '/5 ON' if active else ('Ripristino: ' ~ n.pending ~ ' da riallineare, ' ~ n.invalid ~ ' non validi') if owner else 'Regolazione Inim' }}
+      {% from 'hem_dissipazione.jinja' import dissipazione %}
+      {{ dissipazione('stato') }}
   - name: CT Configurazione guardia
     unique_id: ct_controller_guardia_config
     default_entity_id: sensor.ct_controller_guardia_config
@@ -714,15 +610,7 @@ automation:
       }}'
   actions:
   - variables:
-      confirmed: '{% set rr={''switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'': ''input_text.ct_controller_retry_dab'',
-        ''switch.inim_smartliving_pompa_di_calore'': ''input_text.ct_controller_retry_pdc'', ''switch.inim_smartliving_abil_convettori'':
-        ''input_text.ct_controller_retry_fan'', ''switch.inim_smartliving_conv_sala'': ''input_text.ct_controller_retry_sala'',
-        ''switch.inim_smartliving_conv_camera'': ''input_text.ct_controller_retry_camera'', ''switch.inim_smartliving_conv_cucina'':
-        ''input_text.ct_controller_retry_cucina'', ''switch.inim_smartliving_conv_cameretta'': ''input_text.ct_controller_retry_cameretta'',
-        ''switch.inim_smartliving_conv_studio'': ''input_text.ct_controller_retry_studio'', ''climate.inim_smartliving_thermostat_1'':
-        ''input_text.ct_controller_retry_t1'', ''climate.inim_smartliving_thermostat_2'': ''input_text.ct_controller_retry_t2'',
-        ''climate.inim_smartliving_thermostat_3'': ''input_text.ct_controller_retry_t3'', ''climate.inim_smartliving_thermostat_4'':
-        ''input_text.ct_controller_retry_t4'', ''climate.inim_smartliving_thermostat_5'': ''input_text.ct_controller_retry_t5''}
+      confirmed: '{% from ''hem_mappa.jinja'' import feedback_mappa %}{% set mappa_feedback = namespace(valori={}) %}{% set _ = feedback_mappa(mappa_feedback) %}{% set rr=mappa_feedback.valori
         %}{% set n=namespace(items=[]) %}{% for e,h in rr.items() %}{% set r=states(h).split('';'') %}{% if r|length>=2 and
         ''|'' in r[0] %}{% set s=r[0].split(''|'') %}{% if s|length==3 and (states(e)==s[2] if s[1]==''state'' else state_attr(e,s[1])==s[2]
         if s[1]==''preset_mode'' else is_number(state_attr(e,s[1])) and (state_attr(e,s[1])|float-s[2]|float)|abs<=0.11) %}{%
@@ -744,24 +632,8 @@ automation:
       target:
         entity_id: input_boolean.ct_controller_override_fan
   - if: |-
-      {% set gon=states('input_number.ct_guardia_puffer_on')|float(none) %}{% set goff=states('input_number.ct_guardia_puffer_off')|float(none) %}{% set gc=gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}{% set p=states('sensor.ct_puffer300_alto')|float(none) %}{% set pgood=p is not none and 0 <= p <= 100 %}
-      {% set fm={'switch.inim_smartliving_conv_sala': 'climate.inim_smartliving_thermostat_1', 'switch.inim_smartliving_conv_camera': 'climate.inim_smartliving_thermostat_2', 'switch.inim_smartliving_conv_cucina': 'climate.inim_smartliving_thermostat_3', 'switch.inim_smartliving_conv_cameretta': 'climate.inim_smartliving_thermostat_4', 'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'} %}{% set rr={'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'} %}
-      {% set owner=is_state('input_boolean.ct_controller_override_fan','on') %}{% set active=pgood and gc and (p >= gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}
-      {% set n=namespace(cmd='',pending=0,invalid=0,on=0) %}
-      {% set start=(as_timestamp(now())//10)|int % 5 %}
-      {% set fs=fm.keys()|list %}
-      {% for i in range(5) %}
-        {% set e=fs[(i+start)%5] %}{% set t=fm[e] %}{% set v=state_attr(t,'hvac_action') %}{% set temp=state_attr(t,'current_temperature')|float(none) %}
-        {% set valid=states(t)=='heat' and v in ['heating','idle','off'] and temp is not none and 0 <= temp <= 50 %}
-        {% set desired='on' if active or v=='heating' else 'off' %}
-        {% if states(e)=='on' %}{% set n.on=n.on+1 %}{% endif %}
-        {% if states(e) not in ['on','off'] or (not active and not valid) %}{% set n.invalid=n.invalid+1 %}
-        {% elif states(e)!=desired %}
-          {% set n.pending=n.pending+1 %}{% set item=e ~ '|state|' ~ desired %}{% set r=states(rr[e]).split(';') %}
-          {% if not n.cmd and not (r|length>=2 and r[0]==item and as_timestamp(now())-r[1]|float(0)<30) %}{% set n.cmd=item %}{% endif %}
-        {% endif %}
-      {% endfor %}
-      {% set pending=namespace(count=0) %}{% for e,h in rr.items() if e in fm or e in fm.values() %}{% if '|' in states(h) %}{% set pending.count=pending.count+1 %}{% endif %}{% endfor %}{{ pending.count==0 and owner and pgood and gc and not active and is_state('binary_sensor.ct_controller_guardia_termica','off') and n.pending==0 and n.invalid==0 and is_state('sensor.ct_controller_stato_profilo','Allineato') }}
+      {% from 'hem_dissipazione.jinja' import dissipazione %}
+      {{ dissipazione('rilascio') }}
     then:
     - action: input_boolean.turn_off
       target:
@@ -771,69 +643,13 @@ automation:
         {% from 'hem_energia.jinja' import strategia %}
         {{ strategia('command') }}
       profile_cmd: |-
-        {% set season = states('input_select.modalita_climatica') %}
-        {% set ts = ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] %}
-        {% set rooms = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
-        {% set nt = states('input_datetime.ct_ora_notte') %}
-        {% set mt = states('input_datetime.ct_ora_mattina') %}
-        {% set timeok = nt|length == 8 and mt|length == 8 and mt < nt %}
-        {% set night = timeok and (is_state('input_select.hem_profilo_richiesto', 'Notte') or now().strftime('%H:%M:%S') >= nt or now().strftime('%H:%M:%S') < mt) %}
-        {% set ready = is_state('input_boolean.ct_controller_profili_pronti','on') and is_state('input_boolean.ct_parametri_inizializzati','on') and is_state('input_boolean.ct_controller_v46_pronto','on') %}
-        {% set n = namespace(cmd='', pending=0, invalid=0, held=0) %}
-        {% set hv = 'heat' if season == 'Inverno' else 'cool' if season == 'Estate' else 'off' %}
-        {% set start = (as_timestamp(now()) // 10)|int % 5 %}
-        {% for i in range(5) %}
-          {% set idx = (i+start)%5 %}{% set e = ts[idx] %}{% set room = rooms[idx] %}
-          {% from 'hem_comfort.jinja' import setpoint %}
-          {% set target = setpoint(room, season, night)|trim|float(none) %}
-          {% set v = state_attr(e,'temperature')|float(none) %}
-          {% set item = '' %}
-          {% if states(e) not in ['heat','cool','off'] or (hv != 'off' and (target is none or not 10 <= target <= 35.5)) %}
-            {% set n.invalid = n.invalid + 1 %}
-          {% elif states(e) != hv %}{% set item = e ~ '|state|' ~ hv %}
-          {% elif hv != 'off' and state_attr(e,'preset_mode') != 'manual' %}{% set item = e ~ '|preset_mode|manual' %}
-          {% elif hv != 'off' and (v is none or (v-target)|abs > 0.11) %}{% set item = e ~ '|temperature|' ~ target %}
-          {% endif %}
-          {% if item %}
-            {% set n.pending = n.pending + 1 %}
-            {% if not (is_number(states('sensor.ct_puffer300_alto')) and 0 <= states('sensor.ct_puffer300_alto')|float <= 100 and (is_state('binary_sensor.ct_controller_guardia_termica','off') or (expand(['switch.inim_smartliving_conv_sala', 'switch.inim_smartliving_conv_camera', 'switch.inim_smartliving_conv_cucina', 'switch.inim_smartliving_conv_cameretta', 'switch.inim_smartliving_conv_studio'])|selectattr('state','eq','on')|list|count == 5 and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_abil_convettori','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('input_boolean.ct_controller_override_fan','on')))) %}
-              {% set n.held = n.held + 1 %}
-            {% elif not n.cmd %}
-              {% set r = states({'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'}[e]).split(';') %}
-              {% if not (r|length >= 2 and r[0] == item and as_timestamp(now()) - r[1]|float(0) < 30) %}{% set n.cmd = item %}{% endif %}
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-        {{ n.cmd if ready and timeok and n.cmd else 'ATTESA' }}
+        {% from 'hem_profili.jinja' import profilo %}
+        {{ profilo('comando') }}
       fan_cmd: |-
-        {% set gon=states('input_number.ct_guardia_puffer_on')|float(none) %}{% set goff=states('input_number.ct_guardia_puffer_off')|float(none) %}{% set gc=gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}{% set p=states('sensor.ct_puffer300_alto')|float(none) %}{% set pgood=p is not none and 0 <= p <= 100 %}
-        {% set fm={'switch.inim_smartliving_conv_sala': 'climate.inim_smartliving_thermostat_1', 'switch.inim_smartliving_conv_camera': 'climate.inim_smartliving_thermostat_2', 'switch.inim_smartliving_conv_cucina': 'climate.inim_smartliving_thermostat_3', 'switch.inim_smartliving_conv_cameretta': 'climate.inim_smartliving_thermostat_4', 'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'} %}{% set rr={'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab', 'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc', 'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan', 'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala', 'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera', 'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina', 'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta', 'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio', 'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1', 'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2', 'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3', 'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4', 'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'} %}
-        {% set owner=is_state('input_boolean.ct_controller_override_fan','on') %}{% set active=pgood and gc and (p >= gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}
-        {% set n=namespace(cmd='',pending=0,invalid=0,on=0) %}
-        {% set start=(as_timestamp(now())//10)|int % 5 %}
-        {% set fs=fm.keys()|list %}
-        {% for i in range(5) %}
-          {% set e=fs[(i+start)%5] %}{% set t=fm[e] %}{% set v=state_attr(t,'hvac_action') %}{% set temp=state_attr(t,'current_temperature')|float(none) %}
-          {% set valid=states(t)=='heat' and v in ['heating','idle','off'] and temp is not none and 0 <= temp <= 50 %}
-          {% set desired='on' if active or v=='heating' else 'off' %}
-          {% if states(e)=='on' %}{% set n.on=n.on+1 %}{% endif %}
-          {% if states(e) not in ['on','off'] or (not active and not valid) %}{% set n.invalid=n.invalid+1 %}
-          {% elif states(e)!=desired %}
-            {% set n.pending=n.pending+1 %}{% set item=e ~ '|state|' ~ desired %}{% set r=states(rr[e]).split(';') %}
-            {% if not n.cmd and not (r|length>=2 and r[0]==item and as_timestamp(now())-r[1]|float(0)<30) %}{% set n.cmd=item %}{% endif %}
-          {% endif %}
-        {% endfor %}
-        {{ n.cmd if owner and pgood and gc and (active and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('switch.inim_smartliving_abil_convettori','on') or (not active and is_state('binary_sensor.ct_controller_guardia_termica','off'))) and n.cmd else 'ATTESA' }}
+        {% from 'hem_dissipazione.jinja' import dissipazione %}
+        {{ dissipazione('comando') }}
   - variables:
-      cmd: '{% set m={''switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'': ''input_text.ct_controller_retry_dab'',
-        ''switch.inim_smartliving_pompa_di_calore'': ''input_text.ct_controller_retry_pdc'', ''switch.inim_smartliving_abil_convettori'':
-        ''input_text.ct_controller_retry_fan'', ''switch.inim_smartliving_conv_sala'': ''input_text.ct_controller_retry_sala'',
-        ''switch.inim_smartliving_conv_camera'': ''input_text.ct_controller_retry_camera'', ''switch.inim_smartliving_conv_cucina'':
-        ''input_text.ct_controller_retry_cucina'', ''switch.inim_smartliving_conv_cameretta'': ''input_text.ct_controller_retry_cameretta'',
-        ''switch.inim_smartliving_conv_studio'': ''input_text.ct_controller_retry_studio'', ''climate.inim_smartliving_thermostat_1'':
-        ''input_text.ct_controller_retry_t1'', ''climate.inim_smartliving_thermostat_2'': ''input_text.ct_controller_retry_t2'',
-        ''climate.inim_smartliving_thermostat_3'': ''input_text.ct_controller_retry_t3'', ''climate.inim_smartliving_thermostat_4'':
-        ''input_text.ct_controller_retry_t4'', ''climate.inim_smartliving_thermostat_5'': ''input_text.ct_controller_retry_t5''}
+      cmd: '{% from ''hem_mappa.jinja'' import feedback_mappa %}{% set mappa_feedback = namespace(valori={}) %}{% set _ = feedback_mappa(mappa_feedback) %}{% set m=mappa_feedback.valori
         %}{% set n=namespace(cmd='''') %}{% for cmd in [output_cmd,fan_cmd,profile_cmd] %}{% if not n.cmd and ''|'' in cmd
         %}{% set s=cmd.split(''|'') %}{% set e=s[0] %}{% set r=states(m[e]).split('';'') %}{% set blocked=namespace(v=r|length>=2 and ''|'' in r[0]
         and (r[0]!=cmd or as_timestamp(now())-r[1]|float(0)<30 or (r|length>=3 and r[2]|int(1)>=3
@@ -865,18 +681,10 @@ automation:
       - condition: template
         value_template: |-
           {% set gon=states('input_number.ct_guardia_puffer_on')|float(none) %}{% set goff=states('input_number.ct_guardia_puffer_off')|float(none) %}{% set gc=gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}{% set p=states('sensor.ct_puffer300_alto')|float(none) %}{% set pgood=p is not none and 0 <= p <= 100 %}
-          {% set active=pgood and gc and (p>=gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}{% set safe=pgood and gc and not active and is_state('binary_sensor.ct_controller_guardia_termica','off') %}{% set fm={'switch.inim_smartliving_conv_sala': 'climate.inim_smartliving_thermostat_1', 'switch.inim_smartliving_conv_camera': 'climate.inim_smartliving_thermostat_2', 'switch.inim_smartliving_conv_cucina': 'climate.inim_smartliving_thermostat_3', 'switch.inim_smartliving_conv_cameretta': 'climate.inim_smartliving_thermostat_4', 'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'} %}{% set t=fm.get(e) %}{% set demand=state_attr(t,'hvac_action') if t else none %}{% set rt=state_attr(t,'current_temperature')|float(none) if t else none %}
+          {% set active=pgood and gc and (p>=gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}{% set safe=pgood and gc and not active and is_state('binary_sensor.ct_controller_guardia_termica','off') %}{% from 'hem_mappa.jinja' import fancoil_mappa %}{% set mappa_fancoil = namespace(valori={}) %}{% set _ = fancoil_mappa(mappa_fancoil) %}{% set fm=mappa_fancoil.valori %}{% set t=fm.get(e) %}{% set demand=state_attr(t,'hvac_action') if t else none %}{% set rt=state_attr(t,'current_temperature')|float(none) if t else none %}
           {{ (e in ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] and field in ['state','preset_mode','temperature'] and (safe or (active and (expand(['switch.inim_smartliving_conv_sala', 'switch.inim_smartliving_conv_camera', 'switch.inim_smartliving_conv_cucina', 'switch.inim_smartliving_conv_cameretta', 'switch.inim_smartliving_conv_studio'])|selectattr('state','eq','on')|list|count == 5 and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_abil_convettori','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('input_boolean.ct_controller_override_fan','on'))))) or (e=='switch.inim_smartliving_pompa_di_calore' and field=='state' and (v=='off' or (v=='on' and safe and is_state('input_boolean.ct_controller_override_fan','off') and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off') and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','heat')))) or (e=='switch.ripostiglio_controllo_puffer_300l_circolatore_puffer' and field=='state' and ((v=='on' and pgood and gc and is_state('switch.inim_smartliving_pompa_di_calore','off')) or (v=='off' and safe and is_state('input_boolean.ct_controller_override_fan','off')))) or (e=='switch.inim_smartliving_abil_convettori' and field=='state' and (v=='on' or (v=='off' and safe and is_state('input_boolean.ct_controller_override_fan','off')))) or (e in fm and field=='state' and is_state('input_boolean.ct_controller_override_fan','on') and ((active and v=='on' and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('switch.inim_smartliving_abil_convettori','on')) or (safe and states(t)=='heat' and rt is not none and 0 <= rt <= 50 and demand in ['heating','idle','off'] and v==('on' if demand=='heating' else 'off')))) }}
       - variables:
-          registro: '{{ {''switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'': ''input_text.ct_controller_retry_dab'',
-            ''switch.inim_smartliving_pompa_di_calore'': ''input_text.ct_controller_retry_pdc'', ''switch.inim_smartliving_abil_convettori'':
-            ''input_text.ct_controller_retry_fan'', ''switch.inim_smartliving_conv_sala'': ''input_text.ct_controller_retry_sala'',
-            ''switch.inim_smartliving_conv_camera'': ''input_text.ct_controller_retry_camera'', ''switch.inim_smartliving_conv_cucina'':
-            ''input_text.ct_controller_retry_cucina'', ''switch.inim_smartliving_conv_cameretta'': ''input_text.ct_controller_retry_cameretta'',
-            ''switch.inim_smartliving_conv_studio'': ''input_text.ct_controller_retry_studio'', ''climate.inim_smartliving_thermostat_1'':
-            ''input_text.ct_controller_retry_t1'', ''climate.inim_smartliving_thermostat_2'': ''input_text.ct_controller_retry_t2'',
-            ''climate.inim_smartliving_thermostat_3'': ''input_text.ct_controller_retry_t3'', ''climate.inim_smartliving_thermostat_4'':
-            ''input_text.ct_controller_retry_t4'', ''climate.inim_smartliving_thermostat_5'': ''input_text.ct_controller_retry_t5''}[e]
+          registro: '{% from ''hem_mappa.jinja'' import feedback_mappa %}{% set mappa_feedback = namespace(valori={}) %}{% set _ = feedback_mappa(mappa_feedback) %}{{ mappa_feedback.valori[e]
             }}'
       - action: input_text.set_value
         target:

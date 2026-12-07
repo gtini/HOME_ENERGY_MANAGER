@@ -1,0 +1,28 @@
+{# Mappature esistenti della baseline. Ingresso–Sala richiede verifica fisica. #}
+{% macro feedback_mappa(mappa) -%}
+  {% set mappa.valori = {
+    'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer': 'input_text.ct_controller_retry_dab',
+    'switch.inim_smartliving_pompa_di_calore': 'input_text.ct_controller_retry_pdc',
+    'switch.inim_smartliving_abil_convettori': 'input_text.ct_controller_retry_fan',
+    'switch.inim_smartliving_conv_sala': 'input_text.ct_controller_retry_sala',
+    'switch.inim_smartliving_conv_camera': 'input_text.ct_controller_retry_camera',
+    'switch.inim_smartliving_conv_cucina': 'input_text.ct_controller_retry_cucina',
+    'switch.inim_smartliving_conv_cameretta': 'input_text.ct_controller_retry_cameretta',
+    'switch.inim_smartliving_conv_studio': 'input_text.ct_controller_retry_studio',
+    'climate.inim_smartliving_thermostat_1': 'input_text.ct_controller_retry_t1',
+    'climate.inim_smartliving_thermostat_2': 'input_text.ct_controller_retry_t2',
+    'climate.inim_smartliving_thermostat_3': 'input_text.ct_controller_retry_t3',
+    'climate.inim_smartliving_thermostat_4': 'input_text.ct_controller_retry_t4',
+    'climate.inim_smartliving_thermostat_5': 'input_text.ct_controller_retry_t5'
+  } %}
+{%- endmacro %}
+
+{% macro fancoil_mappa(mappa) -%}
+  {% set mappa.valori = {
+    'switch.inim_smartliving_conv_sala': 'climate.inim_smartliving_thermostat_1',
+    'switch.inim_smartliving_conv_camera': 'climate.inim_smartliving_thermostat_2',
+    'switch.inim_smartliving_conv_cucina': 'climate.inim_smartliving_thermostat_3',
+    'switch.inim_smartliving_conv_cameretta': 'climate.inim_smartliving_thermostat_4',
+    'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'
+  } %}
+{%- endmacro %}

@@ -1,0 +1,73 @@
+{% from 'hem_comfort.jinja' import setpoint %}
+{% from 'hem_mappa.jinja' import feedback_mappa, fancoil_mappa %}
+
+{% macro profilo(campo) %}
+  {% set stagione = states('input_select.modalita_climatica') %}
+  {% set mappa_fan = namespace(valori={}) %}
+  {% set mappa_feedback = namespace(valori={}) %}
+  {% set _ = fancoil_mappa(mappa_fan) %}
+  {% set _ = feedback_mappa(mappa_feedback) %}
+  {% set termostati = mappa_fan.valori.values() | list %}
+  {% set stanze = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
+  {% set notte_da = states('input_datetime.ct_ora_notte') %}
+  {% set giorno_da = states('input_datetime.ct_ora_mattina') %}
+  {% set orari_validi = notte_da|length == 8 and giorno_da|length == 8 and giorno_da < notte_da %}
+  {% if not orari_validi or not is_state('input_boolean.ct_controller_profili_pronti', 'on')
+      or not is_state('input_boolean.ct_parametri_inizializzati', 'on')
+      or not is_state('input_boolean.ct_controller_v46_pronto', 'on') %}
+    {{ 'Parametri non validi' if campo == 'stato' else 'ATTESA' }}
+  {% else %}
+    {% set ora = now().strftime('%H:%M:%S') %}
+    {% set notte = is_state('input_select.hem_profilo_richiesto', 'Notte') or ora >= notte_da or ora < giorno_da %}
+    {% set modo = 'heat' if stagione == 'Inverno' else 'cool' if stagione == 'Estate' else 'off' %}
+    {% set temperatura_puffer = states('sensor.ct_puffer300_alto') | float(none) %}
+    {% set carico_confermato = is_state('input_boolean.ct_controller_override_fan', 'on')
+        and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer', 'on')
+        and is_state('switch.inim_smartliving_abil_convettori', 'on')
+        and is_state('switch.inim_smartliving_pompa_di_calore', 'off')
+        and expand(mappa_fan.valori.keys() | list) | selectattr('state','eq','on') | list | count == 5 %}
+    {% set regolazione = temperatura_puffer is not none and 0 <= temperatura_puffer <= 100
+        and (is_state('binary_sensor.ct_controller_guardia_termica', 'off') or carico_confermato) %}
+    {% set esito = namespace(comando='', da_allineare=0, invalidi=0, sospesi=0) %}
+    {% set inizio = (as_timestamp(now()) // 10) | int % 5 %}
+    {% for indice in range(5) %}
+      {% set posizione = (indice + inizio) % 5 %}
+      {% set termostato = termostati[posizione] %}
+      {% set atteso = setpoint(stanze[posizione], stagione, notte) | trim | float(none) %}
+      {% set corrente = state_attr(termostato, 'temperature') | float(none) %}
+      {% set comando = '' %}
+      {% if states(termostato) not in ['heat', 'cool', 'off']
+          or (modo != 'off' and (atteso is none or not 10 <= atteso <= 35.5)) %}
+        {% set esito.invalidi = esito.invalidi + 1 %}
+      {% elif not is_state(termostato, modo) %}
+        {% set comando = termostato ~ '|state|' ~ modo %}
+      {% elif modo != 'off' and state_attr(termostato, 'preset_mode') != 'manual' %}
+        {% set comando = termostato ~ '|preset_mode|manual' %}
+      {% elif modo != 'off' and (corrente is none or (corrente - atteso)|abs > 0.11) %}
+        {% set comando = termostato ~ '|temperature|' ~ atteso %}
+      {% endif %}
+      {% if comando %}
+        {% set esito.da_allineare = esito.da_allineare + 1 %}
+        {% if not regolazione %}
+          {% set esito.sospesi = esito.sospesi + 1 %}
+        {% elif not esito.comando %}
+          {% set record = states(mappa_feedback.valori[termostato]).split(';') %}
+          {% if not (record|length >= 2 and record[0] == comando and as_timestamp(now()) - record[1]|float(0) < 30) %}
+            {% set esito.comando = comando %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% if campo == 'stato' %}
+      {% if esito.sospesi %}
+        Attesa carico dissipazione
+      {% elif esito.da_allineare or esito.invalidi %}
+        Da allineare: {{ esito.da_allineare }}, non validi: {{ esito.invalidi }}
+      {% else %}
+        Allineato
+      {% endif %}
+    {% else %}
+      {{ esito.comando or 'ATTESA' }}
+    {% endif %}
+  {% endif %}
+{% endmacro %}
