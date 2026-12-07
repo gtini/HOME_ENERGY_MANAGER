@@ -85,12 +85,14 @@ script:
       else:
       - condition: template
         value_template: >-
-          {{ stagione == 'Inverno'
-             and is_state('input_select.hem_modalita_richiesta', 'Inverno')
+          {% from 'hem_stagione.jinja' import stagione_confermata %}
+          {{ stagione in ['Inverno','Estate']
+             and stagione == (stagione_confermata() | trim)
+             and is_state('sensor.hem_modalita_effettiva', stagione)
+             and is_state('input_select.hem_modalita_richiesta', stagione)
              and is_state('input_select.ct_controller_modo', 'Automatico')
-             and is_state('input_boolean.ct_controller_inverno_verificato', 'on')
-             and is_state('input_boolean.ct_controller_v46_pronto', 'on')
              and states('input_select.hem_profilo_richiesto') in ['Casa', 'Notte']
+             and not is_state('binary_sensor.hem_fuori_casa_automatico', 'on')
              and 5 <= minuti | int(0) <= 180 }}
       - action: input_text.set_value
         target:
@@ -116,6 +118,9 @@ automation:
     to:
     - Assente
     - Vacanza
+  - trigger: state
+    entity_id: binary_sensor.hem_fuori_casa_automatico
+    to: 'on'
   actions:
   - action: input_text.set_value
     target:
@@ -134,10 +139,20 @@ template:
     unique_id: hem_modalita_effettiva
     default_entity_id: sensor.hem_modalita_effettiva
     state: >-
-      {{ 'Inverno' if is_state('input_select.modalita_climatica', 'Inverno')
-         and is_state('input_boolean.ct_controller_inverno_verificato', 'on')
-         and is_state('input_boolean.ct_controller_v46_pronto', 'on')
-         else 'Da verificare' }}
+      {% from 'hem_stagione.jinja' import stagione_confermata %}
+      {% set stagione = stagione_confermata() | trim %}
+      {% if stagione == 'Estate' and (not is_state('climate.balcone_pdc_altherma_acqua_in_uscita','cool')
+          or states('sensor.ct_controller_termostati_validi') | int(0) != 5) %}
+        Transizione Estate
+      {% elif stagione in ['Solo ACS','OFF']
+          and (not is_state('binary_sensor.ct_daikin_consenso','off')
+          or not is_state('input_boolean.ct_controller_override_fan','off')
+          or not is_state('binary_sensor.ct_dab_rele','off')
+          or not is_state('binary_sensor.ct_inim_abil_convettori','off')) %}
+        {{ 'Transizione ' ~ stagione }}
+      {% else %}
+        {{ stagione or 'Da verificare' }}
+      {% endif %}
   - name: HEM Boost Ingresso
     unique_id: hem_boost_ingresso
     default_entity_id: sensor.hem_boost_ingresso

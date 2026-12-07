@@ -20,20 +20,35 @@ script:
            and is_state('input_boolean.ct_controller_override_fan', 'off')
            and is_state('binary_sensor.ct_controller_guardia_termica', 'off') }}
     - condition: template
-      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}"
+      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown', '1', '2'] }}"
+    - if: "{{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}"
+      then:
+      - repeat:
+          for_each: [inverno, estate, durata]
+          sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: "{{ 'input_number.hem_boost_' ~ repeat.item }}"
+            data:
+              value: >-
+                {% from 'hem_comfort.jinja' import parametro_boost %}
+                {{ parametro_boost(repeat.item, 'input_text') | float }}
     - repeat:
-        for_each: [inverno, estate, durata]
+        for_each:
+        - {entita: input_number.hem_fuori_casa_inverno, valore: 17.5}
+        - {entita: input_number.hem_fuori_casa_estate, valore: 28}
+        - {entita: input_number.hem_vacanza_inverno, valore: 15}
+        - {entita: input_number.hem_vacanza_estate, valore: 30}
+        - {entita: input_number.hem_antigelo, valore: 8}
         sequence:
         - action: input_number.set_value
           target:
-            entity_id: "{{ 'input_number.hem_boost_' ~ repeat.item }}"
+            entity_id: "{{ repeat.item.entita }}"
           data:
-            value: >-
-              {% from 'hem_comfort.jinja' import parametro_boost %}
-              {{ parametro_boost(repeat.item, 'input_text') | float }}
+            value: "{{ repeat.item.valore }}"
     # Registrare lo schema solo dopo la copia di tutti i valori.
     - action: input_text.set_value
       target:
         entity_id: input_text.hem_schema
       data:
-        value: '2'
+        value: '3'

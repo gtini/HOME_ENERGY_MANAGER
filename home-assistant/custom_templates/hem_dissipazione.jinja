@@ -1,6 +1,22 @@
 {% from 'hem_mappa.jinja' import feedback_mappa, fancoil_mappa %}
 {% from 'hem_profili.jinja' import profilo %}
 
+{% macro modo_ripristino(termostato) -%}
+  {% set stagione = states('input_select.modalita_climatica') %}
+  {% set impianto_fermo = stagione == 'Solo ACS' %}
+  {% set modo = states(termostato) %}
+  {% set estate = stagione == 'Estate' or (impianto_fermo and modo == 'cool') %}
+  {% set richiesta = state_attr(termostato, 'hvac_action') %}
+  {% set attiva = 'cooling' if estate else 'heating' %}
+  {% set temperatura = state_attr(termostato, 'current_temperature') | float(none) %}
+  {% if impianto_fermo and modo == 'off' and richiesta in ['idle','off'] %}
+    off
+  {% elif is_state(termostato, 'cool' if estate else 'heat') and richiesta in [attiva, 'idle', 'off']
+      and temperatura is not none and 0 <= temperatura <= 50 %}
+    {{ 'on' if richiesta == attiva else 'off' }}
+  {% endif %}
+{%- endmacro %}
+
 {% macro dissipazione(campo) %}
   {% set intervento = states('input_number.ct_guardia_puffer_on') | float(none) %}
   {% set rilascio = states('input_number.ct_guardia_puffer_off') | float(none) %}
@@ -20,15 +36,11 @@
   {% for indice in range(5) %}
     {% set uscita = uscite[(indice + inizio) % 5] %}
     {% set termostato = mappa_fan.valori[uscita] %}
-    {% set richiesta = state_attr(termostato, 'hvac_action') %}
-    {% set ambiente = state_attr(termostato, 'current_temperature') | float(none) %}
-    {% set valida = is_state(termostato, 'heat') and richiesta in ['heating', 'idle', 'off']
-        and ambiente is not none and 0 <= ambiente <= 50 %}
-    {% set voluto = 'on' if guardia or richiesta == 'heating' else 'off' %}
+    {% set voluto = 'on' if guardia else modo_ripristino(termostato) | trim %}
     {% if is_state(uscita, 'on') %}
       {% set esito.attivi = esito.attivi + 1 %}
     {% endif %}
-    {% if states(uscita) not in ['on','off'] or (not guardia and not valida) %}
+    {% if states(uscita) not in ['on','off'] or not voluto %}
       {% set esito.invalidi = esito.invalidi + 1 %}
     {% elif not is_state(uscita, voluto) %}
       {% set esito.da_allineare = esito.da_allineare + 1 %}
@@ -41,7 +53,10 @@
     {% endif %}
   {% endfor %}
   {% set puo_ripristinare = ownership and puffer_valido and not guardia
-      and is_state('binary_sensor.ct_controller_guardia_termica', 'off') %}
+      and is_state('binary_sensor.ct_controller_guardia_termica', 'off')
+      and (is_state('input_select.modalita_climatica','Inverno')
+      or (is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off')
+      and is_state('switch.inim_smartliving_pompa_di_calore','off'))) %}
   {% if campo == 'stato' %}
     {% if guardia %}
       Dissipazione: {{ esito.attivi }}/5 ON
@@ -58,7 +73,7 @@
       {% endif %}
     {% endfor %}
     {{ puo_ripristinare and not feedback.pendenti and esito.da_allineare == 0 and esito.invalidi == 0
-       and (profilo('stato') | trim) == 'Allineato' }}
+       and (is_state('input_select.modalita_climatica','Solo ACS') or (profilo('stato') | trim) == 'Allineato') }}
   {% else %}
     {% set puo_forzare = ownership and guardia
         and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer', 'on')

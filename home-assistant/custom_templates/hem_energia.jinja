@@ -1,6 +1,11 @@
 {# Strategia condivisa da diagnostica e dispatcher. #}
+{% from 'hem_stagione.jinja' import stagione_confermata %}
+{% from 'hem_profili.jinja' import profilo %}
+
 {% macro strategia(campo) %}
 {% set season = states('input_select.modalita_climatica') %}
+{% set confermata = stagione_confermata() | trim %}
+{% set estate = confermata == 'Estate' %}
 {% set ts = ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] %}
 {% set rooms = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
 {% set nt = states('input_datetime.ct_ora_notte') %}
@@ -37,7 +42,7 @@
 {% set aon = stamp - as_timestamp(states['switch.inim_smartliving_pompa_di_calore'].last_changed,stamp) if a in ['on','off'] else 0 %}
 {% set idle = stamp - as_timestamp(states['binary_sensor.ct_controller_nessuna_richiesta'].last_changed,stamp) if is_state('binary_sensor.ct_controller_nessuna_richiesta','on') and q.calls == 0 and q.valid == 5 else 0 %}
 {% set plan = 'ATTESA' %}{% set c = '' %}
-{% if season != 'Inverno' %}
+{% if season != 'Inverno' and not confermata %}
   {% set plan = 'Stagione da collaudare' %}
 {% elif d == 'on' and a == 'on' %}
   {% set plan = 'Interblocco generatori' %}{% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}
@@ -52,6 +57,52 @@
   {% elif d == 'on' and f == 'off' %}{% set c = 'switch.inim_smartliving_abil_convettori|state|on' %}{% endif %}
 {% elif owner %}
   {% set plan = 'Ripristino termostati' %}
+  {% if confermata in ['Estate','Solo ACS','OFF'] %}
+    {% if a == 'on' %}
+      {% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}
+    {% elif d == 'on' %}
+      {% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|off' %}
+    {% endif %}
+  {% endif %}
+{% elif confermata in ['Solo ACS','OFF'] %}
+  {% set plan = confermata %}
+  {% if a == 'on' %}
+    {% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}
+  {% elif d == 'on' %}
+    {% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|off' %}
+  {% elif f == 'on' %}
+    {% set c = 'switch.inim_smartliving_abil_convettori|state|off' %}
+  {% elif f != 'off' %}
+    {% set plan = 'Degradato: consenso fancoil non disponibile' %}
+  {% endif %}
+{% elif estate %}
+  {% set cool = is_state('climate.balcone_pdc_altherma_acqua_in_uscita','cool') %}
+  {% if d == 'on' %}
+    {% set plan = 'Arresto DAB fuori dissipazione' %}
+    {% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|off' %}
+  {% elif not cool %}
+    {% set plan = 'Degradato: modalità PDC estiva non confermata' %}
+    {% if a == 'on' %}{% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}{% endif %}
+  {% elif not ready or not timeok or none in [minon, minoff, waitd, ad] or f not in ['on','off'] %}
+    {% set plan = 'Degradato: parametri o riscontri estivi' %}
+  {% elif q.valid != 5 %}
+    {% set plan = 'Degradato: richieste cooling incomplete' %}
+  {% elif q.calls > 0 %}
+    {% set plan = 'Raffrescamento PDC' %}
+    {% if a == 'off' and aon >= minoff and don >= waitd and (profilo('stato')|trim) == 'Allineato' %}
+      {% set c = 'switch.inim_smartliving_pompa_di_calore|state|on' %}
+    {% elif a == 'on' and f == 'off' %}
+      {% set c = 'switch.inim_smartliving_abil_convettori|state|on' %}
+    {% endif %}
+  {% elif a == 'on' and (idle < ad or aon < minon) %}
+    {% set plan = 'Post-funzionamento PDC' %}
+  {% elif a == 'on' %}
+    {% set plan = 'Standby in raffrescamento' %}
+    {% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}
+  {% else %}
+    {% set plan = 'Standby in raffrescamento' %}
+    {% if f == 'on' %}{% set c = 'switch.inim_smartliving_abil_convettori|state|off' %}{% endif %}
+  {% endif %}
 {% elif not cfg %}
   {% set plan = 'Degradato: parametri' %}
 {% elif d == 'off' and a == 'off' and f == 'on' %}

@@ -1,0 +1,66 @@
+{% from 'hem_mappa.jinja' import fancoil_mappa %}
+
+{# La richiesta in plancia resta distinta dalla stagione abilitata nel dispatcher. #}
+{% macro stagione_confermata() -%}
+  {% if is_state('input_boolean.ct_controller_v46_pronto', 'on') %}
+    {% if is_state('input_select.modalita_climatica', 'Inverno')
+        and is_state('input_boolean.ct_controller_inverno_verificato', 'on') %}
+      Inverno
+    {% elif is_state('input_select.modalita_climatica', 'Estate')
+        and is_state('input_text.hem_schema', '3')
+        and is_state('input_boolean.hem_estate_verificata', 'on') %}
+      Estate
+    {% elif is_state('input_select.modalita_climatica', 'Solo ACS')
+        and is_state('input_text.hem_schema', '3')
+        and is_state('input_boolean.hem_solo_acs_verificata', 'on') %}
+      {{ 'OFF' if is_state('input_select.hem_modalita_richiesta','OFF') else 'Solo ACS' }}
+    {% endif %}
+  {% endif %}
+{%- endmacro %}
+
+{% macro preparazione(profilo) -%}
+  {% if profilo == 'Inverno' %}
+    {{ 'Inverno confermato' if is_state('sensor.hem_modalita_effettiva', 'Inverno') else 'Attesa conferma invernale' }}
+  {% elif profilo not in ['Estate','Solo ACS','OFF'] %}
+    Richiesta non disponibile
+  {% elif is_state('binary_sensor.ct_controller_guardia_termica', 'on')
+      or is_state('input_boolean.ct_controller_override_fan', 'on') %}
+    Attesa fine dissipazione e riconsegna
+  {% elif not is_state('binary_sensor.ct_controller_guardia_termica', 'off') %}
+    Verificare guardia puffer
+  {% elif profilo == 'Solo ACS' %}
+    {{ 'Solo ACS confermata' if is_state('sensor.hem_modalita_effettiva', 'Solo ACS') else
+       'Transizione Solo ACS · attesa spegnimento consensi' if (stagione_confermata() | trim) == 'Solo ACS'
+       else 'Attesa collaudo ACS in assenza di consenso climatico' }}
+  {% elif profilo == 'OFF' %}
+    {{ 'OFF confermata · antigelo autonomo' if is_state('sensor.hem_modalita_effettiva', 'OFF') else
+       'Transizione OFF · attesa spegnimento consensi' if (stagione_confermata() | trim) == 'OFF'
+       else 'Attesa verifica antigelo autonomo con consensi climatici OFF' }}
+  {% else %}
+    {% set pdc = 'climate.balcone_pdc_altherma_acqua_in_uscita' %}
+    {% set mappa = namespace(valori={}) %}
+    {% set _ = fancoil_mappa(mappa) %}
+    {% set esito = namespace(non_pronti=0, richieste=0) %}
+    {% for termostato in mappa.valori.values() %}
+      {% if 'cool' not in (state_attr(termostato, 'hvac_modes') or []) %}
+        {% set esito.non_pronti = esito.non_pronti + 1 %}
+      {% elif is_state(termostato,'cool') and state_attr(termostato, 'hvac_action') == 'cooling' %}
+        {% set esito.richieste = esito.richieste + 1 %}
+      {% endif %}
+    {% endfor %}
+    {% if (stagione_confermata() | trim) == 'Estate' %}
+      {{ 'Estate confermata' if is_state('sensor.hem_modalita_effettiva', 'Estate')
+         else 'Transizione Estate · attesa Daikin e termostati' }}
+    {% elif 'cool' not in (state_attr(pdc, 'hvac_modes') or []) %}
+      Attesa verifica modalità Daikin
+    {% elif esito.non_pronti %}
+      {{ 'Raffrescamento da verificare su ' ~ esito.non_pronti ~ ' termostati' }}
+    {% elif not is_state(pdc, 'cool') %}
+      Attesa conferma Daikin in raffrescamento
+    {% elif not is_state('binary_sensor.ct_dab_rele', 'off') or not is_state('binary_sensor.ct_daikin_consenso', 'off') %}
+      Attesa verifica dei generatori
+    {% else %}
+      {{ 'Attesa conferme di collaudo · ' ~ esito.richieste ~ ' richieste cooling' }}
+    {% endif %}
+  {% endif %}
+{%- endmacro %}

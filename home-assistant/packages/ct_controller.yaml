@@ -6,7 +6,7 @@ input_select:
     - Automatico
 input_boolean:
   ct_controller_inverno_verificato:
-    name: CT Configurazione idraulica invernale e mappatura verificate
+    name: CT Mappatura e feedback Inim invernali verificati
   ct_controller_profili_pronti:
     name: CT Profili inizializzati
   ct_controller_v46_pronto:
@@ -460,7 +460,7 @@ template:
           {% if v in ['heating','cooling'] %}{% set q.calls = q.calls + 1 %}{% endif %}
         {% endif %}
       {% endfor %}
-      {{ season == 'Inverno' and q.valid == 5 and q.calls == 0 and is_state('binary_sensor.ct_controller_guardia_termica','off') and is_state('input_boolean.ct_controller_override_fan','off') }}
+      {{ season in ['Inverno', 'Estate'] and q.valid == 5 and q.calls == 0 and is_state('binary_sensor.ct_controller_guardia_termica','off') and is_state('input_boolean.ct_controller_override_fan','off') }}
   sensor:
   - name: CT EMS decisione
     unique_id: ct_controller_decisione
@@ -509,7 +509,12 @@ template:
       {% set timeok = nt|length == 8 and mt|length == 8 and mt < nt %}
       {% set night = timeok and (is_state('input_select.hem_profilo_richiesto', 'Notte') or now().strftime('%H:%M:%S') >= nt or now().strftime('%H:%M:%S') < mt) %}
       {% set ready = is_state('input_boolean.ct_controller_profili_pronti','on') and is_state('input_boolean.ct_parametri_inizializzati','on') and is_state('input_boolean.ct_controller_v46_pronto','on') %}
-      {{ ("Notte" if night else "Giorno") if timeok else "Orari non validi" }}
+      {% from 'hem_comfort.jinja' import occupazione %}
+      {% if season == 'Solo ACS' %}
+        Sospeso
+      {% else %}
+        {{ occupazione(season, night)|trim if timeok else 'Orari non validi' }}
+      {% endif %}
   - name: CT Termostati con feedback valido
     unique_id: ct_controller_termostati_validi
     default_entity_id: sensor.ct_controller_termostati_validi
@@ -597,7 +602,7 @@ template:
       if gc else ''ERRORE: soglie non valide'' }}'
 automation:
 - id: ct_controller_test_v44
-  alias: CT EMS – dispatcher inverno
+  alias: CT EMS – dispatcher
   mode: single
   max_exceeded: silent
   triggers:
@@ -605,9 +610,9 @@ automation:
     seconds: /10
   conditions:
   - condition: template
-    value_template: '{{ is_state(''input_select.ct_controller_modo'',''Automatico'') and is_state(''input_boolean.ct_controller_inverno_verificato'',''on'')
-      and is_state(''input_boolean.ct_controller_v46_pronto'',''on'') and is_state(''input_select.modalita_climatica'',''Inverno'')
-      }}'
+    value_template: |-
+      {% from 'hem_stagione.jinja' import stagione_confermata %}
+      {{ is_state('input_select.ct_controller_modo','Automatico') and (stagione_confermata() | trim) in ['Inverno','Estate','Solo ACS','OFF'] }}
   actions:
   - variables:
       confirmed: '{% from ''hem_mappa.jinja'' import feedback_mappa %}{% set mappa_feedback = namespace(valori={}) %}{% set _ = feedback_mappa(mappa_feedback) %}{% set rr=mappa_feedback.valori
@@ -639,6 +644,9 @@ automation:
       target:
         entity_id: input_boolean.ct_controller_override_fan
   - variables:
+      stagione_ciclo: |-
+        {% from 'hem_stagione.jinja' import stagione_confermata %}
+        {{ stagione_confermata() | trim }}
       output_cmd: |-
         {% from 'hem_energia.jinja' import strategia %}
         {{ strategia('command') }}
@@ -673,16 +681,58 @@ automation:
           field: '{{ cmd.split(''|'')[1] }}'
           v: '{{ cmd.split(''|'')[2] }}'
       - condition: template
-        value_template: '{{ is_state(''input_select.ct_controller_modo'',''Automatico'') and is_state(''input_boolean.ct_controller_inverno_verificato'',''on'')
-          and is_state(''input_boolean.ct_controller_v46_pronto'',''on'') and is_state(''input_select.modalita_climatica'',''Inverno'')
-          }}'
+        value_template: |-
+          {% from 'hem_stagione.jinja' import stagione_confermata %}
+          {{ is_state('input_select.ct_controller_modo','Automatico')
+             and stagione_ciclo in ['Inverno','Estate','Solo ACS','OFF']
+             and stagione_ciclo == (stagione_confermata() | trim) }}
       - condition: template
         value_template: '{{ cmd in [output_cmd, profile_cmd, fan_cmd] }}'
       - condition: template
         value_template: |-
-          {% set gon=states('input_number.ct_guardia_puffer_on')|float(none) %}{% set goff=states('input_number.ct_guardia_puffer_off')|float(none) %}{% set gc=gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}{% set p=states('sensor.ct_puffer300_alto')|float(none) %}{% set pgood=p is not none and 0 <= p <= 100 %}
-          {% set active=pgood and gc and (p>=gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}{% set safe=pgood and gc and not active and is_state('binary_sensor.ct_controller_guardia_termica','off') %}{% from 'hem_mappa.jinja' import fancoil_mappa %}{% set mappa_fancoil = namespace(valori={}) %}{% set _ = fancoil_mappa(mappa_fancoil) %}{% set fm=mappa_fancoil.valori %}{% set t=fm.get(e) %}{% set demand=state_attr(t,'hvac_action') if t else none %}{% set rt=state_attr(t,'current_temperature')|float(none) if t else none %}
-          {{ (e in ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] and field in ['state','preset_mode','temperature'] and (safe or (active and (expand(['switch.inim_smartliving_conv_sala', 'switch.inim_smartliving_conv_camera', 'switch.inim_smartliving_conv_cucina', 'switch.inim_smartliving_conv_cameretta', 'switch.inim_smartliving_conv_studio'])|selectattr('state','eq','on')|list|count == 5 and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_abil_convettori','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('input_boolean.ct_controller_override_fan','on'))))) or (e=='switch.inim_smartliving_pompa_di_calore' and field=='state' and (v=='off' or (v=='on' and safe and is_state('input_boolean.ct_controller_override_fan','off') and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off') and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','heat')))) or (e=='switch.ripostiglio_controllo_puffer_300l_circolatore_puffer' and field=='state' and ((v=='on' and pgood and gc and is_state('switch.inim_smartliving_pompa_di_calore','off')) or (v=='off' and safe and is_state('input_boolean.ct_controller_override_fan','off')))) or (e=='switch.inim_smartliving_abil_convettori' and field=='state' and (v=='on' or (v=='off' and safe and is_state('input_boolean.ct_controller_override_fan','off')))) or (e in fm and field=='state' and is_state('input_boolean.ct_controller_override_fan','on') and ((active and v=='on' and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','on') and is_state('switch.inim_smartliving_pompa_di_calore','off') and is_state('switch.inim_smartliving_abil_convettori','on')) or (safe and states(t)=='heat' and rt is not none and 0 <= rt <= 50 and demand in ['heating','idle','off'] and v==('on' if demand=='heating' else 'off')))) }}
+          {% from 'hem_mappa.jinja' import fancoil_mappa %}
+          {% from 'hem_dissipazione.jinja' import modo_ripristino %}
+          {% from 'hem_energia.jinja' import strategia %}
+          {% from 'hem_profili.jinja' import profilo %}
+          {% set mappa = namespace(valori={}) %}
+          {% set _ = fancoil_mappa(mappa) %}
+          {% set d = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer' %}
+          {% set a = 'switch.inim_smartliving_pompa_di_calore' %}
+          {% set f = 'switch.inim_smartliving_abil_convettori' %}
+          {% set estate = is_state('input_select.modalita_climatica','Estate') %}
+          {% set inverno = is_state('input_select.modalita_climatica','Inverno') %}
+          {% set comando = e ~ '|' ~ field ~ '|' ~ v %}
+          {% set gon = states('input_number.ct_guardia_puffer_on') | float(none) %}
+          {% set goff = states('input_number.ct_guardia_puffer_off') | float(none) %}
+          {% set gc = gon is not none and goff is not none and 75 <= gon <= 85 and 65 <= goff <= 82 and goff < gon %}
+          {% set p = states('sensor.ct_puffer300_alto') | float(none) %}
+          {% set pgood = p is not none and 0 <= p <= 100 %}
+          {% set active = pgood and gc and (p >= gon or is_state('binary_sensor.ct_controller_guardia_termica','on')) %}
+          {% set safe = pgood and gc and not active and is_state('binary_sensor.ct_controller_guardia_termica','off') %}
+          {% set owner = is_state('input_boolean.ct_controller_override_fan','on') %}
+          {% set carico = is_state(d,'on') and is_state(f,'on') and is_state(a,'off') %}
+          {% set tutte = expand(mappa.valori.keys() | list) | selectattr('state','eq','on') | list | count == 5 %}
+          {% if e in mappa.valori.values() and field in ['state','preset_mode','temperature'] %}
+            {{ (safe or (inverno and active and owner and carico and tutte))
+                and (inverno or (profilo('comando') | trim) == comando) }}
+          {% elif e == a and field == 'state' %}
+            {{ (v == 'off' or (v == 'on' and safe and not owner and is_state(d,'off')
+                and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','cool' if estate else 'heat')))
+                and (inverno or (strategia('command') | trim) == comando) }}
+          {% elif e == d and field == 'state' %}
+            {{ ((v == 'off' and safe and (not owner or not inverno)) or (v == 'on' and pgood and gc and is_state(a,'off')
+                and (inverno or active)))
+                and (inverno or (strategia('command') | trim) == comando) }}
+          {% elif e == f and field == 'state' %}
+            {{ (v == 'on' or (v == 'off' and safe and not owner))
+                and (inverno or (strategia('command') | trim) == comando) }}
+          {% elif e in mappa.valori and field == 'state' and owner %}
+            {{ (active and v == 'on' and carico)
+               or (safe and (inverno or (is_state(a,'off') and is_state(d,'off')))
+               and (modo_ripristino(mappa.valori[e]) | trim) == v) }}
+          {% else %}
+            {{ false }}
+          {% endif %}
       - variables:
           registro: '{% from ''hem_mappa.jinja'' import feedback_mappa %}{% set mappa_feedback = namespace(valori={}) %}{% set _ = feedback_mappa(mappa_feedback) %}{{ mappa_feedback.valori[e]
             }}'

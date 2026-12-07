@@ -56,7 +56,8 @@ template:
       {% set soglia = [30, states('input_number.ct_timeout_heartbeat') | int(30)] | max %}
       {% if not is_state('input_select.ct_controller_modo', 'Automatico') %}
         Manuale
-      {% elif not is_state('sensor.hem_modalita_effettiva', 'Inverno') %}
+      {% elif states('sensor.hem_modalita_effettiva') not in
+          ['Inverno','Estate','Transizione Estate','Solo ACS','Transizione Solo ACS','OFF','Transizione OFF'] %}
         In attesa di configurazione verificata
       {% elif ultimo is none or as_timestamp(now()) - ultimo > soglia %}
         Ciclo dispatcher non recente

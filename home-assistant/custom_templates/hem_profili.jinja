@@ -12,7 +12,9 @@
   {% set notte_da = states('input_datetime.ct_ora_notte') %}
   {% set giorno_da = states('input_datetime.ct_ora_mattina') %}
   {% set orari_validi = notte_da|length == 8 and giorno_da|length == 8 and giorno_da < notte_da %}
-  {% if not orari_validi or not is_state('input_boolean.ct_controller_profili_pronti', 'on')
+  {% if stagione == 'Solo ACS' %}
+    {{ 'Sospeso · Solo ACS' if campo == 'stato' else 'ATTESA' }}
+  {% elif not orari_validi or not is_state('input_boolean.ct_controller_profili_pronti', 'on')
       or not is_state('input_boolean.ct_parametri_inizializzati', 'on')
       or not is_state('input_boolean.ct_controller_v46_pronto', 'on') %}
     {{ 'Parametri non validi' if campo == 'stato' else 'ATTESA' }}
@@ -26,8 +28,15 @@
         and is_state('switch.inim_smartliving_abil_convettori', 'on')
         and is_state('switch.inim_smartliving_pompa_di_calore', 'off')
         and expand(mappa_fan.valori.keys() | list) | selectattr('state','eq','on') | list | count == 5 %}
-    {% set regolazione = temperatura_puffer is not none and 0 <= temperatura_puffer <= 100
-        and (is_state('binary_sensor.ct_controller_guardia_termica', 'off') or carico_confermato) %}
+    {% set pdc = 'switch.inim_smartliving_pompa_di_calore' %}
+    {% set dab = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer' %}
+    {% set estate_coerente = stagione != 'Estate'
+        or (states(pdc) in ['on','off']
+        and (is_state(pdc, 'off') or is_state('climate.balcone_pdc_altherma_acqua_in_uscita', 'cool'))
+        and is_state(dab, 'off')) %}
+    {% set regolazione = estate_coerente and temperatura_puffer is not none and 0 <= temperatura_puffer <= 100
+        and (is_state('binary_sensor.ct_controller_guardia_termica', 'off')
+        or (stagione == 'Inverno' and carico_confermato)) %}
     {% set esito = namespace(comando='', da_allineare=0, invalidi=0, sospesi=0) %}
     {% set inizio = (as_timestamp(now()) // 10) | int % 5 %}
     {% for indice in range(5) %}

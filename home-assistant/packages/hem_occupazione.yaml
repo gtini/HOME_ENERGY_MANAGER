@@ -1,0 +1,57 @@
+input_boolean:
+  hem_profili_ridotti_verificati:
+    name: Profili Fuori casa e Vacanza verificati
+  hem_fuori_casa_da_inim:
+    name: Fuori casa automatico con riscontro Inim
+
+input_number:
+  hem_fuori_casa_inverno:
+    name: Fuori casa inverno
+    min: 15
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+  hem_fuori_casa_estate:
+    name: Fuori casa estate
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+  hem_vacanza_inverno:
+    name: Vacanza inverno
+    min: 15
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+  hem_vacanza_estate:
+    name: Vacanza estate
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+  hem_antigelo:
+    name: Soglia avviso antigelo ambiente
+    min: 5
+    max: 15
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+
+template:
+- binary_sensor:
+  - name: HEM Fuori casa automatico
+    unique_id: hem_fuori_casa_automatico
+    default_entity_id: binary_sensor.hem_fuori_casa_automatico
+    delay_on:
+      minutes: 10
+    state: >-
+      {{ is_state('input_boolean.hem_fuori_casa_da_inim', 'on')
+         and is_state('input_boolean.hem_profili_ridotti_verificati', 'on')
+         and is_state('input_boolean.hem_ospiti', 'off')
+         and is_state('input_select.hem_profilo_richiesto', 'Casa')
+         and is_state('alarm_control_panel.inim_smartliving', 'armed_away')
+         and is_state('sensor.hem_presenza', 'Assenza rilevata') }}

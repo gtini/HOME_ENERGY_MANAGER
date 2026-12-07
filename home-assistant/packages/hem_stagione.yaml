@@ -1,0 +1,26 @@
+# La richiesta utente è distinta dalla stagione in uso nel dispatcher.
+template:
+- binary_sensor:
+  - name: HEM Richiesta antigelo ambiente
+    unique_id: hem_richiesta_antigelo
+    default_entity_id: binary_sensor.hem_richiesta_antigelo
+    availability: >-
+      {{ is_number(states('sensor.ct_ambiente_minima')) and is_number(states('input_number.hem_antigelo')) }}
+    state: >-
+      {{ is_state('input_select.hem_modalita_richiesta', 'OFF')
+         and states('sensor.ct_ambiente_minima') | float(100) <= states('input_number.hem_antigelo') | float(0) }}
+- sensor:
+  - name: HEM Preparazione stagionale
+    unique_id: hem_preparazione_stagionale
+    default_entity_id: sensor.hem_preparazione_stagionale
+    state: >-
+      {% from 'hem_stagione.jinja' import preparazione %}
+      {{ preparazione(states('input_select.hem_modalita_richiesta')) | trim }}
+    attributes:
+      decisione_dispatcher: "{{ states('sensor.ct_controller_decisione') }}"
+
+input_boolean:
+  hem_estate_verificata:
+    name: Collaudo raffrescamento e feedback Inim completato
+  hem_solo_acs_verificata:
+    name: Solo ACS, OFF e antigelo autonomo collaudati
