@@ -1,0 +1,255 @@
+# v4.4.1 - sola lettura. Nessuna automazione, servizio o comando fisico.
+template:
+- sensor:
+  - name: CT Temperatura Ingresso
+    unique_id: ct_inim_ct_ambiente_ingresso
+    default_entity_id: sensor.ct_ambiente_ingresso
+    state: '{{ states(''sensor.inim_smartliving_keypad_1_temperature'') | float(none) }}'
+    availability: '{{ is_number(states(''sensor.inim_smartliving_keypad_1_temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Setpoint Ingresso
+    unique_id: ct_inim_ct_setpoint_ingresso
+    default_entity_id: sensor.ct_setpoint_ingresso
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_1'', ''temperature'') | float(none) }}'
+    availability: '{{ is_number(state_attr(''climate.inim_smartliving_thermostat_1'', ''temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Modalità Ingresso
+    unique_id: ct_inim_ct_modalita_ingresso
+    default_entity_id: sensor.ct_modalita_ingresso
+    state: '{{ states(''climate.inim_smartliving_thermostat_1'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_1'') }}'
+  - name: CT Richiesta Ingresso
+    unique_id: ct_inim_ct_richiesta_ingresso
+    default_entity_id: sensor.ct_richiesta_ingresso
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_1'', ''hvac_action'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_1'') and state_attr(''climate.inim_smartliving_thermostat_1'',
+      ''hvac_action'') in [''heating'',''cooling'',''idle'',''off''] }}'
+  - name: CT Temperatura Camera
+    unique_id: ct_inim_ct_ambiente_camera
+    default_entity_id: sensor.ct_ambiente_camera
+    state: '{{ states(''sensor.inim_smartliving_keypad_2_temperature'') | float(none) }}'
+    availability: '{{ is_number(states(''sensor.inim_smartliving_keypad_2_temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Setpoint Camera
+    unique_id: ct_inim_ct_setpoint_camera
+    default_entity_id: sensor.ct_setpoint_camera
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_2'', ''temperature'') | float(none) }}'
+    availability: '{{ is_number(state_attr(''climate.inim_smartliving_thermostat_2'', ''temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Modalità Camera
+    unique_id: ct_inim_ct_modalita_camera
+    default_entity_id: sensor.ct_modalita_camera
+    state: '{{ states(''climate.inim_smartliving_thermostat_2'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_2'') }}'
+  - name: CT Richiesta Camera
+    unique_id: ct_inim_ct_richiesta_camera
+    default_entity_id: sensor.ct_richiesta_camera
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_2'', ''hvac_action'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_2'') and state_attr(''climate.inim_smartliving_thermostat_2'',
+      ''hvac_action'') in [''heating'',''cooling'',''idle'',''off''] }}'
+  - name: CT Temperatura Cucina
+    unique_id: ct_inim_ct_ambiente_cucina
+    default_entity_id: sensor.ct_ambiente_cucina
+    state: '{{ states(''sensor.inim_smartliving_keypad_3_temperature'') | float(none) }}'
+    availability: '{{ is_number(states(''sensor.inim_smartliving_keypad_3_temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Setpoint Cucina
+    unique_id: ct_inim_ct_setpoint_cucina
+    default_entity_id: sensor.ct_setpoint_cucina
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_3'', ''temperature'') | float(none) }}'
+    availability: '{{ is_number(state_attr(''climate.inim_smartliving_thermostat_3'', ''temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Modalità Cucina
+    unique_id: ct_inim_ct_modalita_cucina
+    default_entity_id: sensor.ct_modalita_cucina
+    state: '{{ states(''climate.inim_smartliving_thermostat_3'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_3'') }}'
+  - name: CT Richiesta Cucina
+    unique_id: ct_inim_ct_richiesta_cucina
+    default_entity_id: sensor.ct_richiesta_cucina
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_3'', ''hvac_action'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_3'') and state_attr(''climate.inim_smartliving_thermostat_3'',
+      ''hvac_action'') in [''heating'',''cooling'',''idle'',''off''] }}'
+  - name: CT Temperatura Cameretta
+    unique_id: ct_inim_ct_ambiente_cameretta
+    default_entity_id: sensor.ct_ambiente_cameretta
+    state: '{{ states(''sensor.inim_smartliving_keypad_4_temperature'') | float(none) }}'
+    availability: '{{ is_number(states(''sensor.inim_smartliving_keypad_4_temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Setpoint Cameretta
+    unique_id: ct_inim_ct_setpoint_cameretta
+    default_entity_id: sensor.ct_setpoint_cameretta
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_4'', ''temperature'') | float(none) }}'
+    availability: '{{ is_number(state_attr(''climate.inim_smartliving_thermostat_4'', ''temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Modalità Cameretta
+    unique_id: ct_inim_ct_modalita_cameretta
+    default_entity_id: sensor.ct_modalita_cameretta
+    state: '{{ states(''climate.inim_smartliving_thermostat_4'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_4'') }}'
+  - name: CT Richiesta Cameretta
+    unique_id: ct_inim_ct_richiesta_cameretta
+    default_entity_id: sensor.ct_richiesta_cameretta
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_4'', ''hvac_action'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_4'') and state_attr(''climate.inim_smartliving_thermostat_4'',
+      ''hvac_action'') in [''heating'',''cooling'',''idle'',''off''] }}'
+  - name: CT Temperatura Studio
+    unique_id: ct_inim_ct_ambiente_studio
+    default_entity_id: sensor.ct_ambiente_studio
+    state: '{{ states(''sensor.inim_smartliving_keypad_5_temperature'') | float(none) }}'
+    availability: '{{ is_number(states(''sensor.inim_smartliving_keypad_5_temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Setpoint Studio
+    unique_id: ct_inim_ct_setpoint_studio
+    default_entity_id: sensor.ct_setpoint_studio
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_5'', ''temperature'') | float(none) }}'
+    availability: '{{ is_number(state_attr(''climate.inim_smartliving_thermostat_5'', ''temperature'')) }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Modalità Studio
+    unique_id: ct_inim_ct_modalita_studio
+    default_entity_id: sensor.ct_modalita_studio
+    state: '{{ states(''climate.inim_smartliving_thermostat_5'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_5'') }}'
+  - name: CT Richiesta Studio
+    unique_id: ct_inim_ct_richiesta_studio
+    default_entity_id: sensor.ct_richiesta_studio
+    state: '{{ state_attr(''climate.inim_smartliving_thermostat_5'', ''hvac_action'') }}'
+    availability: '{{ has_value(''climate.inim_smartliving_thermostat_5'') and state_attr(''climate.inim_smartliving_thermostat_5'',
+      ''hvac_action'') in [''heating'',''cooling'',''idle'',''off''] }}'
+  - name: CT Temperatura media ambienti
+    unique_id: ct_inim_ct_ambiente_media
+    default_entity_id: sensor.ct_ambiente_media
+    state: '{% set v = [''sensor.ct_ambiente_ingresso'', ''sensor.ct_ambiente_camera'', ''sensor.ct_ambiente_cucina'', ''sensor.ct_ambiente_cameretta'',
+      ''sensor.ct_ambiente_studio''] | map(''states'') | map(''float'', none) | list %} {{ (v | sum / (v | count)) | round(2)
+      if none not in v else none }}'
+    availability: '{% set v = [''sensor.ct_ambiente_ingresso'', ''sensor.ct_ambiente_camera'', ''sensor.ct_ambiente_cucina'',
+      ''sensor.ct_ambiente_cameretta'', ''sensor.ct_ambiente_studio''] | map(''states'') | map(''float'', none) | list %}
+      {{ none not in v }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Temperatura minima ambienti
+    unique_id: ct_inim_ct_ambiente_minima
+    default_entity_id: sensor.ct_ambiente_minima
+    state: '{% set v = [''sensor.ct_ambiente_ingresso'', ''sensor.ct_ambiente_camera'', ''sensor.ct_ambiente_cucina'', ''sensor.ct_ambiente_cameretta'',
+      ''sensor.ct_ambiente_studio''] | map(''states'') | map(''float'', none) | list %} {{ v | min if none not in v else none
+      }}'
+    availability: '{% set v = [''sensor.ct_ambiente_ingresso'', ''sensor.ct_ambiente_camera'', ''sensor.ct_ambiente_cucina'',
+      ''sensor.ct_ambiente_cameretta'', ''sensor.ct_ambiente_studio''] | map(''states'') | map(''float'', none) | list %}
+      {{ none not in v }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Temperatura massima ambienti
+    unique_id: ct_inim_ct_ambiente_massima
+    default_entity_id: sensor.ct_ambiente_massima
+    state: '{% set v = [''sensor.ct_ambiente_ingresso'', ''sensor.ct_ambiente_camera'', ''sensor.ct_ambiente_cucina'', ''sensor.ct_ambiente_cameretta'',
+      ''sensor.ct_ambiente_studio''] | map(''states'') | map(''float'', none) | list %} {{ v | max if none not in v else none
+      }}'
+    availability: '{% set v = [''sensor.ct_ambiente_ingresso'', ''sensor.ct_ambiente_camera'', ''sensor.ct_ambiente_cucina'',
+      ''sensor.ct_ambiente_cameretta'', ''sensor.ct_ambiente_studio''] | map(''states'') | map(''float'', none) | list %}
+      {{ none not in v }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Richieste calore
+    unique_id: ct_inim_ct_richieste_calore
+    default_entity_id: sensor.ct_richieste_calore
+    state: '{% set v = [''sensor.ct_richiesta_ingresso'', ''sensor.ct_richiesta_camera'', ''sensor.ct_richiesta_cucina'',
+      ''sensor.ct_richiesta_cameretta'', ''sensor.ct_richiesta_studio''] | map(''states'') | list %} {{ v | select(''eq'',
+      ''heating'') | list | count }}'
+    availability: '{% set v = [''sensor.ct_richiesta_ingresso'', ''sensor.ct_richiesta_camera'', ''sensor.ct_richiesta_cucina'',
+      ''sensor.ct_richiesta_cameretta'', ''sensor.ct_richiesta_studio''] | map(''states'') | list %} {{ ''unavailable'' not
+      in v and ''unknown'' not in v }}'
+    state_class: measurement
+  - name: CT Richieste freddo
+    unique_id: ct_inim_ct_richieste_freddo
+    default_entity_id: sensor.ct_richieste_freddo
+    state: '{% set v = [''sensor.ct_richiesta_ingresso'', ''sensor.ct_richiesta_camera'', ''sensor.ct_richiesta_cucina'',
+      ''sensor.ct_richiesta_cameretta'', ''sensor.ct_richiesta_studio''] | map(''states'') | list %} {{ v | select(''eq'',
+      ''cooling'') | list | count }}'
+    availability: '{% set v = [''sensor.ct_richiesta_ingresso'', ''sensor.ct_richiesta_camera'', ''sensor.ct_richiesta_cucina'',
+      ''sensor.ct_richiesta_cameretta'', ''sensor.ct_richiesta_studio''] | map(''states'') | list %} {{ ''unavailable'' not
+      in v and ''unknown'' not in v }}'
+    state_class: measurement
+  binary_sensor:
+  - name: CT Inim Abilitazione convettori
+    unique_id: ct_inim_ct_inim_abil_convettori
+    default_entity_id: binary_sensor.ct_inim_abil_convettori
+    state: '{{ is_state(''switch.inim_smartliving_abil_convettori'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_abil_convettori'') in [''on'',''off''] }}'
+  - name: CT Inim Convettori cucina
+    unique_id: ct_inim_ct_inim_conv_cucina
+    default_entity_id: binary_sensor.ct_inim_conv_cucina
+    state: '{{ is_state(''switch.inim_smartliving_conv_cucina'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_conv_cucina'') in [''on'',''off''] }}'
+  - name: CT Inim Convettori sala
+    unique_id: ct_inim_ct_inim_conv_sala
+    default_entity_id: binary_sensor.ct_inim_conv_sala
+    state: '{{ is_state(''switch.inim_smartliving_conv_sala'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_conv_sala'') in [''on'',''off''] }}'
+  - name: CT Inim Convettori studio
+    unique_id: ct_inim_ct_inim_conv_studio
+    default_entity_id: binary_sensor.ct_inim_conv_studio
+    state: '{{ is_state(''switch.inim_smartliving_conv_studio'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_conv_studio'') in [''on'',''off''] }}'
+  - name: CT Inim Convettori camera
+    unique_id: ct_inim_ct_inim_conv_camera
+    default_entity_id: binary_sensor.ct_inim_conv_camera
+    state: '{{ is_state(''switch.inim_smartliving_conv_camera'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_conv_camera'') in [''on'',''off''] }}'
+  - name: CT Inim Convettori cameretta
+    unique_id: ct_inim_ct_inim_conv_cameretta
+    default_entity_id: binary_sensor.ct_inim_conv_cameretta
+    state: '{{ is_state(''switch.inim_smartliving_conv_cameretta'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_conv_cameretta'') in [''on'',''off''] }}'
+  - name: CT Inim Pompa di calore
+    unique_id: ct_inim_ct_inim_pompa_di_calore
+    default_entity_id: binary_sensor.ct_inim_pompa_di_calore
+    state: '{{ is_state(''switch.inim_smartliving_pompa_di_calore'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_pompa_di_calore'') in [''on'',''off''] }}'
+  - name: CT Inim Circolatore PDC
+    unique_id: ct_inim_ct_inim_circolatore_pdc
+    default_entity_id: binary_sensor.ct_inim_circolatore_pdc
+    state: '{{ is_state(''switch.inim_smartliving_circolatore_pdc'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_circolatore_pdc'') in [''on'',''off''] }}'
+  - name: CT Inim Caldaia
+    unique_id: ct_inim_ct_inim_caldaia
+    default_entity_id: binary_sensor.ct_inim_caldaia
+    state: '{{ is_state(''switch.inim_smartliving_caldaia'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_caldaia'') in [''on'',''off''] }}'
+  - name: CT Inim Luce cucina
+    unique_id: ct_inim_ct_inim_luce_cucina
+    default_entity_id: binary_sensor.ct_inim_luce_cucina
+    state: '{{ is_state(''switch.inim_smartliving_luce_cucina'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_luce_cucina'') in [''on'',''off''] }}'
+  - name: CT Inim Luce sala
+    unique_id: ct_inim_ct_inim_luce_sala
+    default_entity_id: binary_sensor.ct_inim_luce_sala
+    state: '{{ is_state(''switch.inim_smartliving_luce_sala'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_luce_sala'') in [''on'',''off''] }}'
+  - name: CT Inim Blocco GAS
+    unique_id: ct_inim_ct_inim_blocco_gas
+    default_entity_id: binary_sensor.ct_inim_blocco_gas
+    state: '{{ is_state(''switch.inim_smartliving_blocco_gas'', ''on'') }}'
+    availability: '{{ states(''switch.inim_smartliving_blocco_gas'') in [''on'',''off''] }}'

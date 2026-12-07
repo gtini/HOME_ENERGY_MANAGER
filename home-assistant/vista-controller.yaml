@@ -1,0 +1,111 @@
+title: Controller EMS
+path: controller-ems
+icon: mdi:state-machine
+cards:
+- type: markdown
+  content: '**EMS v4.6 – Inverno.** Manuale = nessun comando HA; Automatico = gestione attiva. Dissipazione: override delle
+    cinque uscite Inim e ripristino individuale. Wilo, ACS e protezioni locali indipendenti. Estate e Solo ACS richiedono
+    collaudo idraulico. Non è un sistema di sicurezza.'
+- type: entities
+  title: Controllo e diagnostica
+  show_header_toggle: false
+  entities:
+  - input_select.ct_controller_modo
+  - input_text.ct_controller_ultimo_errore
+  - sensor.ct_controller_decisione
+  - sensor.ct_controller_prossimo_comando
+  - sensor.ct_controller_profilo
+  - sensor.ct_controller_richieste
+  - binary_sensor.ct_controller_guardia_termica
+  - sensor.ct_controller_stato_profilo
+  - sensor.ct_controller_comando_profilo
+  - sensor.ct_controller_termostati_validi
+  - sensor.ct_controller_idle_s
+  - sensor.ct_controller_primario
+  - sensor.ct_controller_delta_primario
+  - sensor.ct_controller_carico_dissipazione
+  - sensor.ct_controller_stato_feedback
+  - sensor.ct_controller_stato_override
+  - sensor.ct_controller_comando_override
+  - sensor.ct_controller_guardia_config
+- type: entities
+  title: Installazione e manutenzione
+  show_header_toggle: false
+  entities:
+  - input_boolean.ct_controller_profili_pronti
+  - script.ct_controller_inizializza
+  - input_boolean.ct_controller_v46_pronto
+  - script.ct_controller_migra_v46
+  - input_boolean.ct_controller_inverno_verificato
+  - script.ct_controller_ripristina_feedback
+- type: entities
+  title: Stato impianto (sola lettura)
+  show_header_toggle: false
+  entities:
+  - sensor.ct_temperatura_vasca
+  - sensor.ct_puffer300_alto
+  - sensor.ct_mandata_dab
+  - binary_sensor.ct_wilo_rele
+  - binary_sensor.ct_dab_rele
+  - binary_sensor.ct_daikin_consenso
+  - binary_sensor.ct_inim_abil_convettori
+  - sensor.ct_ambiente_minima
+  - sensor.ct_richieste_calore
+  - sensor.ct_richieste_freddo
+  - sensor.ct_daikin_modalita
+- type: entities
+  title: Stagione e orari
+  show_header_toggle: false
+  entities:
+  - input_select.modalita_climatica
+  - input_datetime.ct_ora_notte
+  - input_datetime.ct_ora_mattina
+  - input_number.ct_setpoint_notte
+  - input_number.ct_estate_notte
+- type: entities
+  title: Profili inverno
+  show_header_toggle: false
+  entities:
+  - input_number.ct_inverno_ingresso
+  - input_number.ct_inverno_camera
+  - input_number.ct_inverno_cucina
+  - input_number.ct_inverno_cameretta
+  - input_number.ct_inverno_studio
+- type: entities
+  title: Profili estate (non esecutivi)
+  show_header_toggle: false
+  entities:
+  - input_number.ct_estate_ingresso
+  - input_number.ct_estate_camera
+  - input_number.ct_estate_cucina
+  - input_number.ct_estate_cameretta
+  - input_number.ct_estate_studio
+- type: entities
+  title: Soglie e tempi
+  show_header_toggle: false
+  entities:
+  - input_number.ct_soglia_dab_on
+  - input_number.ct_soglia_dab_off
+  - input_number.ct_fan_mandata_on
+  - input_number.ct_fan_mandata_off
+  - input_number.ct_pdc_min_on
+  - input_number.ct_pdc_min_off
+  - input_number.ct_pdc_dab_attesa
+  - input_number.ct_dab_pdc_attesa
+  - input_number.ct_dab_stop_delay
+  - input_number.ct_pdc_stop_delay
+  - input_number.ct_guardia_puffer_on
+  - input_number.ct_guardia_puffer_off
+- type: history-graph
+  title: Ciclo EMS – 24 ore
+  hours_to_show: 24
+  entities:
+  - sensor.ct_controller_decisione
+  - binary_sensor.ct_wilo_rele
+  - binary_sensor.ct_dab_rele
+  - binary_sensor.ct_daikin_consenso
+  - binary_sensor.ct_inim_abil_convettori
+  - sensor.ct_puffer300_alto
+  - sensor.ct_temperatura_vasca
+  - sensor.ct_mandata_dab
+  - sensor.ct_ambiente_minima

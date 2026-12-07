@@ -1,0 +1,108 @@
+# v4.1: sola lettura. Rete: positivo prelievo, negativo immissione. FV positivo in produzione.
+# Verificare verso TA. PDC: sorgente segnaposto, non ancora disponibile.
+template:
+- binary_sensor:
+  - name: CT Wilo relè
+    unique_id: ct_hw_ct_wilo_rele
+    default_entity_id: binary_sensor.ct_wilo_rele
+    availability: '{{ states(''switch.cucina_circolatore_klover'') in [''on'',''off''] }}'
+    state: '{{ is_state(''switch.cucina_circolatore_klover'',''on'') }}'
+  - name: CT DAB relè
+    unique_id: ct_hw_ct_dab_rele
+    default_entity_id: binary_sensor.ct_dab_rele
+    availability: '{{ states(''switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'') in [''on'',''off''] }}'
+    state: '{{ is_state(''switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'',''on'') }}'
+  - name: CT ACS consenso
+    unique_id: ct_hw_ct_acs_consenso
+    default_entity_id: binary_sensor.ct_acs_consenso
+    availability: '{{ states(''switch.shellyplus1_b8d61a86df94'') in [''on'',''off''] }}'
+    state: '{{ is_state(''switch.shellyplus1_b8d61a86df94'',''on'') }}'
+  sensor:
+  - name: CT Wilo potenza
+    unique_id: ct_hw_ct_wilo_potenza
+    default_entity_id: sensor.ct_wilo_potenza
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.cucina_circolatore_klover_potenza'')) and state_attr(''sensor.cucina_circolatore_klover_potenza'',''unit_of_measurement'')
+      in [''W'', ''kW''] }}'
+    state: '{% set p = states(''sensor.cucina_circolatore_klover_potenza'') | float(none) %} {{ (p * (1000 if state_attr(''sensor.cucina_circolatore_klover_potenza'',''unit_of_measurement'')
+      == ''kW'' else 1)) | round(2) if p is not none else none }}'
+  - name: CT DAB potenza
+    unique_id: ct_hw_ct_dab_potenza
+    default_entity_id: sensor.ct_dab_potenza
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ripostiglio_controllo_puffer_300l_circolatore_puffer_potenza'')) and state_attr(''sensor.ripostiglio_controllo_puffer_300l_circolatore_puffer_potenza'',''unit_of_measurement'')
+      in [''W'', ''kW''] }}'
+    state: '{% set p = states(''sensor.ripostiglio_controllo_puffer_300l_circolatore_puffer_potenza'') | float(none) %} {{
+      (p * (1000 if state_attr(''sensor.ripostiglio_controllo_puffer_300l_circolatore_puffer_potenza'',''unit_of_measurement'')
+      == ''kW'' else 1)) | round(2) if p is not none else none }}'
+  - name: EMS potenza rete
+    unique_id: ct_hw_ems_potenza_rete
+    default_entity_id: sensor.ems_potenza_rete
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ingresso_assorbimento_casa_potenza'')) and state_attr(''sensor.ingresso_assorbimento_casa_potenza'',''unit_of_measurement'')
+      in [''W'', ''kW''] }}'
+    state: '{% set p = states(''sensor.ingresso_assorbimento_casa_potenza'') | float(none) %} {{ (p * (1000 if state_attr(''sensor.ingresso_assorbimento_casa_potenza'',''unit_of_measurement'')
+      == ''kW'' else 1)) | round(2) if p is not none else none }}'
+  - name: EMS potenza FV
+    unique_id: ct_hw_ems_potenza_fv
+    default_entity_id: sensor.ems_potenza_fv
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ingresso_produzione_fv_potenza'')) and state_attr(''sensor.ingresso_produzione_fv_potenza'',''unit_of_measurement'')
+      in [''W'', ''kW''] }}'
+    state: '{% set p = states(''sensor.ingresso_produzione_fv_potenza'') | float(none) %} {{ (p * (1000 if state_attr(''sensor.ingresso_produzione_fv_potenza'',''unit_of_measurement'')
+      == ''kW'' else 1)) | round(2) if p is not none else none }}'
+  - name: EMS tensione rete
+    unique_id: ct_hw_ems_tensione_rete
+    default_entity_id: sensor.ems_tensione_rete
+    device_class: voltage
+    unit_of_measurement: V
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ingresso_assorbimento_casa_tensione'')) and state_attr(''sensor.ingresso_assorbimento_casa_tensione'',''unit_of_measurement'')
+      in [''V''] }}'
+    state: '{{ states(''sensor.ingresso_assorbimento_casa_tensione'') | float(none) }}'
+  - name: EMS potenza PDC
+    unique_id: ct_hw_ems_potenza_pdc
+    default_entity_id: sensor.ems_potenza_pdc
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ct_hw_pdc_potenza'')) and state_attr(''sensor.ct_hw_pdc_potenza'',''unit_of_measurement'')
+      in [''W'', ''kW''] }}'
+    state: '{% set p = states(''sensor.ct_hw_pdc_potenza'') | float(none) %} {{ (p * (1000 if state_attr(''sensor.ct_hw_pdc_potenza'',''unit_of_measurement'')
+      == ''kW'' else 1)) | round(2) if p is not none else none }}'
+  - name: EMS potenza casa
+    unique_id: ct_hw_ems_potenza_casa
+    default_entity_id: sensor.ems_potenza_casa
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ems_potenza_fv'')) and is_number(states(''sensor.ems_potenza_rete'')) and
+      states(''sensor.ems_potenza_fv'') | float(0) >= 0 and (states(''sensor.ems_potenza_fv'') | float(0) + states(''sensor.ems_potenza_rete'')
+      | float(0)) >= 0 }}'
+    state: '{% set fv = states(''sensor.ems_potenza_fv'') | float(none) %}
+
+      {% set rete = states(''sensor.ems_potenza_rete'') | float(none) %}
+
+      {% if fv is not none and rete is not none %}{{ (fv + rete) | round(1) if fv + rete >= 0 else none }}{% else %}{{ none
+      }}{% endif %}'
+  - name: EMS surplus FV
+    unique_id: ct_hw_ems_surplus_fv
+    default_entity_id: sensor.ems_surplus_fv
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ems_potenza_fv'')) and is_number(states(''sensor.ems_potenza_rete'')) and
+      states(''sensor.ems_potenza_fv'') | float(0) >= 0 }}'
+    state: '{% set fv = states(''sensor.ems_potenza_fv'') | float(none) %}
+
+      {% set rete = states(''sensor.ems_potenza_rete'') | float(none) %}
+
+      {% if fv is not none and rete is not none %}{{ [0,-rete] | max | round(1) }}{% else %}{{ none }}{% endif %}'

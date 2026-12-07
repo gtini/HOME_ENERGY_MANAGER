@@ -1,0 +1,53 @@
+51 casi Jinja simulati PASS; 234 template compilati (inclusi dashboard).
+PASS Caso reale 23:16: guardia OFF
+PASS Caso reale: accumulo
+PASS Profilo notte cambia con vasca calda
+PASS Vasca 90 non attiva guardia secondaria
+PASS Profilo indipendente dal primario
+PASS Guardia a 85
+PASS Memorizzazione ownership prima di forzare
+PASS Non forza senza ownership
+PASS Dissipazione: prima toglie consenso PDC
+PASS Interblocco live impedisce DAB con PDC ON
+PASS Dissipazione: avvia DAB
+PASS Dissipazione: abilita consenso
+PASS Forzatura di una uscita mancante
+PASS Forzatura autorizzata
+PASS Non spegne fan in guardia
+PASS Profilo in attesa finché carico non pronto
+PASS Profilo notte prosegue con 5 feedback ON
+PASS Profilo consentito con carico confermato
+PASS Riaccensione se evento Inim spegne fan
+PASS Isteresi 82 mantiene guardia
+PASS Guardia rilascia a 80
+PASS Stato ripristino prima di arresto DAB
+PASS Ripristino spegne un fan non richiesto
+PASS Non spegne fan che richiede calore
+PASS Spegne fan che non richiede calore
+PASS Non rilascia con uscite non allineate
+PASS Rilascia con 5 uscite allineate
+PASS Non rilascia con comando pendente
+PASS Non rilascia con termostato N/D
+PASS Non forza OFF con termostato N/D
+PASS Guardia conserva latch con misura assente
+PASS Non rilascia con puffer N/D
+PASS Non arresta DAB con puffer N/D
+PASS Soglia guardia configurabile ON
+PASS Soglia guardia configurabile OFF
+PASS Configurazione soglie non valida
+PASS Soglie invalide: non arresta DAB
+PASS Assenza richiesta valida in esercizio normale
+PASS Timer arresto sospeso durante ripristino
+PASS Timer arresto sospeso in dissipazione
+PASS DAB ritardo 119s
+PASS DAB arresto dopo 120s
+PASS Nuova richiesta annulla arresto
+PASS PDC ritardo 299s
+PASS PDC arresto dopo 300s
+PASS Estate non esecutiva
+PASS Manuale non esecutivo
+PASS Pendenti PDC bloccano avvio DAB
+PASS Ripresa senza cambio modalità
+PASS Cooldown retry 10s
+PASS Retry dopo 30s
+Limiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.

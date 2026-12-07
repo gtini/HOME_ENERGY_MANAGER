@@ -1,0 +1,301 @@
+# v4.4: profilo giorno/notte, nessuna fascia Klover. Helper legacy conservati.
+input_number:
+  ct_setpoint_giorno:
+    name: CT Setpoint giorno
+    min: 15
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_setpoint_notte:
+    name: CT Setpoint notte
+    min: 12
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_soglia_ripresa:
+    name: CT Soglia ripresa notturna
+    min: 12
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_isteresi_ambiente:
+    name: CT Isteresi ambiente
+    min: 0.1
+    max: 2
+    step: 0.1
+    unit_of_measurement: °C
+    mode: box
+  ct_soglia_dab_on:
+    name: CT Soglia avvio DAB
+    min: 30
+    max: 65
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_soglia_dab_off:
+    name: CT Soglia esaurimento DAB
+    min: 25
+    max: 45
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_isteresi_accumulo:
+    name: CT Isteresi riabilitazione accumulo
+    min: 1
+    max: 10
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_carico_termico:
+    name: CT Carico termico stimato
+    min: 0.5
+    max: 12
+    step: 0.1
+    unit_of_measurement: kW
+    mode: box
+  ct_legna_kg:
+    name: CT Legna per accensione
+    min: 0
+    max: 40
+    step: 0.5
+    unit_of_measurement: kg
+    mode: box
+  ct_pci_legna:
+    name: CT PCI legna stimato
+    min: 2
+    max: 5
+    step: 0.1
+    unit_of_measurement: kWh/kg
+    mode: box
+  ct_soglia_acs:
+    name: CT Soglia ACS di progetto
+    min: 35
+    max: 65
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_riserva_acs:
+    name: CT Riserva ACS per stima energetica
+    min: 0
+    max: 10
+    step: 0.1
+    unit_of_measurement: kWh
+    mode: box
+  ct_isteresi_acs:
+    name: CT Isteresi ACS di progetto
+    min: 0.5
+    max: 10
+    step: 0.5
+    unit_of_measurement: °C
+    mode: box
+  ct_timeout_heartbeat:
+    name: CT Timeout heartbeat di progetto
+    min: 10
+    max: 180
+    step: 5
+    unit_of_measurement: s
+    mode: box
+input_datetime:
+  ct_ora_sera:
+    name: CT Inizio fascia serale
+    has_date: false
+    has_time: true
+  ct_ora_notte:
+    name: CT Inizio conservazione
+    has_date: false
+    has_time: true
+  ct_ora_mattina:
+    name: CT Ripresa mattutina
+    has_date: false
+    has_time: true
+input_boolean:
+  ct_parametri_inizializzati:
+    name: CT Parametri inizializzati
+script:
+  ct_inizializza_parametri:
+    alias: CT Inizializza parametri (solo helper)
+    mode: single
+    sequence:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_setpoint_giorno
+      data:
+        value: 21
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_setpoint_notte
+      data:
+        value: 18.5
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_soglia_ripresa
+      data:
+        value: 18.5
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_isteresi_ambiente
+      data:
+        value: 0.3
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_soglia_dab_on
+      data:
+        value: 32
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_soglia_dab_off
+      data:
+        value: 30
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_isteresi_accumulo
+      data:
+        value: 3
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_carico_termico
+      data:
+        value: 3.5
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_legna_kg
+      data:
+        value: 20
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_pci_legna
+      data:
+        value: 4
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_soglia_acs
+      data:
+        value: 47
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_riserva_acs
+      data:
+        value: 0
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_isteresi_acs
+      data:
+        value: 2
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_timeout_heartbeat
+      data:
+        value: 30
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.ct_ora_sera
+      data:
+        time: '20:00:00'
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.ct_ora_notte
+      data:
+        time: '23:00:00'
+    - action: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.ct_ora_mattina
+      data:
+        time: 05:00:00
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.ct_parametri_inizializzati
+template:
+- sensor:
+  - name: CT Puffer300 alto
+    unique_id: ct_ems_ct_puffer300_alto
+    default_entity_id: sensor.ct_puffer300_alto
+    device_class: temperature
+    unit_of_measurement: °C
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ripostiglio_controllo_puffer_300l_temperatura_3'')) }}'
+    state: '{{ states(''sensor.ripostiglio_controllo_puffer_300l_temperatura_3'') | float(none) }}'
+  - name: CT Puffer300 centro
+    unique_id: ct_ems_ct_puffer300_centro
+    default_entity_id: sensor.ct_puffer300_centro
+    device_class: temperature
+    unit_of_measurement: °C
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ct_hw_puffer300_centro'')) }}'
+    state: '{{ states(''sensor.ct_hw_puffer300_centro'') | float(none) }}'
+  - name: CT Puffer300 basso
+    unique_id: ct_ems_ct_puffer300_basso
+    default_entity_id: sensor.ct_puffer300_basso
+    device_class: temperature
+    unit_of_measurement: °C
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ct_hw_puffer300_basso'')) }}'
+    state: '{{ states(''sensor.ct_hw_puffer300_basso'') | float(none) }}'
+  - name: CT Temperatura vasca
+    unique_id: ct_ems_ct_temperatura_vasca
+    default_entity_id: sensor.ct_temperatura_vasca
+    device_class: temperature
+    unit_of_measurement: °C
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.cucina_circolatore_klover_vasca_klover_temperatura'')) }}'
+    state: '{{ states(''sensor.cucina_circolatore_klover_vasca_klover_temperatura'') | float(none) }}'
+  - name: CT Mandata DAB
+    unique_id: ct_ems_ct_mandata_dab
+    default_entity_id: sensor.ct_mandata_dab
+    device_class: temperature
+    unit_of_measurement: °C
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.ripostiglio_controllo_puffer_300l_temperatura_2'')) }}'
+    state: '{{ states(''sensor.ripostiglio_controllo_puffer_300l_temperatura_2'') | float(none) }}'
+  - name: CT Puffer300 media stimata
+    unique_id: ct_ems_ct_puffer300_media
+    default_entity_id: sensor.ct_puffer300_media
+    availability: '{{ is_number(states(''sensor.ct_puffer300_alto'')) and is_number(states(''sensor.ct_puffer300_centro''))
+      and is_number(states(''sensor.ct_puffer300_basso'')) }}'
+    state: '{{ ((states(''sensor.ct_puffer300_alto'')|float + states(''sensor.ct_puffer300_centro'')|float + states(''sensor.ct_puffer300_basso'')|float)/3)|round(2)
+      }}'
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+  - name: CT Energia utile stimata
+    unique_id: ct_ems_ct_energia_utile
+    default_entity_id: sensor.ct_energia_utile
+    availability: '{{ is_state(''input_boolean.ct_parametri_inizializzati'', ''on'') and is_number(states(''sensor.ct_puffer300_alto''))
+      and is_number(states(''sensor.ct_puffer300_centro'')) and is_number(states(''sensor.ct_puffer300_basso'')) and is_number(states(''input_number.ct_soglia_dab_off''))
+      and is_number(states(''input_number.ct_riserva_acs'')) }}'
+    state: |-
+      {% set cut = states('input_number.ct_soglia_dab_off')|float %}
+      {% set a = [states('sensor.ct_puffer300_alto')|float-cut,0]|max %}
+      {% set c = [states('sensor.ct_puffer300_centro')|float-cut,0]|max %}
+      {% set b = [states('sensor.ct_puffer300_basso')|float-cut,0]|max %}
+      {{ [0, (0.349/3)*(a+c+b)-states('input_number.ct_riserva_acs')|float]|max|round(2) }}
+    unit_of_measurement: kWh
+    device_class: energy
+  - name: CT Autonomia stimata
+    unique_id: ct_ems_ct_autonomia
+    default_entity_id: sensor.ct_autonomia
+    availability: '{{ is_number(states(''sensor.ct_energia_utile'')) and states(''input_number.ct_carico_termico'')|float(0)>0
+      }}'
+    state: '{{ (states(''sensor.ct_energia_utile'')|float / states(''input_number.ct_carico_termico'')|float)|round(2) }}'
+    unit_of_measurement: h
+    device_class: duration
+  - name: CT Energia scenario uniforme (non misura)
+    unique_id: ct_ems_ct_energia_scenario_alto
+    default_entity_id: sensor.ct_energia_scenario_alto
+    availability: '{{ is_state(''input_boolean.ct_parametri_inizializzati'', ''on'') and is_number(states(''sensor.ct_puffer300_alto''))
+      and is_number(states(''input_number.ct_soglia_dab_off'')) }}'
+    state: '{{ (0.349 * [0, states(''sensor.ct_puffer300_alto'')|float - states(''input_number.ct_soglia_dab_off'')|float]|max)|round(2)
+      }}'
+    unit_of_measurement: kWh
+    device_class: energy
+  - name: CT Fascia programmata
+    unique_id: ct_ems_ct_fascia_programmata
+    default_entity_id: sensor.ct_fascia_programmata
+    availability: '{{ is_state(''input_boolean.ct_parametri_inizializzati'', ''on'') and states(''input_select.modalita_climatica'')
+      in [''Inverno'',''Estate'',''Solo ACS''] }}'
+    state: '{% set m=states(''input_select.modalita_climatica'') %}{% set a=states(''input_datetime.ct_ora_mattina'') %}{%
+      set b=states(''input_datetime.ct_ora_notte'') %}{% set t=now().strftime(''%H:%M:%S'') %}{% if m == ''Solo ACS'' %}Solo
+      ACS{% elif not (a < b) %}Orari non validi{% elif t >= b or t < a %}Profilo notturno{% else %}Profilo diurno{% endif
+      %}'

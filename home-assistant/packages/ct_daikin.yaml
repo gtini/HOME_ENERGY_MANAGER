@@ -1,0 +1,189 @@
+# v4.2 – dati Onecta, sola lettura. I contatori periodici non sono totalizzatori da aggiungere fra loro.
+# Placeholder indisponibili intenzionalmente; nessuna automazione o comando.
+template:
+- sensor:
+  - name: CT Daikin mandata
+    unique_id: ct_daikin_ct_daikin_mandata
+    default_entity_id: sensor.ct_daikin_mandata
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_temperatura_dell_acqua_in_uscita'')) and state_attr(''sensor.balcone_pdc_altherma_temperatura_dell_acqua_in_uscita'',
+      ''unit_of_measurement'') == ''°C'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_temperatura_dell_acqua_in_uscita'') | float(none) }}'
+  - name: CT Daikin temperatura esterna
+    unique_id: ct_daikin_ct_daikin_esterna
+    default_entity_id: sensor.ct_daikin_esterna
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_temperatura_esterna'')) and state_attr(''sensor.balcone_pdc_altherma_temperatura_esterna'',
+      ''unit_of_measurement'') == ''°C'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_temperatura_esterna'') | float(none) }}'
+  - name: CT Daikin offset climatico
+    unique_id: ct_daikin_ct_daikin_offset
+    default_entity_id: sensor.ct_daikin_offset
+    unit_of_measurement: °C
+    device_class: temperature_delta
+    state_class: measurement
+    availability: '{{ is_number(states(''number.balcone_pdc_altherma_offset_dell_acqua_in_uscita'')) and state_attr(''number.balcone_pdc_altherma_offset_dell_acqua_in_uscita'',
+      ''unit_of_measurement'') == ''°C'' }}'
+    state: '{{ states(''number.balcone_pdc_altherma_offset_dell_acqua_in_uscita'') | float(none) }}'
+  - name: CT Daikin modalità impostata
+    unique_id: ct_daikin_ct_daikin_modalita
+    default_entity_id: sensor.ct_daikin_modalita
+    availability: '{{ has_value(''climate.balcone_pdc_altherma_acqua_in_uscita'') }}'
+    state: '{{ states(''climate.balcone_pdc_altherma_acqua_in_uscita'') }}'
+  - name: CT Daikin modalità operativa
+    unique_id: ct_daikin_ct_daikin_modalita_operativa
+    default_entity_id: sensor.ct_daikin_modalita_operativa
+    availability: '{{ has_value(''sensor.balcone_pdc_altherma_modalita_operativa'') }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_modalita_operativa'') }}'
+  - name: CT Daikin modalità setpoint
+    unique_id: ct_daikin_ct_daikin_regolazione
+    default_entity_id: sensor.ct_daikin_regolazione
+    availability: '{{ has_value(''sensor.balcone_pdc_altherma_modalita_del_setpoint'') }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_modalita_del_setpoint'') }}'
+  - name: CT Daikin modalità controllo
+    unique_id: ct_daikin_ct_daikin_controllo
+    default_entity_id: sensor.ct_daikin_controllo
+    availability: '{{ has_value(''sensor.balcone_pdc_altherma_modalita_di_controllo'') }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_modalita_di_controllo'') }}'
+  - name: CT Daikin codice errore
+    unique_id: ct_daikin_ct_daikin_codice_errore
+    default_entity_id: sensor.ct_daikin_codice_errore
+    availability: '{{ has_value(''sensor.balcone_pdc_altherma_codice_di_errore'') }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_codice_di_errore'') }}'
+  - name: CT Daikin diagnostica
+    unique_id: ct_daikin_diagnostica
+    default_entity_id: sensor.ct_daikin_diagnostica
+    state: '{% set e = states(''binary_sensor.ct_daikin_errore'') %}{% set a = states(''binary_sensor.ct_daikin_avviso'')
+      %}{% set m = states(''binary_sensor.ct_daikin_emergenza'') %}{{ ''Emergenza'' if m == ''on'' else ''Errore'' if e ==
+      ''on'' else ''Avviso'' if a == ''on'' else ''Nessun allarme segnalato'' if e == ''off'' and a == ''off'' and m == ''off''
+      else ''N/D'' }}'
+  - name: CT Daikin Giorno riscaldamento
+    unique_id: ct_daikin_ct_daikin_energia_giornaliero_caldo
+    default_entity_id: sensor.ct_daikin_energia_giornaliero_caldo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_giornaliero_in_riscaldamento'')) and
+      state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_giornaliero_in_riscaldamento'', ''unit_of_measurement'')
+      == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_giornaliero_in_riscaldamento'') | float(none) }}'
+  - name: CT Daikin Giorno raffrescamento
+    unique_id: ct_daikin_ct_daikin_energia_giornaliero_freddo
+    default_entity_id: sensor.ct_daikin_energia_giornaliero_freddo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_giornaliero_in_raffrescamento'')) and
+      state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_giornaliero_in_raffrescamento'', ''unit_of_measurement'')
+      == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_giornaliero_in_raffrescamento'') | float(none) }}'
+  - name: CT Daikin Settimana riscaldamento
+    unique_id: ct_daikin_ct_daikin_energia_settimanale_caldo
+    default_entity_id: sensor.ct_daikin_energia_settimanale_caldo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_settimanale_in_riscaldamento'')) and
+      state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_settimanale_in_riscaldamento'', ''unit_of_measurement'')
+      == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_settimanale_in_riscaldamento'') | float(none) }}'
+  - name: CT Daikin Settimana raffrescamento
+    unique_id: ct_daikin_ct_daikin_energia_settimanale_freddo
+    default_entity_id: sensor.ct_daikin_energia_settimanale_freddo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_settimanale_in_raffrescamento'')) and
+      state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_settimanale_in_raffrescamento'', ''unit_of_measurement'')
+      == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_settimanale_in_raffrescamento'') | float(none) }}'
+  - name: CT Daikin Mese riscaldamento
+    unique_id: ct_daikin_ct_daikin_energia_mensile_caldo
+    default_entity_id: sensor.ct_daikin_energia_mensile_caldo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_mensile_in_riscaldamento'')) and state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_mensile_in_riscaldamento'',
+      ''unit_of_measurement'') == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_mensile_in_riscaldamento'') | float(none) }}'
+  - name: CT Daikin Mese raffrescamento
+    unique_id: ct_daikin_ct_daikin_energia_mensile_freddo
+    default_entity_id: sensor.ct_daikin_energia_mensile_freddo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_mensile_in_raffrescamento'')) and state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_mensile_in_raffrescamento'',
+      ''unit_of_measurement'') == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_mensile_in_raffrescamento'') | float(none) }}'
+  - name: CT Daikin Anno riscaldamento
+    unique_id: ct_daikin_ct_daikin_energia_annuale_caldo
+    default_entity_id: sensor.ct_daikin_energia_annuale_caldo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_annuale_in_riscaldamento'')) and state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_annuale_in_riscaldamento'',
+      ''unit_of_measurement'') == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_annuale_in_riscaldamento'') | float(none) }}'
+  - name: CT Daikin Anno raffrescamento
+    unique_id: ct_daikin_ct_daikin_energia_annuale_freddo
+    default_entity_id: sensor.ct_daikin_energia_annuale_freddo
+    unit_of_measurement: kWh
+    device_class: energy
+    availability: '{{ is_number(states(''sensor.balcone_pdc_altherma_consumo_elettrico_annuale_in_raffrescamento'')) and state_attr(''sensor.balcone_pdc_altherma_consumo_elettrico_annuale_in_raffrescamento'',
+      ''unit_of_measurement'') == ''kWh'' }}'
+    state: '{{ states(''sensor.balcone_pdc_altherma_consumo_elettrico_annuale_in_raffrescamento'') | float(none) }}'
+  - name: CT Daikin ritorno
+    unique_id: ct_daikin_ct_daikin_ritorno
+    default_entity_id: sensor.ct_daikin_ritorno
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    availability: '{{ false }}'
+    state: '{{ none }}'
+  - name: CT Daikin setpoint mandata
+    unique_id: ct_daikin_ct_daikin_setpoint_mandata
+    default_entity_id: sensor.ct_daikin_setpoint_mandata
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    availability: '{{ false }}'
+    state: '{{ none }}'
+  - name: CT Daikin portata
+    unique_id: ct_daikin_ct_daikin_portata
+    default_entity_id: sensor.ct_daikin_portata
+    unit_of_measurement: L/min
+    device_class: volume_flow_rate
+    state_class: measurement
+    availability: '{{ false }}'
+    state: '{{ none }}'
+  binary_sensor:
+  - name: CT Daikin errore
+    unique_id: ct_daikin_errore
+    default_entity_id: binary_sensor.ct_daikin_errore
+    device_class: problem
+    availability: '{{ states(''binary_sensor.balcone_pdc_altherma_stato_di_errore'') in [''on'',''off''] }}'
+    state: '{{ is_state(''binary_sensor.balcone_pdc_altherma_stato_di_errore'', ''on'') }}'
+  - name: CT Daikin avviso
+    unique_id: ct_daikin_avviso
+    default_entity_id: binary_sensor.ct_daikin_avviso
+    device_class: problem
+    availability: '{{ states(''binary_sensor.balcone_pdc_altherma_stato_di_avviso'') in [''on'',''off''] }}'
+    state: '{{ is_state(''binary_sensor.balcone_pdc_altherma_stato_di_avviso'', ''on'') }}'
+  - name: CT Daikin emergenza
+    unique_id: ct_daikin_emergenza
+    default_entity_id: binary_sensor.ct_daikin_emergenza
+    device_class: problem
+    availability: '{{ states(''binary_sensor.balcone_pdc_altherma_stato_di_emergenza'') in [''on'',''off''] }}'
+    state: '{{ is_state(''binary_sensor.balcone_pdc_altherma_stato_di_emergenza'', ''on'') }}'
+  - name: CT Daikin consenso cablato
+    unique_id: ct_daikin_ct_daikin_consenso
+    default_entity_id: binary_sensor.ct_daikin_consenso
+    availability: "{{ states('switch.inim_smartliving_pompa_di_calore') in ['on', 'off'] }}"
+    state: "{{ is_state('switch.inim_smartliving_pompa_di_calore', 'on') }}"
+  - name: CT Daikin compressore
+    unique_id: ct_daikin_ct_daikin_compressore
+    default_entity_id: binary_sensor.ct_daikin_compressore
+    availability: '{{ false }}'
+    state: '{{ false }}'
+  - name: CT Daikin circolatore
+    unique_id: ct_daikin_ct_daikin_circolatore
+    default_entity_id: binary_sensor.ct_daikin_circolatore
+    availability: '{{ false }}'
+    state: '{{ false }}'

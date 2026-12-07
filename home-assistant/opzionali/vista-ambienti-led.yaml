@@ -1,0 +1,187 @@
+title: Ambienti
+path: ambienti
+icon: mdi:home-thermometer-outline
+cards:
+- type: markdown
+  content: 'Regolazione locale Inim. Richiesta termostato e stato logico uscita sono distinti; nessun comando ai relè. LED
+    verde: ON, bianco: OFF, arancione: N/D. Uscita Sala mostrata nella scheda Ingresso (mappatura EMS).'
+- type: entities
+  title: Comfort abitazione
+  show_header_toggle: false
+  entities:
+  - entity: sensor.ct_daikin_esterna
+    name: Esterna Daikin
+  - entity: sensor.ct_ambiente_media
+    name: Media 5 tastiere
+  - entity: sensor.ct_ambiente_minima
+    name: Minima
+  - entity: sensor.ct_ambiente_massima
+    name: Massima
+  - entity: sensor.ct_richieste_calore
+    name: Richieste calore (su 5)
+  - entity: sensor.ct_richieste_freddo
+    name: Richieste freddo (su 5)
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: markdown
+    title: Ingresso
+    content: |+
+      # {{ states('sensor.ct_ambiente_ingresso') | float | round(1) if is_number(states('sensor.ct_ambiente_ingresso')) else 'N/D' }} °C
+
+      Setpoint: **{{ states('sensor.ct_setpoint_ingresso') | float | round(1) if is_number(states('sensor.ct_setpoint_ingresso')) else 'N/D' }} °C**
+
+      Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_ingresso'), 'N/D') }}**
+
+      Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_ingresso'), 'N/D') }}**
+
+      {% set fc = states('binary_sensor.ct_inim_conv_sala') %}
+      {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil Sala: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+
+    entity_id:
+    - sensor.ct_ambiente_ingresso
+    - sensor.ct_setpoint_ingresso
+    - sensor.ct_modalita_ingresso
+    - sensor.ct_richiesta_ingresso
+    - binary_sensor.ct_inim_conv_sala
+  - type: markdown
+    title: Camera
+    content: |-
+      # {{ states('sensor.ct_ambiente_camera') | float | round(1) if is_number(states('sensor.ct_ambiente_camera')) else 'N/D' }} °C
+
+      Setpoint: **{{ states('sensor.ct_setpoint_camera') | float | round(1) if is_number(states('sensor.ct_setpoint_camera')) else 'N/D' }} °C**
+
+      Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_camera'), 'N/D') }}**
+
+      Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_camera'), 'N/D') }}**
+
+      {% set fc = states('binary_sensor.ct_inim_conv_camera') %}
+      {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+    entity_id:
+    - sensor.ct_ambiente_camera
+    - sensor.ct_setpoint_camera
+    - sensor.ct_modalita_camera
+    - sensor.ct_richiesta_camera
+    - binary_sensor.ct_inim_conv_camera
+  - type: markdown
+    title: Cucina
+    content: |-
+      # {{ states('sensor.ct_ambiente_cucina') | float | round(1) if is_number(states('sensor.ct_ambiente_cucina')) else 'N/D' }} °C
+
+      Setpoint: **{{ states('sensor.ct_setpoint_cucina') | float | round(1) if is_number(states('sensor.ct_setpoint_cucina')) else 'N/D' }} °C**
+
+      Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_cucina'), 'N/D') }}**
+
+      Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_cucina'), 'N/D') }}**
+
+      {% set fc = states('binary_sensor.ct_inim_conv_cucina') %}
+      {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+    entity_id:
+    - sensor.ct_ambiente_cucina
+    - sensor.ct_setpoint_cucina
+    - sensor.ct_modalita_cucina
+    - sensor.ct_richiesta_cucina
+    - binary_sensor.ct_inim_conv_cucina
+  - type: markdown
+    title: Cameretta
+    content: |-
+      # {{ states('sensor.ct_ambiente_cameretta') | float | round(1) if is_number(states('sensor.ct_ambiente_cameretta')) else 'N/D' }} °C
+
+      Setpoint: **{{ states('sensor.ct_setpoint_cameretta') | float | round(1) if is_number(states('sensor.ct_setpoint_cameretta')) else 'N/D' }} °C**
+
+      Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_cameretta'), 'N/D') }}**
+
+      Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_cameretta'), 'N/D') }}**
+
+      {% set fc = states('binary_sensor.ct_inim_conv_cameretta') %}
+      {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+    entity_id:
+    - sensor.ct_ambiente_cameretta
+    - sensor.ct_setpoint_cameretta
+    - sensor.ct_modalita_cameretta
+    - sensor.ct_richiesta_cameretta
+    - binary_sensor.ct_inim_conv_cameretta
+  - type: markdown
+    title: Studio
+    content: |-
+      # {{ states('sensor.ct_ambiente_studio') | float | round(1) if is_number(states('sensor.ct_ambiente_studio')) else 'N/D' }} °C
+
+      Setpoint: **{{ states('sensor.ct_setpoint_studio') | float | round(1) if is_number(states('sensor.ct_setpoint_studio')) else 'N/D' }} °C**
+
+      Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_studio'), 'N/D') }}**
+
+      Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_studio'), 'N/D') }}**
+
+      {% set fc = states('binary_sensor.ct_inim_conv_studio') %}
+      {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+    entity_id:
+    - sensor.ct_ambiente_studio
+    - sensor.ct_setpoint_studio
+    - sensor.ct_modalita_studio
+    - sensor.ct_richiesta_studio
+    - binary_sensor.ct_inim_conv_studio
+- type: entities
+  title: Consenso generale convettori
+  show_header_toggle: false
+  entities:
+  - entity: binary_sensor.ct_inim_abil_convettori
+    name: Abilitazione convettori
+- type: entities
+  title: Consenso PDC – stato logico
+  show_header_toggle: false
+  entities:
+  - entity: binary_sensor.ct_daikin_consenso
+    name: Abilitazione PDC (Inim)
+- type: history-graph
+  title: Temperature ambienti – 48 ore
+  hours_to_show: 48
+  entities:
+  - entity: sensor.ct_ambiente_ingresso
+    name: Ingresso
+  - entity: sensor.ct_ambiente_camera
+    name: Camera
+  - entity: sensor.ct_ambiente_cucina
+    name: Cucina
+  - entity: sensor.ct_ambiente_cameretta
+    name: Cameretta
+  - entity: sensor.ct_ambiente_studio
+    name: Studio
+  - entity: sensor.ct_ambiente_media
+    name: Media
+- type: history-graph
+  title: Esterna Daikin – 48 ore
+  hours_to_show: 48
+  entities:
+  - entity: sensor.ct_daikin_esterna
+    name: Esterna
+- type: history-graph
+  title: Richieste termostati – 48 ore
+  hours_to_show: 48
+  entities:
+  - entity: sensor.ct_richiesta_ingresso
+    name: Ingresso
+  - entity: sensor.ct_richiesta_camera
+    name: Camera
+  - entity: sensor.ct_richiesta_cucina
+    name: Cucina
+  - entity: sensor.ct_richiesta_cameretta
+    name: Cameretta
+  - entity: sensor.ct_richiesta_studio
+    name: Studio
+- type: history-graph
+  title: Uscite convettori – 48 ore
+  hours_to_show: 48
+  entities:
+  - entity: binary_sensor.ct_inim_abil_convettori
+    name: Abilitazione convettori
+  - entity: binary_sensor.ct_inim_conv_cucina
+    name: Convettori cucina
+  - entity: binary_sensor.ct_inim_conv_sala
+    name: Convettori sala
+  - entity: binary_sensor.ct_inim_conv_studio
+    name: Convettori studio
+  - entity: binary_sensor.ct_inim_conv_camera
+    name: Convettori camera
+  - entity: binary_sensor.ct_inim_conv_cameretta
+    name: Convettori cameretta

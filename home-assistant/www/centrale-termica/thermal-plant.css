@@ -1,0 +1,50 @@
+/* Centrale termica v4 — solo presentazione */
+#temp-puffer300-top { font-size: 25px !important; }
+#path-season-winter.route-winter, #path-season-winter.route-winter path { stroke: #f0a35f !important; }
+#path-season-summer.route-summer, #path-season-summer.route-summer path { stroke: #65b9f1 !important; }
+#state-season.mode-winter { fill: #f0a35f !important; }
+#state-season.mode-summer { fill: #65b9f1 !important; }
+#state-season.mode-acs { fill: #e5bf76 !important; }
+#state-season.mode-unknown { fill: #a5b7c8 !important; }
+
+#state-ems { fill: #e5bf76; }
+
+/* v4.1: stato del relè, non prova di portata. */
+#wilo.relay-on #wilo-body, #dab.relay-on #dab-body { fill: #217f62 !important; stroke: #77deb5 !important; animation: ct-relay-pulse 2s ease-in-out infinite; }
+#wilo.relay-off #wilo-body, #dab.relay-off #dab-body { fill: #34465a !important; stroke: #8194a7 !important; }
+#wilo.relay-unknown #wilo-body, #dab.relay-unknown #dab-body { fill: #57383a !important; stroke: #e08b82 !important; }
+#state-wilo.relay-on, #state-dab.relay-on, #state-riello.relay-on { fill: #77deb5 !important; }
+#state-wilo.relay-off, #state-dab.relay-off, #state-riello.relay-off { fill: #a5b7c8 !important; }
+#state-wilo.relay-unknown, #state-dab.relay-unknown, #state-riello.relay-unknown { fill: #e08b82 !important; }
+#riello.relay-on { stroke: #77deb5 !important; }
+#riello.relay-off { stroke: #53687c !important; }
+#riello.relay-unknown { stroke: #e08b82 !important; }
+@keyframes ct-relay-pulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #wilo.relay-on #wilo-body, #dab.relay-on #dab-body { animation: none; } }
+
+/* v4.2: modalità impostata, non attività compressore */
+#state-daikin-mode.pdc-heat { fill: #efab65 !important; }
+#state-daikin-mode.pdc-cool { fill: #65b9f1 !important; }
+#state-daikin-mode.pdc-neutral, #state-daikin-diagnostic.pdc-neutral { fill: #a5b7c8 !important; }
+#state-daikin-diagnostic.pdc-alarm { fill: #e08b82 !important; }
+#state-daikin-diagnostic.pdc-warn { fill: #e5bf76 !important; }
+
+/* v4.3: stato uscita, non prova rotazione o portata */
+#fancoil-1.fc-on { stroke: #77deb5 !important; }
+#fancoil-1-indicator.fc-on { fill: #77deb5 !important; }
+#fancoil-1.fc-off { stroke: #465b6e !important; }
+#fancoil-1-indicator.fc-off { fill: #718297 !important; }
+#fancoil-1.fc-unknown { stroke: #e08b82 !important; }
+#fancoil-1-indicator.fc-unknown { fill: #e08b82 !important; }
+#fancoil-2.fc-on { stroke: #77deb5 !important; }
+#fancoil-2-indicator.fc-on { fill: #77deb5 !important; }
+#fancoil-2.fc-off { stroke: #465b6e !important; }
+#fancoil-2-indicator.fc-off { fill: #718297 !important; }
+#fancoil-2.fc-unknown { stroke: #e08b82 !important; }
+#fancoil-2-indicator.fc-unknown { fill: #e08b82 !important; }
+#fancoil-3.fc-on { stroke: #77deb5 !important; }
+#fancoil-3-indicator.fc-on { fill: #77deb5 !important; }
+#fancoil-3.fc-off { stroke: #465b6e !important; }
+#fancoil-3-indicator.fc-off { fill: #718297 !important; }
+#fancoil-3.fc-unknown { stroke: #e08b82 !important; }
+#fancoil-3-indicator.fc-unknown { fill: #e08b82 !important; }

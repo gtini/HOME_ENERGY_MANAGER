@@ -1,0 +1,628 @@
+views:
+- title: Sinottico
+  path: sinottico
+  icon: mdi:heating-coil
+  type: panel
+  cards:
+  - type: custom:floorplan-card
+    config: /local/centrale-termica/thermal-plant.yaml?v=4.4.1
+- title: Climatizzazione
+  path: climatizzazione
+  icon: mdi:home-thermometer
+  cards:
+  - type: entities
+    title: Modalità impianto
+    show_header_toggle: false
+    entities:
+    - entity: input_select.modalita_climatica
+      name: Modalità richiesta
+  - type: markdown
+    content: '**Modalità richiesta; valvole manuali.** Il Controller EMS v4.6 è esecutivo in Inverno. Prima di cambiare stagione,
+      passare in Manuale e verificare la configurazione idraulica.'
+  - type: entities
+    title: Programmazione del comfort
+    show_header_toggle: false
+    entities:
+    - input_datetime.ct_ora_notte
+    - input_datetime.ct_ora_mattina
+    - sensor.ct_fascia_programmata
+    - input_number.ct_setpoint_notte
+    - input_number.ct_estate_notte
+  - type: entities
+    title: ACS e riserva (parametri di progetto, non comandano la caldaia)
+    show_header_toggle: false
+    entities:
+    - input_number.ct_soglia_acs
+    - input_number.ct_isteresi_acs
+    - input_number.ct_riserva_acs
+    - input_number.ct_timeout_heartbeat
+  - type: markdown
+    content: I setpoint per stanza, le soglie DAB, i tempi di commutazione e la diagnosi sono nella vista Controller EMS.
+- title: Analisi energetica
+  path: analisi-energetica
+  icon: mdi:chart-line
+  cards:
+  - type: markdown
+    content: '**Energia termica – stime.** La stima utile richiede tre sonde e assume tre strati di uguale volume. La riserva
+      ACS è un parametro orientativo, non una garanzia di disponibilità. Il dato con sola T alta è uno scenario uniforme,
+      non una misura né una stima affidabile dell’intero accumulo.'
+  - type: entities
+    title: Accumulo 300 L
+    show_header_toggle: false
+    entities:
+    - sensor.ct_puffer300_alto
+    - sensor.ct_puffer300_centro
+    - sensor.ct_puffer300_basso
+    - sensor.ct_puffer300_media
+    - sensor.ct_energia_utile
+    - sensor.ct_autonomia
+    - sensor.ct_energia_scenario_alto
+    - input_number.ct_carico_termico
+  - type: entities
+    title: Registro legna – parametri per la futura misura per ciclo
+    show_header_toggle: false
+    entities:
+    - input_number.ct_legna_kg
+    - input_number.ct_pci_legna
+  - type: history-graph
+    title: Temperature reali – 48 ore
+    hours_to_show: 48
+    entities:
+    - sensor.cucina_circolatore_klover_vasca_klover_temperatura
+    - sensor.ripostiglio_controllo_puffer_300l_temperatura_3
+    - sensor.ripostiglio_controllo_puffer_300l_temperatura_2
+  - type: history-graph
+    title: Fascia programmata – non stato reale
+    hours_to_show: 48
+    entities:
+    - sensor.ct_fascia_programmata
+  - type: history-graph
+    title: Stato relè e consenso ACS – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: binary_sensor.ct_wilo_rele
+      name: Wilo
+    - entity: binary_sensor.ct_dab_rele
+      name: DAB
+    - entity: binary_sensor.ct_acs_consenso
+      name: Consenso ACS
+  - type: history-graph
+    title: Potenza elettrica circolatori – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: sensor.ct_wilo_potenza
+      name: Wilo
+    - entity: sensor.ct_dab_potenza
+      name: DAB
+- title: Energia elettrica
+  path: energia-elettrica
+  icon: mdi:solar-power
+  cards:
+  - type: markdown
+    content: '**Bilancio istantaneo** — senza accumulo elettrico; si assume prelievo positivo, immissione negativa, FV positivo.
+      Verificare il verso dei TA. Il misuratore PDC non è ancora installato.'
+  - type: entities
+    title: Energia e potenze istantanee
+    show_header_toggle: false
+    entities:
+    - entity: sensor.ems_potenza_fv
+      name: Fotovoltaico
+    - entity: sensor.ems_potenza_rete
+      name: Scambio rete (+ prelievo)
+    - entity: sensor.ems_potenza_casa
+      name: Consumo casa calcolato
+    - entity: sensor.ems_surplus_fv
+      name: Surplus FV
+    - entity: sensor.ems_tensione_rete
+      name: Tensione rete
+    - entity: sensor.ems_potenza_pdc
+      name: PDC (futuro)
+  - type: history-graph
+    title: FV, casa e scambio – 24 ore
+    hours_to_show: 24
+    entities:
+    - sensor.ems_potenza_fv
+    - sensor.ems_potenza_casa
+    - sensor.ems_potenza_rete
+- title: Daikin
+  path: daikin
+  icon: mdi:heat-pump
+  cards:
+  - type: markdown
+    content: '**Daikin Onecta – sola supervisione.** Dati cloud, non in tempo reale. Modalità impostata ≠ compressore in funzione.
+      I trattini indicano misure non ancora disponibili. Il selettore stagionale non invia comandi alla PDC.'
+  - type: entities
+    title: Temperature e regolazione
+    show_header_toggle: false
+    entities:
+    - entity: sensor.ct_daikin_esterna
+      name: Temperatura esterna
+    - entity: sensor.ct_daikin_mandata
+      name: Mandata acqua
+    - entity: sensor.ct_daikin_ritorno
+      name: Ritorno acqua (futuro)
+    - entity: sensor.ct_daikin_setpoint_mandata
+      name: Setpoint mandata (non esposto)
+    - entity: sensor.ct_daikin_offset
+      name: Offset climatico
+    - entity: sensor.ct_daikin_modalita
+      name: Modalità impostata
+    - entity: sensor.ct_daikin_modalita_operativa
+      name: Modalità operativa riportata
+    - entity: sensor.ct_daikin_regolazione
+      name: Tipo di regolazione
+    - entity: sensor.ct_daikin_controllo
+      name: Tipo di controllo
+    - entity: sensor.ct_daikin_portata
+      name: Portata (futuro)
+    - entity: sensor.ems_potenza_pdc
+      name: Potenza elettrica (misuratore futuro)
+  - type: entities
+    title: Diagnostica
+    show_header_toggle: false
+    entities:
+    - entity: sensor.ct_daikin_diagnostica
+      name: Riepilogo Onecta
+    - entity: sensor.ct_daikin_codice_errore
+      name: Codice errore
+    - entity: binary_sensor.ct_daikin_errore
+      name: Errore
+    - entity: binary_sensor.ct_daikin_avviso
+      name: Avviso
+    - entity: binary_sensor.ct_daikin_emergenza
+      name: Emergenza
+    - entity: binary_sensor.ct_daikin_consenso
+      name: Consenso cablato (Inim)
+    - entity: binary_sensor.ct_daikin_compressore
+      name: Compressore (non esposto)
+    - entity: binary_sensor.ct_daikin_circolatore
+      name: Circolatore (non esposto)
+  - type: markdown
+    content: '**Energia elettrica riportata da Onecta.** I periodi possono sovrapporsi e non vanno sommati. Non usare questi
+      sensori periodici come contatori cumulativi nella plancia Energia; attendiamo il misuratore locale o le statistiche
+      dedicate dell’integrazione.'
+  - type: entities
+    title: Consumi elettrici Onecta
+    show_header_toggle: false
+    entities:
+    - entity: sensor.ct_daikin_energia_giornaliero_caldo
+      name: Giorno · Riscaldamento
+    - entity: sensor.ct_daikin_energia_giornaliero_freddo
+      name: Giorno · Raffrescamento
+    - entity: sensor.ct_daikin_energia_settimanale_caldo
+      name: Settimana · Riscaldamento
+    - entity: sensor.ct_daikin_energia_settimanale_freddo
+      name: Settimana · Raffrescamento
+    - entity: sensor.ct_daikin_energia_mensile_caldo
+      name: Mese · Riscaldamento
+    - entity: sensor.ct_daikin_energia_mensile_freddo
+      name: Mese · Raffrescamento
+    - entity: sensor.ct_daikin_energia_annuale_caldo
+      name: Anno · Riscaldamento
+    - entity: sensor.ct_daikin_energia_annuale_freddo
+      name: Anno · Raffrescamento
+  - type: history-graph
+    title: Temperature PDC e impianto – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: sensor.ct_daikin_mandata
+      name: Mandata PDC
+    - entity: sensor.ct_daikin_esterna
+      name: Esterna
+    - entity: sensor.ct_mandata_dab
+      name: Mandata DAB
+- title: Ambienti
+  path: ambienti
+  icon: mdi:home-thermometer-outline
+  cards:
+  - type: markdown
+    content: 'Regolazione locale Inim. Richiesta termostato e stato logico uscita sono distinti; nessun comando ai relè. LED
+      verde: ON, bianco: OFF, arancione: N/D. Uscita Sala mostrata nella scheda Ingresso (mappatura EMS).'
+  - type: entities
+    title: Comfort abitazione
+    show_header_toggle: false
+    entities:
+    - entity: sensor.ct_daikin_esterna
+      name: Esterna Daikin
+    - entity: sensor.ct_ambiente_media
+      name: Media 5 tastiere
+    - entity: sensor.ct_ambiente_minima
+      name: Minima
+    - entity: sensor.ct_ambiente_massima
+      name: Massima
+    - entity: sensor.ct_richieste_calore
+      name: Richieste calore (su 5)
+    - entity: sensor.ct_richieste_freddo
+      name: Richieste freddo (su 5)
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+    - type: markdown
+      title: Ingresso
+      content: |+
+        # {{ states('sensor.ct_ambiente_ingresso') | float | round(1) if is_number(states('sensor.ct_ambiente_ingresso')) else 'N/D' }} °C
+
+        Setpoint: **{{ states('sensor.ct_setpoint_ingresso') | float | round(1) if is_number(states('sensor.ct_setpoint_ingresso')) else 'N/D' }} °C**
+
+        Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_ingresso'), 'N/D') }}**
+
+        Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_ingresso'), 'N/D') }}**
+
+        {% set fc = states('binary_sensor.ct_inim_conv_sala') %}
+        {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil Sala: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+
+      entity_id:
+      - sensor.ct_ambiente_ingresso
+      - sensor.ct_setpoint_ingresso
+      - sensor.ct_modalita_ingresso
+      - sensor.ct_richiesta_ingresso
+      - binary_sensor.ct_inim_conv_sala
+    - type: markdown
+      title: Camera
+      content: |-
+        # {{ states('sensor.ct_ambiente_camera') | float | round(1) if is_number(states('sensor.ct_ambiente_camera')) else 'N/D' }} °C
+
+        Setpoint: **{{ states('sensor.ct_setpoint_camera') | float | round(1) if is_number(states('sensor.ct_setpoint_camera')) else 'N/D' }} °C**
+
+        Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_camera'), 'N/D') }}**
+
+        Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_camera'), 'N/D') }}**
+
+        {% set fc = states('binary_sensor.ct_inim_conv_camera') %}
+        {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+      entity_id:
+      - sensor.ct_ambiente_camera
+      - sensor.ct_setpoint_camera
+      - sensor.ct_modalita_camera
+      - sensor.ct_richiesta_camera
+      - binary_sensor.ct_inim_conv_camera
+    - type: markdown
+      title: Cucina
+      content: |-
+        # {{ states('sensor.ct_ambiente_cucina') | float | round(1) if is_number(states('sensor.ct_ambiente_cucina')) else 'N/D' }} °C
+
+        Setpoint: **{{ states('sensor.ct_setpoint_cucina') | float | round(1) if is_number(states('sensor.ct_setpoint_cucina')) else 'N/D' }} °C**
+
+        Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_cucina'), 'N/D') }}**
+
+        Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_cucina'), 'N/D') }}**
+
+        {% set fc = states('binary_sensor.ct_inim_conv_cucina') %}
+        {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+      entity_id:
+      - sensor.ct_ambiente_cucina
+      - sensor.ct_setpoint_cucina
+      - sensor.ct_modalita_cucina
+      - sensor.ct_richiesta_cucina
+      - binary_sensor.ct_inim_conv_cucina
+    - type: markdown
+      title: Cameretta
+      content: |-
+        # {{ states('sensor.ct_ambiente_cameretta') | float | round(1) if is_number(states('sensor.ct_ambiente_cameretta')) else 'N/D' }} °C
+
+        Setpoint: **{{ states('sensor.ct_setpoint_cameretta') | float | round(1) if is_number(states('sensor.ct_setpoint_cameretta')) else 'N/D' }} °C**
+
+        Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_cameretta'), 'N/D') }}**
+
+        Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_cameretta'), 'N/D') }}**
+
+        {% set fc = states('binary_sensor.ct_inim_conv_cameretta') %}
+        {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+      entity_id:
+      - sensor.ct_ambiente_cameretta
+      - sensor.ct_setpoint_cameretta
+      - sensor.ct_modalita_cameretta
+      - sensor.ct_richiesta_cameretta
+      - binary_sensor.ct_inim_conv_cameretta
+    - type: markdown
+      title: Studio
+      content: |-
+        # {{ states('sensor.ct_ambiente_studio') | float | round(1) if is_number(states('sensor.ct_ambiente_studio')) else 'N/D' }} °C
+
+        Setpoint: **{{ states('sensor.ct_setpoint_studio') | float | round(1) if is_number(states('sensor.ct_setpoint_studio')) else 'N/D' }} °C**
+
+        Modalità: **{{ {'heat':'Inverno','cool':'Estate','off':'Off'}.get(states('sensor.ct_modalita_studio'), 'N/D') }}**
+
+        Richiesta: **{{ {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'Off'}.get(states('sensor.ct_richiesta_studio'), 'N/D') }}**
+
+        {% set fc = states('binary_sensor.ct_inim_conv_studio') %}
+        {{ '🟢' if fc == 'on' else '⚪' if fc == 'off' else '🟠' }} **Fancoil: {{ 'ON' if fc == 'on' else 'OFF' if fc == 'off' else 'N/D' }}**
+      entity_id:
+      - sensor.ct_ambiente_studio
+      - sensor.ct_setpoint_studio
+      - sensor.ct_modalita_studio
+      - sensor.ct_richiesta_studio
+      - binary_sensor.ct_inim_conv_studio
+  - type: entities
+    title: Consenso generale convettori
+    show_header_toggle: false
+    entities:
+    - entity: binary_sensor.ct_inim_abil_convettori
+      name: Abilitazione convettori
+  - type: entities
+    title: Consenso PDC – stato logico
+    show_header_toggle: false
+    entities:
+    - entity: binary_sensor.ct_daikin_consenso
+      name: Abilitazione PDC (Inim)
+  - type: history-graph
+    title: Temperature ambienti – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: sensor.ct_ambiente_ingresso
+      name: Ingresso
+    - entity: sensor.ct_ambiente_camera
+      name: Camera
+    - entity: sensor.ct_ambiente_cucina
+      name: Cucina
+    - entity: sensor.ct_ambiente_cameretta
+      name: Cameretta
+    - entity: sensor.ct_ambiente_studio
+      name: Studio
+    - entity: sensor.ct_ambiente_media
+      name: Media
+  - type: history-graph
+    title: Esterna Daikin – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: sensor.ct_daikin_esterna
+      name: Esterna
+  - type: history-graph
+    title: Richieste termostati – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: sensor.ct_richiesta_ingresso
+      name: Ingresso
+    - entity: sensor.ct_richiesta_camera
+      name: Camera
+    - entity: sensor.ct_richiesta_cucina
+      name: Cucina
+    - entity: sensor.ct_richiesta_cameretta
+      name: Cameretta
+    - entity: sensor.ct_richiesta_studio
+      name: Studio
+  - type: history-graph
+    title: Uscite convettori – 48 ore
+    hours_to_show: 48
+    entities:
+    - entity: binary_sensor.ct_inim_abil_convettori
+      name: Abilitazione convettori
+    - entity: binary_sensor.ct_inim_conv_cucina
+      name: Convettori cucina
+    - entity: binary_sensor.ct_inim_conv_sala
+      name: Convettori sala
+    - entity: binary_sensor.ct_inim_conv_studio
+      name: Convettori studio
+    - entity: binary_sensor.ct_inim_conv_camera
+      name: Convettori camera
+    - entity: binary_sensor.ct_inim_conv_cameretta
+      name: Convettori cameretta
+- title: Sicurezza
+  path: sicurezza
+  icon: mdi:shield-home-outline
+  cards:
+  - type: markdown
+    content: 'Monitoraggio Inim. Nessun comando di inserimento, disinserimento, esclusione zone o reset. ON indica zona attiva
+      secondo la centrale: non equivale necessariamente a finestra aperta.'
+  - type: markdown
+    title: Inserimento e scenario
+    content: |-
+      **Stato centrale:** {{ states('alarm_control_panel.inim_smartliving') }}
+
+      **Scenario:** {{ states('sensor.inim_smartliving_active_scenario') }}
+
+      **Tapparelle:** {{ states('select.inim_smartliving_area_1_arming_mode') }}
+
+      **Sens. Casa:** {{ states('select.inim_smartliving_area_2_arming_mode') }}
+  - type: entities
+    title: Tapparelle – zone nominali
+    show_header_toggle: false
+    entities:
+    - entity: binary_sensor.inim_smartliving_zone_1
+      name: Tapp. Stanzino
+    - entity: binary_sensor.inim_smartliving_zone_2
+      name: Tapp. Bagnetto
+    - entity: binary_sensor.inim_smartliving_zone_6
+      name: Tapp.1 Sala
+    - entity: binary_sensor.inim_smartliving_zone_7
+      name: Tapp.2 Sala
+    - entity: binary_sensor.inim_smartliving_zone_8
+      name: Tapp.3 Sala
+    - entity: binary_sensor.inim_smartliving_zone_12
+      name: Tapp.4 Sala
+    - entity: binary_sensor.inim_smartliving_zone_13
+      name: Tapp.5 Sala
+    - entity: binary_sensor.inim_smartliving_zone_16
+      name: Tapp. Bagno
+    - entity: binary_sensor.inim_smartliving_zone_19
+      name: Tapp.1 Camera
+    - entity: binary_sensor.inim_smartliving_zone_20
+      name: Tapp.2 Camera
+    - entity: binary_sensor.inim_smartliving_zone_21
+      name: Tapp. Cameretta
+    - entity: binary_sensor.inim_smartliving_zone_27
+      name: Tapp. Studio
+  - type: entities
+    title: Sensori ambiente – zone nominali
+    show_header_toggle: false
+    entities:
+    - entity: binary_sensor.inim_smartliving_zone_3
+      name: Sens. Stanzino
+    - entity: binary_sensor.inim_smartliving_zone_4
+      name: Sens. Cucina
+    - entity: binary_sensor.inim_smartliving_zone_5
+      name: Sens. Studio
+    - entity: binary_sensor.inim_smartliving_zone_9
+      name: Sens. Sala 2
+    - entity: binary_sensor.inim_smartliving_zone_14
+      name: Sensore Sala 1
+    - entity: binary_sensor.inim_smartliving_zone_15
+      name: Sensore Ingresso
+    - entity: binary_sensor.inim_smartliving_zone_22
+      name: Sens. Camera
+    - entity: binary_sensor.inim_smartliving_zone_26
+      name: Sens. Cameretta
+  - type: entities
+    title: Allarmi aree
+    show_header_toggle: false
+    entities:
+    - entity: binary_sensor.inim_smartliving_area_1_alarm
+      name: Tapparelle – Allarme
+    - entity: binary_sensor.inim_smartliving_area_1_tamper
+      name: Tapparelle – Manomissione
+    - entity: binary_sensor.inim_smartliving_area_1_triggered
+      name: Tapparelle – Memoria allarme
+    - entity: binary_sensor.inim_smartliving_area_2_alarm
+      name: Sens. Casa – Allarme
+    - entity: binary_sensor.inim_smartliving_area_2_tamper
+      name: Sens. Casa – Manomissione
+    - entity: binary_sensor.inim_smartliving_area_2_triggered
+      name: Sens. Casa – Memoria allarme
+  - type: entities
+    title: Diagnostica centrale
+    show_header_toggle: false
+    entities:
+    - entity: sensor.inim_smartliving_system_type
+      name: Modello
+    - entity: sensor.inim_smartliving_firmware_version
+      name: Firmware
+    - entity: sensor.inim_smartliving_tensione_di_alimentazione
+      name: Alimentazione
+    - entity: sensor.inim_smartliving_periferiche
+      name: Periferiche
+    - entity: sensor.inim_smartliving_event_log
+      name: Registro eventi (valore)
+    - entity: binary_sensor.inim_smartliving_guasto
+      name: Guasto
+    - entity: binary_sensor.inim_smartliving_batteria_inefficiente
+      name: Batteria inefficiente
+    - entity: binary_sensor.inim_smartliving_mancanza_rete_a_c
+      name: Mancanza rete AC
+    - entity: binary_sensor.inim_smartliving_guasto_alimentatore
+      name: Guasto alimentatore
+    - entity: binary_sensor.inim_smartliving_connessione_ip_persa
+      name: Connessione IP persa
+    - entity: binary_sensor.inim_smartliving_manomissione_o_scomparsa_periferica
+      name: Manomissione/scomparsa periferica
+    - entity: binary_sensor.inim_smartliving_installatore_abilitato
+      name: Installatore abilitato
+  - type: entities
+    title: Simulazione presenza – sola lettura
+    show_header_toggle: false
+    entities:
+    - entity: binary_sensor.ct_inim_luce_cucina
+      name: Lampada presenza cucina
+    - entity: binary_sensor.ct_inim_luce_sala
+      name: Lampada presenza sala
+- title: Controller EMS
+  path: controller-ems
+  icon: mdi:state-machine
+  cards:
+  - type: markdown
+    content: '**EMS v4.6 – Inverno.** Manuale = nessun comando HA; Automatico = gestione attiva. Dissipazione: override delle
+      cinque uscite Inim e ripristino individuale. Wilo, ACS e protezioni locali indipendenti. Estate e Solo ACS richiedono
+      collaudo idraulico. Non è un sistema di sicurezza.'
+  - type: entities
+    title: Controllo e diagnostica
+    show_header_toggle: false
+    entities:
+    - input_select.ct_controller_modo
+    - input_text.ct_controller_ultimo_errore
+    - sensor.ct_controller_decisione
+    - sensor.ct_controller_prossimo_comando
+    - sensor.ct_controller_profilo
+    - sensor.ct_controller_richieste
+    - binary_sensor.ct_controller_guardia_termica
+    - sensor.ct_controller_stato_profilo
+    - sensor.ct_controller_comando_profilo
+    - sensor.ct_controller_termostati_validi
+    - sensor.ct_controller_idle_s
+    - sensor.ct_controller_primario
+    - sensor.ct_controller_delta_primario
+    - sensor.ct_controller_carico_dissipazione
+    - sensor.ct_controller_stato_feedback
+    - sensor.ct_controller_stato_override
+    - sensor.ct_controller_comando_override
+    - sensor.ct_controller_guardia_config
+  - type: entities
+    title: Installazione e manutenzione
+    show_header_toggle: false
+    entities:
+    - input_boolean.ct_controller_profili_pronti
+    - script.ct_controller_inizializza
+    - input_boolean.ct_controller_v46_pronto
+    - script.ct_controller_migra_v46
+    - input_boolean.ct_controller_inverno_verificato
+    - script.ct_controller_ripristina_feedback
+  - type: entities
+    title: Stato impianto (sola lettura)
+    show_header_toggle: false
+    entities:
+    - sensor.ct_temperatura_vasca
+    - sensor.ct_puffer300_alto
+    - sensor.ct_mandata_dab
+    - binary_sensor.ct_wilo_rele
+    - binary_sensor.ct_dab_rele
+    - binary_sensor.ct_daikin_consenso
+    - binary_sensor.ct_inim_abil_convettori
+    - sensor.ct_ambiente_minima
+    - sensor.ct_richieste_calore
+    - sensor.ct_richieste_freddo
+    - sensor.ct_daikin_modalita
+  - type: entities
+    title: Stagione e orari
+    show_header_toggle: false
+    entities:
+    - input_select.modalita_climatica
+    - input_datetime.ct_ora_notte
+    - input_datetime.ct_ora_mattina
+    - input_number.ct_setpoint_notte
+    - input_number.ct_estate_notte
+  - type: entities
+    title: Profili inverno
+    show_header_toggle: false
+    entities:
+    - input_number.ct_inverno_ingresso
+    - input_number.ct_inverno_camera
+    - input_number.ct_inverno_cucina
+    - input_number.ct_inverno_cameretta
+    - input_number.ct_inverno_studio
+  - type: entities
+    title: Profili estate (non esecutivi)
+    show_header_toggle: false
+    entities:
+    - input_number.ct_estate_ingresso
+    - input_number.ct_estate_camera
+    - input_number.ct_estate_cucina
+    - input_number.ct_estate_cameretta
+    - input_number.ct_estate_studio
+  - type: entities
+    title: Soglie e tempi
+    show_header_toggle: false
+    entities:
+    - input_number.ct_soglia_dab_on
+    - input_number.ct_soglia_dab_off
+    - input_number.ct_fan_mandata_on
+    - input_number.ct_fan_mandata_off
+    - input_number.ct_pdc_min_on
+    - input_number.ct_pdc_min_off
+    - input_number.ct_pdc_dab_attesa
+    - input_number.ct_dab_pdc_attesa
+    - input_number.ct_dab_stop_delay
+    - input_number.ct_pdc_stop_delay
+    - input_number.ct_guardia_puffer_on
+    - input_number.ct_guardia_puffer_off
+  - type: history-graph
+    title: Ciclo EMS – 24 ore
+    hours_to_show: 24
+    entities:
+    - sensor.ct_controller_decisione
+    - binary_sensor.ct_wilo_rele
+    - binary_sensor.ct_dab_rele
+    - binary_sensor.ct_daikin_consenso
+    - binary_sensor.ct_inim_abil_convettori
+    - sensor.ct_puffer300_alto
+    - sensor.ct_temperatura_vasca
+    - sensor.ct_mandata_dab
+    - sensor.ct_ambiente_minima

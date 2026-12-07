@@ -1,0 +1,60 @@
+import yaml, pathlib, datetime as dt, jinja2, re, copy
+root=pathlib.Path(__file__).resolve().parent;p=yaml.safe_load((root/'packages/ct_controller.yaml').read_text()); a=p['automation'][0]; sensors={x['default_entity_id']:x['state'] for l in p['template'] for k,v in l.items() for x in v}
+D='switch.ripostiglio_controllo_puffer_300l_circolatore_puffer';P='switch.inim_smartliving_pompa_di_calore';F='switch.inim_smartliving_abil_convettori'; fans=['switch.inim_smartliving_conv_'+x for x in ['sala','camera','cucina','cameretta','studio']];ts=['climate.inim_smartliving_thermostat_'+str(i) for i in range(1,6)]; O='input_boolean.ct_controller_override_fan';G='binary_sensor.ct_controller_guardia_termica';B='sensor.ct_puffer300_alto';N='binary_sensor.ct_controller_nessuna_richiesta';S='sensor.ct_controller_stato_profilo'; GP='input_number.ct_guardia_puffer_on';GM='input_number.ct_guardia_puffer_off';NOW=dt.datetime(2026,12,6,23,16,30,tzinfo=dt.timezone(dt.timedelta(hours=1)))
+class St:
+ def __init__(self,state='unknown',attrs=None,age=600):self.state=str(state);self.attributes=attrs or {};self.last_changed=NOW-dt.timedelta(seconds=age)
+class States:
+ def __init__(self):self.d={}
+ def __call__(self,k):return self[k].state
+ def __getitem__(self,k):return self.d.get(k,St())
+ def set(self,k,v,attrs=None,age=600):self.d[k]=St(v,attrs,age)
+ def change(self,k,v):self.set(k,v,self[k].attributes)
+ def attr(self,k,a,v):self[k].attributes[a]=v
+ def expand(self,es):return [self[e] for e in es if e in self.d]
+st=States();env=jinja2.Environment(undefined=jinja2.StrictUndefined)
+def ffloat(v,default=0):
+ try:return float(v)
+ except (ValueError,TypeError):return default
+def isn(v):return ffloat(v,None) is not None
+for k,v in {'float':ffloat}.items():env.filters[k]=v
+env.globals.update(states=st,is_state=lambda e,v:st(e)==v,state_attr=lambda e,k:st[e].attributes.get(k),has_value=lambda e:st(e) not in ['unknown','unavailable'],is_number=isn,expand=st.expand,now=lambda:NOW,as_timestamp=lambda x,default=None:x.timestamp() if isinstance(x,dt.datetime) else ffloat(x,default))
+compiled=0
+def walk(obj):
+ global compiled
+ if isinstance(obj,dict):
+  for v in obj.values():walk(v)
+ elif isinstance(obj,list):
+  for v in obj:walk(v)
+ elif isinstance(obj,str) and ('{{' in obj or '{%' in obj):env.from_string(obj);compiled+=1
+walk(p)
+for path in root.rglob('*.yaml'):
+ if path.name!='ct_controller.yaml':walk(yaml.safe_load(path.read_text()))
+def render(s,**kw):return env.from_string(s).render(**kw).strip()
+def sense(e,**kw):return render(sensors[e],**kw)
+def reset():
+ st.d.clear()
+ for k,v in {'input_select.modalita_climatica':'Inverno','input_select.ct_controller_modo':'Automatico','input_boolean.ct_controller_profili_pronti':'on','input_boolean.ct_parametri_inizializzati':'on','input_boolean.ct_controller_v46_pronto':'on','input_boolean.ct_controller_inverno_verificato':'on',O:'off',G:'off',N:'off',B:73.62,'sensor.ct_temperatura_vasca':79.81,'sensor.ct_mandata_dab':36,'binary_sensor.ct_wilo_rele':'on','climate.balcone_pdc_altherma_acqua_in_uscita':'heat','input_datetime.ct_ora_notte':'23:00:00','input_datetime.ct_ora_mattina':'05:00:00',GP:85,GM:80,'input_number.ct_setpoint_notte':18.5,'input_number.ct_soglia_dab_on':32,'input_number.ct_soglia_dab_off':30,'input_number.ct_fan_mandata_on':30,'input_number.ct_fan_mandata_off':28,'input_number.ct_pdc_min_on':300,'input_number.ct_pdc_min_off':300,'input_number.ct_pdc_dab_attesa':30,'input_number.ct_dab_pdc_attesa':10,'input_number.ct_dab_stop_delay':120,'input_number.ct_pdc_stop_delay':300,D:'on',P:'off',F:'on',S:'Allineato'}.items():st.set(k,v)
+ for i,(t,e) in enumerate(zip(ts,fans)):
+  st.set(t,'heat',{'current_temperature':19.5,'temperature':18.5,'preset_mode':'manual','hvac_action':'heating' if i==0 else 'idle'});st.set(e,'on' if i==0 else 'off')
+ for k in p['input_text']:st.set('input_text.'+k,'')
+results=[]
+def check(name,actual,expected):
+ assert actual==expected,(name,actual,expected);results.append('PASS '+name)
+cmds=a['actions'][4]['variables'];select=a['actions'][5]['variables']['cmd'];release=a['actions'][3]['if']; acquire=a['actions'][2]['if'];live=a['actions'][-1]['choose'][0]['sequence'][3]['value_template'];op=a['conditions'][0]['value_template']
+def decision():return sense('sensor.ct_controller_decisione')
+def gen():return render(cmds['output_cmd'])
+def fc():return render(cmds['fan_cmd'])
+def prof():return render(cmds['profile_cmd'])
+def g(previous):return sense(G,this=St(previous))
+def allow(cmd):e,field,v=cmd.split('|');return render(live,e=e,field=field,v=v)
+def pick():return render(select,output_cmd=gen(),fan_cmd=fc(),profile_cmd=prof())
+reset();check('Caso reale 23:16: guardia OFF',g('off'),'False');check('Caso reale: accumulo',decision(),'Accumulo');st.attr(ts[0],'temperature',21);check('Profilo notte cambia con vasca calda',prof(),ts[0]+'|temperature|18.5');st.change('sensor.ct_temperatura_vasca',90);check('Vasca 90 non attiva guardia secondaria',g('off'),'False');check('Profilo indipendente dal primario',prof(),ts[0]+'|temperature|18.5')
+reset();st.change(B,85);check('Guardia a 85',g('off'),'True');check('Memorizzazione ownership prima di forzare',render(acquire),'True');check('Non forza senza ownership',fc(),'ATTESA');st.change(O,'on');st.change(G,'on');st.change(D,'off');st.change(P,'on');check('Dissipazione: prima toglie consenso PDC',gen(),P+'|state|off');check('Interblocco live impedisce DAB con PDC ON',allow(D+'|state|on'),'False');st.change(P,'off');check('Dissipazione: avvia DAB',gen(),D+'|state|on');st.change(D,'on');st.change(F,'off');check('Dissipazione: abilita consenso',gen(),F+'|state|on');st.change(F,'on');check('Forzatura di una uscita mancante',fc().split('|')[-1],'on');check('Forzatura autorizzata',allow(fans[1]+'|state|on'),'True');check('Non spegne fan in guardia',allow(fans[1]+'|state|off'),'False');st.attr(ts[0],'temperature',21);check('Profilo in attesa finché carico non pronto',prof(),'ATTESA');
+for e in fans:st.change(e,'on')
+check('Profilo notte prosegue con 5 feedback ON',prof(),ts[0]+'|temperature|18.5');check('Profilo consentito con carico confermato',allow(ts[0]+'|temperature|18.5'),'True');st.change(fans[2],'off');check('Riaccensione se evento Inim spegne fan',fc(),fans[2]+'|state|on');st.change(fans[2],'on');st.change(B,82);check('Isteresi 82 mantiene guardia',g('on'),'True');st.change(B,80);check('Guardia rilascia a 80',g('on'),'False');st.change(G,'off');st.attr(ts[0],'temperature',18.5);check('Stato ripristino prima di arresto DAB',decision(),'Ripristino termostati');check('Ripristino spegne un fan non richiesto',fc().split('|')[-1],'off');check('Non spegne fan che richiede calore',allow(fans[0]+'|state|off'),'False');check('Spegne fan che non richiede calore',allow(fans[1]+'|state|off'),'True');check('Non rilascia con uscite non allineate',render(release),'False');
+for e in fans[1:]:st.change(e,'off')
+check('Rilascia con 5 uscite allineate',render(release),'True');st.change('input_text.ct_controller_retry_camera',fans[1]+'|state|on;'+str(int(NOW.timestamp())));check('Non rilascia con comando pendente',render(release),'False');st.change('input_text.ct_controller_retry_camera','');st.change(ts[1],'unavailable');check('Non rilascia con termostato N/D',render(release),'False');check('Non forza OFF con termostato N/D',allow(fans[1]+'|state|off'),'False');st.change(B,'unavailable');check('Guardia conserva latch con misura assente',g('off'),'True');check('Non rilascia con puffer N/D',render(release),'False');check('Non arresta DAB con puffer N/D',allow(D+'|state|off'),'False')
+reset();st.change(GP,83);st.change(GM,77);st.change(B,83);check('Soglia guardia configurabile ON',g('off'),'True');st.change(B,77);check('Soglia guardia configurabile OFF',g('on'),'False');st.change(GM,83);check('Configurazione soglie non valida',sense('sensor.ct_controller_guardia_config'),'ERRORE: soglie non valide');check('Soglie invalide: non arresta DAB',allow(D+'|state|off'),'False');
+reset();st.attr(ts[0],'hvac_action','idle');check('Assenza richiesta valida in esercizio normale',sense(N),'True');st.change(O,'on');check('Timer arresto sospeso durante ripristino',sense(N),'False');st.change(O,'off');st.change(G,'on');check('Timer arresto sospeso in dissipazione',sense(N),'False');st.change(G,'off');st.set(N,'on',age=119);check('DAB ritardo 119s',gen(),'ATTESA');st.set(N,'on',age=120);check('DAB arresto dopo 120s',gen(),D+'|state|off');st.attr(ts[1],'hvac_action','heating');check('Nuova richiesta annulla arresto',gen(),'ATTESA');st.change(D,'off');st.change(P,'on');st.attr(ts[1],'hvac_action','idle');st.set(N,'on',age=299);check('PDC ritardo 299s',gen(),'ATTESA');st.set(N,'on',age=300);check('PDC arresto dopo 300s',gen(),P+'|state|off');st.change('input_select.modalita_climatica','Estate');check('Estate non esecutiva',render(op),'False');st.change('input_select.modalita_climatica','Inverno');st.change('input_select.ct_controller_modo','Manuale');check('Manuale non esecutivo',render(op),'False');
+reset();st.change(B,85);st.change(O,'on');st.change(G,'on');st.change(D,'off');st.change(P,'off');st.change('input_text.ct_controller_retry_pdc',P+'|state|on;'+str(int(NOW.timestamp())));check('Pendenti PDC bloccano avvio DAB',pick(),'ATTESA');st.change('input_text.ct_controller_retry_pdc','');check('Ripresa senza cambio modalità',pick(),D+'|state|on');st.change('input_text.ct_controller_retry_dab',D+'|state|on;'+str(int(NOW.timestamp()-10)));check('Cooldown retry 10s',pick(),'ATTESA');st.change('input_text.ct_controller_retry_dab',D+'|state|on;'+str(int(NOW.timestamp()-31)));check('Retry dopo 30s',pick(),D+'|state|on');
+text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text);(root/'test-controller.txt').write_text(text)

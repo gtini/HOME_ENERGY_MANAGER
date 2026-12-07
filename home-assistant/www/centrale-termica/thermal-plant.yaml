@@ -1,0 +1,314 @@
+image:
+  location: /local/centrale-termica/thermal-plant.svg?v=4.4.1
+  cache: false
+log_level: info
+console_log_level: info
+defaults:
+  tap_action: more-info
+rules:
+- entity: sensor.ct_temperatura_vasca
+  element: temp-klover
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "N/D" : parseFloat(entity.state).toFixed(1) + "°C"}'
+- entity: sensor.ct_puffer300_alto
+  element: temp-puffer300-top
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "N/D" : parseFloat(entity.state).toFixed(1) + "°C"}'
+  - action: call-service
+    service: floorplan.style_set
+    service_data:
+      style: 'font-size: 25px !important;'
+- entity: sensor.ct_mandata_dab
+  element: temp-dab-supply
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "N/D" : parseFloat(entity.state).toFixed(1) + "°C"}'
+- entity: input_select.modalita_climatica
+  element: state-season
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${["Inverno", "Estate", "Solo ACS"].includes(entity.state) ? entity.state : "Non impostata"}'
+  - action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "Inverno" ? "mode-winter" : entity.state === "Estate" ? "mode-summer" : entity.state
+      === "Solo ACS" ? "mode-acs" : "mode-unknown"}'
+  tap_action: more-info
+- entity: input_select.modalita_climatica
+  element: state-puffer200-mode
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${entity.state === "Inverno" ? "Attacchi bassi" : entity.state === "Estate" ? "Attacchi alti" : entity.state
+      === "Solo ACS" ? "Solo ACS" : "—"}'
+  tap_action: false
+- entity: input_select.modalita_climatica
+  element: path-season-winter
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "Inverno" ? "route-winter" : "route-inactive"}'
+  tap_action: false
+- entity: input_select.modalita_climatica
+  element: path-season-summer
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "Estate" ? "route-summer" : "route-inactive"}'
+  tap_action: false
+- entity: sensor.ct_puffer300_centro
+  element: temp-puffer300-mid
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + "°C"}'
+  tap_action: more-info
+- entity: sensor.ct_puffer300_basso
+  element: temp-puffer300-bottom
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + "°C"}'
+  tap_action: more-info
+- entity: sensor.ct_energia_utile
+  element: energy-puffer-usable
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + " kWh"}'
+  tap_action: more-info
+- entity: sensor.ct_autonomia
+  element: energy-autonomy
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + " h"}'
+  tap_action: more-info
+- entity: sensor.ct_fascia_programmata
+  element: state-schedule
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${["unknown", "unavailable"].includes(entity.state) ? "—" : entity.state}'
+  tap_action: more-info
+- entity: binary_sensor.ct_wilo_rele
+  element: wilo
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "relay-on" : entity.state === "off" ? "relay-off" : "relay-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_wilo_rele
+  element: state-wilo
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${"" + (entity.state === "on" ? "ON" : entity.state === "off" ? "OFF" : "N/D")}'
+  - action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "relay-on" : entity.state === "off" ? "relay-off" : "relay-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_dab_rele
+  element: dab
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "relay-on" : entity.state === "off" ? "relay-off" : "relay-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_dab_rele
+  element: state-dab
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${"" + (entity.state === "on" ? "ON" : entity.state === "off" ? "OFF" : "N/D")}'
+  - action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "relay-on" : entity.state === "off" ? "relay-off" : "relay-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_acs_consenso
+  element: riello
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "relay-on" : entity.state === "off" ? "relay-off" : "relay-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_acs_consenso
+  element: state-riello
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${"Consenso: " + (entity.state === "on" ? "ON" : entity.state === "off" ? "OFF" : "N/D")}'
+  - action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "relay-on" : entity.state === "off" ? "relay-off" : "relay-unknown"}'
+  tap_action: more-info
+- entity: sensor.ct_wilo_potenza
+  element: power-wilo
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "N/D" : parseFloat(entity.state).toFixed(1) + " W"}'
+  tap_action: more-info
+- entity: sensor.ct_dab_potenza
+  element: power-dab
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "N/D" : parseFloat(entity.state).toFixed(1) + " W"}'
+  tap_action: more-info
+- entity: sensor.ct_daikin_mandata
+  element: temp-daikin-supply
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + "°C"}'
+  tap_action: more-info
+- entity: sensor.ct_daikin_esterna
+  element: temp-daikin-outdoor
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + "°C"}'
+  tap_action: more-info
+- entity: sensor.ct_daikin_ritorno
+  element: temp-daikin-return
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : parseFloat(entity.state).toFixed(1) + "°C"}'
+  tap_action: more-info
+- entity: sensor.ct_daikin_offset
+  element: offset-daikin
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${isNaN(parseFloat(entity.state)) ? "—" : (parseFloat(entity.state) > 0 ? "+" : "") + parseFloat(entity.state).toFixed(0)
+      + "°C"}'
+  tap_action: more-info
+- entity: sensor.ct_daikin_modalita
+  element: state-daikin-mode
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${entity.state === "heat" ? "Riscaldamento" : entity.state === "cool" ? "Raffrescamento" : entity.state
+      === "heat_cool" ? "Automatico" : entity.state === "off" ? "OFF" : "N/D"}'
+  - action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "heat" ? "pdc-heat" : entity.state === "cool" ? "pdc-cool" : "pdc-neutral"}'
+  tap_action: more-info
+- entity: sensor.ct_daikin_diagnostica
+  element: state-daikin-diagnostic
+  state_action:
+  - action: call-service
+    service: floorplan.text_set
+    service_data: '${"Onecta · " + (entity.state === "unknown" || entity.state === "unavailable" ? "N/D" : entity.state)}'
+  - action: call-service
+    service: floorplan.class_set
+    service_data: '${["Emergenza", "Errore"].includes(entity.state) ? "pdc-alarm" : entity.state === "Avviso" ? "pdc-warn"
+      : "pdc-neutral"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_daikin_consenso
+  element: state-daikin
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${"Consenso: " + (entity.state === "on" ? "ON" : entity.state === "off" ? "OFF" : "—")}'
+  tap_action: more-info
+- entity: binary_sensor.ct_daikin_compressore
+  element: state-daikin-compressor
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${"" + (entity.state === "on" ? "ON" : entity.state === "off" ? "OFF" : "—")}'
+  tap_action: more-info
+- entity: binary_sensor.ct_daikin_circolatore
+  element: state-daikin-pump
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${"" + (entity.state === "on" ? "ON" : entity.state === "off" ? "OFF" : "—")}'
+  tap_action: more-info
+- entity: binary_sensor.ct_inim_conv_cucina
+  element: fancoil-1
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_inim_conv_cucina
+  element: fancoil-1-indicator
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_inim_conv_sala
+  element: fancoil-2
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_inim_conv_sala
+  element: fancoil-2-indicator
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_inim_conv_studio
+  element: fancoil-3
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_inim_conv_studio
+  element: fancoil-3-indicator
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_inim_conv_camera
+  element: fancoil-4
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_inim_conv_camera
+  element: fancoil-4-indicator
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: false
+- entity: binary_sensor.ct_inim_conv_cameretta
+  element: fancoil-5
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: more-info
+- entity: binary_sensor.ct_inim_conv_cameretta
+  element: fancoil-5-indicator
+  state_action:
+    action: call-service
+    service: floorplan.class_set
+    service_data: '${entity.state === "on" ? "fc-on" : entity.state === "off" ? "fc-off" : "fc-unknown"}'
+  tap_action: false
+- entity: input_select.ct_controller_modo
+  element: state-ems
+  state_action:
+    action: call-service
+    service: floorplan.text_set
+    service_data: '${entity.state === "Automatico test" ? "Automatico test" : entity.state === "Simulazione" ? "Simulazione"
+      : entity.state === "Manuale" ? "Manuale" : "—"}'
+  tap_action: more-info
+stylesheet: /local/centrale-termica/thermal-plant.css?v=4.3

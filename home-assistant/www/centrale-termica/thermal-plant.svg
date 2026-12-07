@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="910" viewBox="0 0 1200 910" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Centrale termica</title><desc id="diagram-desc">Sinottico funzionale non esecutivo. I percorsi stagionali sono richiesti, non verificati. Gli incroci senza punto non sono giunzioni. Le misure e gli stati non integrati sono indicati con un trattino.</desc>
+<defs><linearGradient id="puffer300-gradient" x1="0" y1="0" x2="0" y2="1"><stop id="puffer300-gradient-top" offset="0%" stop-color="#4b5663"/><stop id="puffer300-gradient-bottom" offset="100%" stop-color="#4b5663"/></linearGradient><linearGradient id="puffer200-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4c647a"/><stop offset="100%" stop-color="#283c50"/></linearGradient></defs>
+<rect width="1200" height="910" rx="18" fill="#111b27"/><g font-family="Arial, Helvetica, sans-serif">
+<text  x="36" y="43" font-size="25" fill="#dce7f0" text-anchor="start" font-weight="600">CENTRALE TERMICA</text>
+<text  x="36" y="68" font-size="14" fill="#94a9bc" text-anchor="start" font-weight="400">Produzione termica e distribuzione · EMS</text>
+<rect id="season-panel" x="795" y="20" width="370" height="60" rx="10" fill="#192838" stroke="#43586b"/>
+<text  x="815" y="42" font-size="12" fill="#9bafc2" text-anchor="start" font-weight="400">MODALITÀ RICHIESTA</text>
+<text id="state-season" x="815" y="64" font-size="19" fill="#dce7f0" text-anchor="start" font-weight="600">Non impostata</text>
+<text  x="1148" y="64" font-size="12" fill="#e5b97c" text-anchor="end" font-weight="400">Valvole manuali</text>
+<rect  x="25" y="95" width="1150" height="328" rx="15" fill="#152230" stroke="#263a4d"/>
+<rect  x="25" y="440" width="1150" height="310" rx="15" fill="#152230" stroke="#263a4d"/>
+<text  x="45" y="121" font-size="13" fill="#9aafc3" text-anchor="start" font-weight="600">ACCUMULO CALDO / ACS</text>
+<text  x="45" y="466" font-size="13" fill="#9aafc3" text-anchor="start" font-weight="600">POMPA DI CALORE / RITORNO IMPIANTO</text>
+<text id="state-daikin-diagnostic" x="1155" y="466" font-size="13" fill="#a5b7c8" text-anchor="end">Onecta · —</text>
+<path id="pipe-klover-supply" d="M230 184 H342" fill="none" stroke="#bd7950" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path id="pipe-klover-return" d="M342 345 H230" fill="none" stroke="#a46c4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path id="pipe-dab-supply" d="M502 184 H575 H650" fill="none" stroke="#bd7950" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path id="pipe-dab-outlet" d="M684 184 H875 V220 H930" fill="none" stroke="#bd7950" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path id="pipe-dab-return" d="M930 350 H875 H520 V345 H502" fill="none" stroke="#8d6657" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path id="pipe-mix-bypass" d="M575 350 V201" fill="none" stroke="#8d6657" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle  cx="575" cy="350" r="5" fill="#8194a7"/>
+<circle  cx="875" cy="220" r="5" fill="#8194a7"/>
+<circle  cx="875" cy="350" r="5" fill="#8194a7"/>
+<path id="pipe-acs" d="M502 270 H535 V287 H640" fill="none" stroke="#9aafc3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path id="pipe-pdc-supply" d="M260 525 H285 V487 H845 V360 M845 340 V184" fill="none" stroke="#52677c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<circle  cx="845" cy="184" r="5" fill="#8194a7"/>
+<path id="pipe-pdc-return-common" d="M875 350 V585 H780" fill="none" stroke="#52677c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<path id="pipe-pdc-return-left" d="M385 585 H260" fill="none" stroke="#52677c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+<g id="path-season-summer" stroke="#52677c" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M385 585 V545 H455"/><path d="M650 545 H780 V585"/></g>
+<g id="path-season-winter" stroke="#52677c" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M385 585 V688 H455"/><path d="M650 688 H780 V585"/></g>
+<circle  cx="385" cy="585" r="5" fill="#8194a7"/>
+<g transform="translate(385 545)"><circle r="10" fill="#233647" stroke="#8194a7"/><path d="M-6 -5 L6 5 L6 -5 L-6 5Z" fill="#8194a7"/></g>
+<g transform="translate(385 688)"><circle r="10" fill="#233647" stroke="#8194a7"/><path d="M-6 -5 L6 5 L6 -5 L-6 5Z" fill="#8194a7"/></g>
+<circle  cx="780" cy="585" r="5" fill="#8194a7"/>
+<g transform="translate(780 545)"><circle r="10" fill="#233647" stroke="#8194a7"/><path d="M-6 -5 L6 5 L6 -5 L-6 5Z" fill="#8194a7"/></g>
+<g transform="translate(780 688)"><circle r="10" fill="#233647" stroke="#8194a7"/><path d="M-6 -5 L6 5 L6 -5 L-6 5Z" fill="#8194a7"/></g>
+<rect id="klover" x="45" y="143" width="185" height="235" rx="12" fill="#202c39" stroke="#53687c"/>
+<text  x="137" y="168" font-size="18" fill="#dce7f0" text-anchor="middle" font-weight="600">KLOVER</text>
+<rect  x="64" y="184" width="147" height="72" rx="8" fill="#111a24" stroke="#35485a"/>
+<g id="klover-flame"><path d="M94 239 Q78 222 94 205 Q92 221 103 196 Q125 224 111 236 Q103 244 94 239Z" fill="#7b6658"/><path d="M101 238 Q93 229 102 218 Q113 231 101 238Z" fill="#ac9986"/></g>
+<text id="temp-klover" x="157" y="219" font-size="23" fill="#ffb365" text-anchor="middle" font-weight="600">—</text>
+<text  x="157" y="239" font-size="12" fill="#a5b7c8" text-anchor="middle" font-weight="400">Vasca</text>
+<path id="pipe-klover-internal-return" d="M230 345 H169" fill="none" stroke="#a46c4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<g id="wilo"><circle id="wilo-body" cx="152" cy="345" r="17" fill="#34465a" stroke="#8194a7" stroke-width="1.5"/><g id="wilo-symbol" transform="rotate(180 152 345)"><path d="M146 336 L161 345 L146 354 Z" fill="#c4d2e0"/></g></g>
+<text  x="64" y="289" font-size="13" fill="#a5b7c8" text-anchor="start" font-weight="400">Circolatore interno</text>
+<text  x="64" y="309" font-size="14" fill="#dce7f0" text-anchor="start" font-weight="400">Wilo · ritorno</text>
+<text id="power-wilo" x="64" y="327" font-size="13" fill="#a5b7c8" text-anchor="start">— W</text>
+<text id="state-wilo" x="64" y="350" font-size="14" fill="#a5b7c8" text-anchor="start" font-weight="600">—</text>
+<rect id="puffer300-body" x="342" y="143" width="160" height="235" rx="24" fill="url(#puffer300-gradient)" stroke="#8195a3"/>
+<text  x="422" y="168" font-size="17" fill="#dce7f0" text-anchor="middle" font-weight="600">PUFFER 300 L</text>
+<text id="temp-puffer300-top" x="422" y="199" font-size="25" fill="#ffffff" text-anchor="middle" font-weight="600">—</text>
+<text  x="422" y="214" font-size="12" fill="#e1e9f0" text-anchor="middle" font-weight="400">Temperatura alta</text>
+<text id="temp-puffer300-mid" x="422" y="233" font-size="18" fill="#dce7f0" text-anchor="middle">—</text>
+<text x="422" y="247" font-size="11" fill="#c7d3de" text-anchor="middle">Temperatura centrale</text>
+<text id="temp-puffer300-bottom" x="422" y="263" font-size="18" fill="#dce7f0" text-anchor="middle" font-weight="400">—</text>
+<text  x="422" y="277" font-size="11" fill="#c7d3de" text-anchor="middle" font-weight="400">Temperatura bassa</text>
+<path id="acs-coil" d="M364 286 H475 Q490 286 475 295 H369 Q355 295 369 304 H475 Q490 304 475 313 H369" fill="none" stroke="#c6d5e0" stroke-width="2"/>
+<text  x="422" y="327" font-size="11" fill="#c6d5e0" text-anchor="middle" font-weight="400">Scambiatore ACS</text>
+<path id="solar-coil" d="M365 341 H475 Q490 341 475 350 H369 Q355 350 369 359 H475" fill="none" stroke="#d5ab62" stroke-width="2"/>
+<text  x="422" y="371" font-size="11" fill="#e5c28a" text-anchor="middle" font-weight="400">Solare termico</text>
+<circle  cx="342" cy="184" r="5" fill="#8194a7"/>
+<circle  cx="342" cy="345" r="5" fill="#8194a7"/>
+<circle  cx="502" cy="184" r="5" fill="#8194a7"/>
+<circle  cx="502" cy="345" r="5" fill="#8194a7"/>
+<g id="mix-valve"><circle cx="575" cy="184" r="17" fill="#34465a" stroke="#8194a7"/><path d="M565 175 L585 193 L585 175 L565 193Z" fill="#dce7f0"/></g>
+<text  x="575" y="155" font-size="14" fill="#dce7f0" text-anchor="middle" font-weight="600">Mix</text>
+<g id="dab"><circle id="dab-body" cx="667" cy="184" r="17" fill="#34465a" stroke="#8194a7" stroke-width="1.5"/><g id="dab-symbol"><path d="M661 175 L676 184 L661 193 Z" fill="#c4d2e0"/></g></g>
+<text  x="667" y="155" font-size="14" fill="#dce7f0" text-anchor="middle" font-weight="600">DAB</text>
+<text id="state-dab" x="667" y="217" font-size="13" fill="#a5b7c8" text-anchor="middle" font-weight="400">—</text>
+<text id="power-dab" x="667" y="234" font-size="12" fill="#a5b7c8" text-anchor="middle">— W</text>
+<text  x="770" y="158" font-size="13" fill="#b4c6d7" text-anchor="middle" font-weight="400">Mandata DAB</text>
+<text id="temp-dab-supply" x="770" y="210" font-size="22" fill="#ffb365" text-anchor="middle" font-weight="600">—</text>
+<rect id="riello" x="640" y="249" width="183" height="75" rx="12" fill="#202c39" stroke="#53687c"/>
+<text  x="731" y="274" font-size="17" fill="#dce7f0" text-anchor="middle" font-weight="600">Caldaia ACS</text>
+<text id="state-riello" x="731" y="301" font-size="15" fill="#a5b7c8" text-anchor="middle" font-weight="400">Consenso: —</text>
+<text  x="575" y="279" font-size="12" fill="#a5b7c8" text-anchor="middle" font-weight="400">ACS</text>
+<rect id="heating-system" x="930" y="143" width="225" height="249" rx="12" fill="#202c39" stroke="#53687c"/>
+<text  x="1042" y="168" font-size="17" fill="#dce7f0" text-anchor="middle" font-weight="600">IMPIANTO</text>
+<text  x="951" y="194" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Collettori</text>
+<text  x="951" y="215" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Mandata</text>
+<text id="temp-system-supply" x="1134" y="215" font-size="17" fill="#e5b97c" text-anchor="end" font-weight="600">—</text>
+<text  x="951" y="237" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Ritorno</text>
+<text id="temp-system-return" x="1134" y="237" font-size="17" fill="#a5b7c8" text-anchor="end" font-weight="600">—</text>
+<rect id="fancoil-1" x="950" y="253" width="56" height="52" rx="6" fill="#172431" stroke="#465b6e"/>
+<path d="M959 267 h38 M959 272 h38 M959 277 h38" stroke="#70889c" stroke-width="1.4"/>
+<circle id="fancoil-1-indicator" cx="993" cy="293" r="4" fill="#718297"/>
+<text  x="958" y="297" font-size="9" fill="#b1c1cf" text-anchor="start" font-weight="400">Cucina</text>
+<rect id="fancoil-2" x="1014" y="253" width="56" height="52" rx="6" fill="#172431" stroke="#465b6e"/>
+<path d="M1023 267 h38 M1023 272 h38 M1023 277 h38" stroke="#70889c" stroke-width="1.4"/>
+<circle id="fancoil-2-indicator" cx="1057" cy="293" r="4" fill="#718297"/>
+<text  x="1022" y="297" font-size="9" fill="#b1c1cf" text-anchor="start" font-weight="400">Sala</text>
+<rect id="fancoil-3" x="1078" y="253" width="56" height="52" rx="6" fill="#172431" stroke="#465b6e"/>
+<path d="M1087 267 h38 M1087 272 h38 M1087 277 h38" stroke="#70889c" stroke-width="1.4"/>
+<circle id="fancoil-3-indicator" cx="1121" cy="293" r="4" fill="#718297"/>
+<text  x="1086" y="297" font-size="9" fill="#b1c1cf" text-anchor="start" font-weight="400">Studio</text>
+<rect id="fancoil-4" x="950" y="314" width="56" height="52" rx="6" fill="#172431" stroke="#465b6e"/>
+<path d="M959 328 h38 M959 333 h38 M959 338 h38" stroke="#70889c" stroke-width="1.4"/>
+<circle id="fancoil-4-indicator" cx="993" cy="354" r="4" fill="#718297"/>
+<text x="978" y="348" font-size="9" fill="#b1c1cf" text-anchor="middle" font-weight="400">Camera</text>
+<rect id="fancoil-5" x="1014" y="314" width="56" height="52" rx="6" fill="#172431" stroke="#465b6e"/>
+<path d="M1023 328 h38 M1023 333 h38 M1023 338 h38" stroke="#70889c" stroke-width="1.4"/>
+<circle id="fancoil-5-indicator" cx="1057" cy="354" r="4" fill="#718297"/>
+<text x="1042" y="348" font-size="9" fill="#b1c1cf" text-anchor="middle" font-weight="400">Cameretta</text>
+<rect id="fancoil-6" x="1078" y="314" width="56" height="52" rx="6" fill="#172431" stroke="#465b6e"/>
+<path d="M1087 328 h38 M1087 333 h38 M1087 338 h38" stroke="#70889c" stroke-width="1.4"/>
+<circle id="fancoil-6-indicator" cx="1121" cy="354" r="4" fill="#718297"/>
+<text x="1106" y="348" font-size="9" fill="#b1c1cf" text-anchor="middle" font-weight="400">Ripost.</text>
+<text x="1042" y="382" font-size="9" fill="#a5b7c8" text-anchor="middle">Uscite Inim · Ripost. non integrato</text>
+<rect id="daikin" x="45" y="497" width="215" height="220" rx="12" fill="#202c39" stroke="#53687c"/>
+<text  x="152" y="524" font-size="18" fill="#dce7f0" text-anchor="middle" font-weight="600">DAIKIN</text>
+<circle cx="152" cy="568" r="29" fill="#152230" stroke="#6e8295"/><g id="daikin-fan" fill="#71869a"><path d="M152 568 Q126 537 145 545 Q158 548 152 568 Q184 547 178 565 Q173 577 152 568 Q149 605 136 589 Q129 580 152 568Z"/></g>
+<text id="state-daikin-mode" x="152" y="609" font-size="14" font-weight="600" fill="#a5b7c8" text-anchor="middle">—</text>
+<text id="state-daikin" x="152" y="628" font-size="14" fill="#a5b7c8" text-anchor="middle" font-weight="400">Consenso: —</text>
+<text  x="63" y="648" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Compressore</text>
+<text id="state-daikin-compressor" x="242" y="648" font-size="13" fill="#dce7f0" text-anchor="end" font-weight="400">—</text>
+<text  x="63" y="666" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Circolatore</text>
+<text id="state-daikin-pump" x="242" y="666" font-size="13" fill="#dce7f0" text-anchor="end" font-weight="400">—</text>
+<text x="63" y="685" font-size="12" fill="#a5b7c8">T. esterna</text>
+<text id="temp-daikin-outdoor" x="242" y="685" font-size="13" fill="#dce7f0" text-anchor="end">—</text>
+<text x="63" y="704" font-size="12" fill="#a5b7c8">Offset climatico</text>
+<text id="offset-daikin" x="242" y="704" font-size="13" fill="#dce7f0" text-anchor="end">—</text>
+<text  x="329" y="516" font-size="12" fill="#a5b7c8" text-anchor="middle" font-weight="400">Mandata PDC</text>
+<text id="temp-daikin-supply" x="329" y="537" font-size="19" fill="#a5b7c8" text-anchor="middle" font-weight="600">—</text>
+<text  x="319" y="609" font-size="12" fill="#a5b7c8" text-anchor="middle" font-weight="400">Ritorno PDC</text>
+<text id="temp-daikin-return" x="319" y="631" font-size="19" fill="#a5b7c8" text-anchor="middle" font-weight="600">—</text>
+<rect id="puffer200-body" x="455" y="508" width="195" height="210" rx="24" fill="url(#puffer200-gradient)" stroke="#8195a3"/>
+<text  x="552" y="533" font-size="17" fill="#dce7f0" text-anchor="middle" font-weight="600">PUFFER 200 L</text>
+<text id="temp-puffer200-top" x="552" y="568" font-size="20" fill="#dce7f0" text-anchor="middle" font-weight="600">—</text>
+<text  x="552" y="585" font-size="11" fill="#b4c6d7" text-anchor="middle" font-weight="400">Temperatura alta</text>
+<text id="temp-puffer200-bottom" x="552" y="631" font-size="20" fill="#dce7f0" text-anchor="middle" font-weight="600">—</text>
+<text  x="552" y="648" font-size="11" fill="#b4c6d7" text-anchor="middle" font-weight="400">Temperatura bassa</text>
+<text  x="552" y="706" font-size="12" fill="#b4c6d7" text-anchor="middle" font-weight="400">Sul ritorno PDC</text>
+<circle  cx="455" cy="545" r="5" fill="#8194a7"/>
+<circle  cx="455" cy="688" r="5" fill="#8194a7"/>
+<circle  cx="650" cy="545" r="5" fill="#8194a7"/>
+<circle  cx="650" cy="688" r="5" fill="#8194a7"/>
+<text  x="717" y="532" font-size="11" fill="#a5b7c8" text-anchor="middle" font-weight="400">ALTO · ESTATE</text>
+<text  x="717" y="710" font-size="11" fill="#a5b7c8" text-anchor="middle" font-weight="400">BASSO · INVERNO</text>
+<rect  x="930" y="500" width="225" height="217" rx="10" fill="#192838" stroke="#43586b"/>
+<text  x="948" y="526" font-size="13" fill="#a5b7c8" text-anchor="start" font-weight="600">COMMUTAZIONE</text>
+<text id="state-puffer200-mode" x="948" y="554" font-size="20" fill="#dce7f0" text-anchor="start" font-weight="600">—</text>
+<text  x="948" y="579" font-size="12" fill="#e5b97c" text-anchor="start" font-weight="400">Posizione non verificata</text>
+<text  x="948" y="613" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Rami evidenziati:</text>
+<text  x="948" y="631" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">configurazione richiesta</text>
+<text  x="948" y="662" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Valvole manuali</text>
+<text  x="948" y="681" font-size="12" fill="#a5b7c8" text-anchor="start" font-weight="400">Nessun comando idraulico</text>
+<rect x="25" y="767" width="1150" height="118" rx="15" fill="#152230" stroke="#263a4d"/>
+<text x="45" y="791" font-size="13" font-weight="600" fill="#9aafc3">GESTIONE ENERGETICA</text><rect x="45" y="803" width="325" height="65" rx="8" fill="#192838" stroke="#43586b"/><text x="57" y="820" font-size="10" fill="#a5b7c8">FASCIA PROGRAMMATA</text><text id="state-schedule" x="57" y="842" font-size="18" fill="#dce7f0" font-weight="600">—</text><text x="57" y="858" font-size="10" fill="#9aafc3">Programma, non stato dei generatori</text><rect x="385" y="803" width="230" height="65" rx="8" fill="#192838" stroke="#43586b"/><text x="397" y="820" font-size="10" fill="#a5b7c8">ENERGIA UTILE STIMATA</text><text id="energy-puffer-usable" x="397" y="842" font-size="18" fill="#dce7f0" font-weight="600">—</text><text x="397" y="858" font-size="10" fill="#9aafc3">Richiede tre sonde</text><rect x="630" y="803" width="210" height="65" rx="8" fill="#192838" stroke="#43586b"/><text x="642" y="820" font-size="10" fill="#a5b7c8">AUTONOMIA STIMATA</text><text id="energy-autonomy" x="642" y="842" font-size="18" fill="#dce7f0" font-weight="600">—</text><text x="642" y="858" font-size="10" fill="#9aafc3">Con carico termico impostato</text><rect x="855" y="803" width="300" height="65" rx="8" fill="#192838" stroke="#43586b"/><text x="867" y="820" font-size="10" fill="#a5b7c8">STATO CONTROLLO</text><text id="state-ems" x="867" y="842" font-size="18" fill="#dce7f0" font-weight="600">Monitoraggio</text><text x="867" y="858" font-size="10" fill="#9aafc3">Modalità EMS · dettagli nel Controller</text>
+</g></svg>
