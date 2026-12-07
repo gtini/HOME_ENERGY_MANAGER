@@ -100,3 +100,16 @@ lib_managed/
 src_managed/
 project/boot/
 project/plugins/project/
+
+### Home Assistant e configurazione locale
+secrets.yaml
+secrets.yml
+.storage/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backup/
+backups/
+local/

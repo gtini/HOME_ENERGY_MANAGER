@@ -1,88 +1,76 @@
-HOME ENERGY MANAGER – v4.6
-Aggiornamento operativo invernale da v4.4 / v4.5 RC
-=================================================
+HOME ENERGY MANAGER 5.0.0-rc.1
+Aggiornamento manuale da v4.6
 
-CONTENUTO
-- packages/ct_controller.yaml: sostituisce il package precedente, non aggiungerlo con un nome diverso.
-- plancia-controller.yaml: configurazione RAW completa di una plancia Controller EMS autonoma.
-- vista-controller.yaml: singola vista Controller EMS, da sostituire in views: di una plancia esistente.
-- opzionali/plancia-esempio-ambienti-led.yaml: plancia Centrale termica completa, con LED e Controller EMS v4.6.
-- opzionali/vista-ambienti-led.yaml: solo vista Ambienti, con etichetta Fancoil Sala nella scheda Ingresso.
-- test-controller.txt e test_controller.py: test offline riproducibili (Python, PyYAML e Jinja2).
+PRIMA DI COPIARE
+1. Eseguire il backup dei package installati, degli helper e del RAW delle plance.
+   Tenere il backup fuori dalla cartella packages e fuori dal repository.
+2. Con impianto stabile, Klover spenta e senza dissipazione in corso, verificare
+   che non vi siano comandi in attesa. Leggere i ritardi DAB/PDC, le soglie,
+   i profili e i flag v4.6. Prendere nota dei valori scelti dall'utente.
+3. Passare in Manuale sulla plancia v4.6 e verificare gli attuatori.
+   Manuale sospende i nuovi comandi HA e lascia le uscite nel loro stato.
+   Mantenere script Wilo, ACS, scenario DAB a 85 °C e protezioni indipendenti.
 
-PRIMA DI INSTALLARE
-Eseguire a Klover spenta e impianto termicamente stabile, non interrompere una dissipazione in corso.
-Salvare i file precedenti e la configurazione RAW delle plance. Verificare che gli scenari Shelly
-ordinari del DAB non siano in concorrenza. Mantenere script Wilo, gestione ACS, scenario 85 °C e
-protezioni originali indipendenti. Non si presume che lo scenario cloud Shelly sia una protezione locale.
-Passare a Manuale nella vecchia plancia e verificare gli attuatori: Manuale non cambia i loro stati.
+COPIA MANUALE SMB
+4. In /config/packages sostituire i file ct_controller.yaml, ct_ems.yaml e
+   ct_hardware.yaml. Aggiungere i file hem_comfort.yaml, hem_diagnostica.yaml,
+   hem_integrazioni.yaml e hem_manutenzione.yaml. Conservare ct_inim e ct_daikin.
+5. In /config/custom_templates copiare hem_comfort.jinja, hem_dissipazione.jinja,
+   hem_energia.jinja, hem_hardware.jinja, hem_mappa.jinja e hem_profili.jinja.
+   Conservare le altre macro già installate.
+6. Controllare la configurazione sulla versione HA installata. Riavviare HA
+   con impianto stabile e controller in Manuale per caricare package e macro.
+7. Creare la plancia Home Energy Manager e incollare il contenuto di
+   plancia-hem.yaml nell'editor RAW. Conservare il RAW precedente. La nuova
+   plancia usa le card native. Verificare le indicazioni quando manca l'hardware.
+   Se si conserva anche il vecchio Floorplan, è
+   facoltativo aggiornare www/centrale-termica/thermal-plant.yaml per le etichette.
 
-INSTALLAZIONE
-1. Sostituire soltanto /config/packages/ct_controller.yaml.
-   Conservare ct_ems.yaml v4.4, ct_daikin.yaml v4.3.1/v4.4, ct_hardware.yaml e ct_inim.yaml v4.4.1.
-   Nessuna modifica SVG o CSS. Non lasciare copie .yaml nella cartella packages.
-2. Controllare YAML da Strumenti per sviluppatori. Riavviare HA in condizioni sicure.
-3. Aggiornare la plancia Controller EMS (o l'intera Centrale termica opzionale se non personalizzata).
-4. Selezionare Manuale. Eseguire CT Migrazione v4.6 (solo nuovi parametri) una volta.
-   Imposta la guardia a 85/80 °C; aggiunge i ritardi 120/300 s se non migrati dalla RC.
-   Non riscrive setpoint stanza, orari o soglie di accumulo. Richiede una nuova conferma impianto.
-   Non eseguire nuovamente CT Inizializza profili se CT Profili inizializzati è ON.
-5. Impostare e verificare le soglie. Intervento guardia 75..85 °C; rilascio 65..82 °C, obbligatoriamente
-   inferiore all'intervento. Default 85/80 °C, soglie operative da validare, non limiti di sicurezza.
-6. Verificare associazione termostato 1 Ingresso -> uscita Sala, per esclusione; non confermata in modo
-   esplicito dall'utente. Verificare gli altri quattro abbinamenti e hvac_action durante forzatura
-   dell'uscita e quando il consenso generale è OFF. Verificare che la modalità heat della PDC sia
-   effettiva, valvole in posizione inverno, scenario 85 °C mantenuto e protezioni indipendenti funzionanti.
-7. Solo dopo verifica, attivare CT Configurazione idraulica invernale e mappatura verificate.
-   Selezionare Automatico per il collaudo supervisionato. Non far salire appositamente la temperatura
-   a 85 °C per provare il software. Non lasciare il sistema incustodito finché manca failover validato.
+REGISTRAZIONE MIGRAZIONE
+8. Con Manuale e guardia/override OFF, eseguire script.hem_configura da
+   Strumenti per sviluppatori. Verificare input_text.hem_schema = 1.
+   Il passo usa i flag v4.6 come prerequisito e registra solo lo schema.
+   Conserva ID, storico, valori, setpoint e orari. Se i flag mancano, verificare
+   la provenienza dell'installazione e i valori prima di usare vecchi script.
+   Non ripetere le inizializzazioni storiche su un impianto personalizzato.
+   I ritardi salvati, anche pari a zero, restano invariati.
+9. La modalità impianto richiesta della nuova plancia è separata dal selettore
+   v4.6 input_select.modalita_climatica, che resta il vincolo esecutivo insieme
+   alla conferma idraulica. Estate, Solo ACS e OFF registrano una richiesta.
+   Anche Assente e Vacanza sono richieste prive di comandi di profilo. Casa
+   segue gli orari, Notte applica manualmente il profilo notturno in Inverno.
 
-COMPORTAMENTO
-- Due modalità: Manuale (nessun nuovo comando) e Automatico. Nessun ritorno automatico a Simulazione.
-  La scelta valida e la conferma invernale sono ripristinate da HA dopo riavvio (non si usa initial).
-  Un riavvio da v4.4/RC richiede selezione esplicita di Manuale e successiva migrazione. Non disarma
-  gli attuatori. In automatico si rivaluta ogni 10 s; un comando per ciclo, attesa feedback 8 s.
-- Guardia basata esclusivamente su temperatura alta puffer. Il primario Wilo è autonomo; la vasca Klover
-  ha diagnostica separata, non abilita automaticamente i cinque fancoil. Temperatura alta vasca con Wilo
-  fermo è segnalata a partire da 84 °C (diagnostica, non protezione costruttore).
-- Guardia attiva: memorizza ownership override, disabilita PDC, DAB ON rispettando interblocco e attesa,
-  consenso fan ON, poi comanda le cinque uscite. Riaccende una uscita spenta da evento Inim. I profili
-  giorno/notte continuano anche durante guardia quando DAB e consenso sono ON, PDC OFF e tutte le cinque
-  uscite sono confermate ON. Se manca questo feedback, attende il carico prima di ridurre i setpoint.
-  Lo stato delle uscite non conferma flusso idraulico o rotazione effettiva del motore.
-- Fine guardia: quando puffer <= rilascio, passa a Ripristino termostati. Legge hvac_action aggiornato;
-  mantiene o accende uscite heating, spegne uscite idle/off. Con termostato o uscita non disponibile
-  non inventa un comando. Mantiene ownership fino a profilo allineato, tutte le richieste/uscite valide,
-  nessun feedback fan/profilo pendente. Se risale la temperatura, torna a dissipazione.
-- A ripristino concluso, Inim torna a gestire localmente i relè. Il ritardo per assenza richiesta decorre
-  solo dopo il rilascio dell'override. DAB 120 s, PDC 300 s (configurabili); tempi minimi PDC preservati.
-- Errori: conserva la modalità Automatico, registra timeout, ritenta dopo 30 s; può procedere con altri
-  termostati/uscite disponibili. Interblocchi: niente avvio generatore se feedback opposto non confermato.
-  Se una scrittura incompatibile resta pendente e non è più richiesta, può essere necessario intervento
-  manuale: non si presume che un comando senza feedback non verrà più eseguito. Lo script manutenzione
-  CT Azzera feedback dopo verifica manuale serve solo con Manuale, entrambi generatori fisicamente OFF,
-  guardia OFF, override OFF e nessun comando tardivo ancora in transito; non risolve guasti hardware.
-- Ultima anomalia è storica; Stato comunicazione uscite mostra i feedback ancora in attesa.
+COLLAUDO SUPERVISIONATO
+10. Verificare Ingresso–Sala, gli altri quattro abbinamenti e hvac_action con
+    uscita forzata e consenso generale OFF. Confermare valvole in posizione
+    invernale, modalità heat effettiva Daikin e assenza di scrittori ordinari
+    concorrenti sul DAB. Verificare le protezioni senza provocare sovratemperatura.
+11. In Automatico controllare domanda, accumulo, commutazione DAB/PDC, consensi
+    e ritardi. Verificare stato operativo, anomalia attiva, registro feedback,
+    supervisione e storico a seguito di una condizione recuperabile.
+    Un feedback logico del relè non conferma portata o rotazione.
+12. Provare Boost su un ambiente alla volta. Controllare annullamento, scadenza,
+    persistenza al riavvio e ritorno al profilo attivo, anche dopo le 23:00 o 05:00.
+    In Impostazioni impostare valori numerici. Campi vuoti usano 25 °C inverno,
+    23 °C estate e 60 minuti. La plancia ammette il Boost esecutivo in Inverno.
+13. Provare la plancia in app iPhone, Safari mobile, tablet e desktop, con tema
+    chiaro e scuro. Basic/Advanced cambia visibilità. Usare le autorizzazioni
+    dell'istanza per limitare l'accesso a impostazioni e azioni sensibili.
+14. Mantenere la supervisione e le protezioni locali. Il watchdog monitora il
+    dispatcher all'interno di HA. Il failover distribuito è ancora da collaudare
+    e non assume possesso di alcun attuatore.
 
-MAPPATURA FAN
-Ingresso (termostato 1) -> switch.inim_smartliving_conv_sala (da verificare prima di abilitare)
-Camera (2) -> switch.inim_smartliving_conv_camera
-Cucina (3) -> switch.inim_smartliving_conv_cucina
-Cameretta (4) -> switch.inim_smartliving_conv_cameretta
-Studio (5) -> switch.inim_smartliving_conv_studio
-Ripostiglio escluso (termostato Galletti / futuro Shelly).
-
-LIMITI E ROLLBACK
-Questa versione è esecutiva solo in Inverno; Estate e Solo ACS richiedono validazione della commutazione
-idraulica e della modalità Daikin. NON cambiare stagione con il controller attivo: Manuale e ripristino
-esplicito dei consensi prima di cambiare configurazione. Il cambio stagione non spegne automaticamente
-le uscite. Il failover distribuito non è implementato; HA fermo o rete assente possono lasciare relè
-forzati o generatori nell'ultimo stato, anche OFF. Il controller non sostituisce le protezioni termiche
-hardware. Prima di tornare in Manuale durante override, verificare e mantenere una dissipazione sicura;
-il latch resta registrato. A impianto freddo, riallineare le uscite e setpoint e verificare i consensi
-prima di disabilitare automazioni/ripristinare package precedenti e scenari Shelly ordinari.
-
-VERIFICA SOFTWARE
-I test eseguono i template reali con un ambiente Jinja simulato; non sono test di Home Assistant Core,
-non verificano schema completo HA, rete, feedback fisico o attuatori. Eseguire il controllo configurazione
-sulla propria istanza prima di qualsiasi avvio. Per ripetere offline: python test_controller.py
+ROLLBACK
+15. In condizioni termicamente stabili, con Klover spenta e senza override,
+    mettere HEM in Manuale, verificare comandi pendenti e uscite. Risolvere prima
+    eventuali comandi tardivi secondo il collaudo e le procedure impiantistiche.
+    La v4.6 interpreta i vecchi record a due campi. Prima di ripristinarla
+    usare la procedura di verifica in Manuale per poter liberare eventuali
+    registri a tre campi. Lo script ct_controller_ripristina_feedback è ammesso
+    solo dopo conferma fisica di entrambi i generatori OFF, guardia/override OFF
+    e assenza di scritture ancora in transito.
+16. Ripristinare insieme ct_controller.yaml, ct_ems.yaml e ct_hardware.yaml
+    dal backup. Spostare fuori da packages i quattro hem_*.yaml. Rimuovere
+    le sei macro HEM se non sono usate da altri package. Ripristinare il RAW
+    precedente, controllare la configurazione e riavviare HA in Manuale.
+    Verificare gli helper e i feedback prima di riattivare Automatico.

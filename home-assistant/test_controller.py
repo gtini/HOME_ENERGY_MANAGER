@@ -103,6 +103,27 @@ check('Prima delle 05:00 profilo notte', sense('sensor.ct_controller_profilo'), 
 NOW = NOW.replace(hour=5, minute=0, second=0)
 check('Alle 05:00 profilo giorno', sense('sensor.ct_controller_profilo'), 'Giorno')
 NOW = saved_now
+reset()
+st.set('input_select.hem_modalita_richiesta', 'Inverno')
+st.set('input_select.hem_profilo_richiesto', 'Casa')
+scadenza = f'Inverno|{int(NOW.timestamp())+1200}'
+st.set(boost, scadenza)
+macro_setpoint = "{% from 'hem_comfort.jinja' import setpoint %}{{ setpoint(stanza, stagione, notte) }}"
+check('Boost non modifica il target di un altro ambiente',
+      render(macro_setpoint, stanza='cucina', stagione='Inverno', notte=True), '18.5')
+reset()
+st.set(boost, scadenza)
+st.set('input_select.hem_modalita_richiesta', 'Inverno')
+st.set('input_select.hem_profilo_richiesto', 'Casa')
+check('Dopo il riavvio simulato la scadenza salvata resta valida',
+      render(macro_setpoint, stanza='ingresso', stagione='Inverno', notte=True), '25')
+st.set('input_select.hem_modalita_richiesta', 'Estate')
+st.set('input_select.modalita_climatica', 'Estate')
+st.set(boost, f'Estate|{int(NOW.timestamp())+1200}')
+check('Setpoint Boost estivo predisposto', render(macro_setpoint, stanza='ingresso', stagione='Estate', notte=True), '23')
+for modo in ('Estate', 'Solo ACS', 'OFF'):
+    st.change('input_select.modalita_climatica', modo)
+    check(f'{modo} escluso dai comandi fisici', render(op), 'False')
 
 reset()
 diag = yaml.safe_load((root/'packages/hem_diagnostica.yaml').read_text())
@@ -143,4 +164,4 @@ check('Inserimento notte senza assenza automatica', render(presenza), 'Inserimen
 st.set('input_boolean.hem_ospiti', 'on')
 check('Ospiti prevalgono sulla lettura dell’antifurto', render(presenza), 'Ospiti')
 
-text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text)
+text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text, end="")

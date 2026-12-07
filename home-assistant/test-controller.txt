@@ -1,4 +1,4 @@
-51 casi Jinja simulati PASS; 234 template compilati (inclusi dashboard).
+87 casi Jinja simulati PASS; 289 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -26,6 +26,7 @@ PASS Non spegne fan che richiede calore
 PASS Spegne fan che non richiede calore
 PASS Non rilascia con uscite non allineate
 PASS Rilascia con 5 uscite allineate
+PASS Il profilo va verificato di nuovo prima della riconsegna
 PASS Non rilascia con comando pendente
 PASS Non rilascia con termostato N/D
 PASS Non forza OFF con termostato N/D
@@ -50,4 +51,39 @@ PASS Pendenti PDC bloccano avvio DAB
 PASS Ripresa senza cambio modalità
 PASS Cooldown retry 10s
 PASS Retry dopo 30s
+PASS Un comando contrario non sostituisce un feedback pendente
+PASS Priorità termica oltre il limite retry ordinario
+PASS Retry ordinario limitato a tre tentativi
+PASS Feedback tardivo riconciliato anche dopo tre tentativi
+PASS Prima delle 23:00 profilo giorno
+PASS Boost individuale sopra il setpoint giorno
+PASS Alle 23:00 profilo notte
+PASS Boost resta valido durante il cambio giorno-notte
+PASS Vacanza sospende il Boost
+PASS Alla scadenza torna il profilo notturno corrente
+PASS Prima delle 05:00 profilo notte
+PASS Alle 05:00 profilo giorno
+PASS Boost non modifica il target di un altro ambiente
+PASS Dopo il riavvio simulato la scadenza salvata resta valida
+PASS Setpoint Boost estivo predisposto
+PASS Estate escluso dai comandi fisici
+PASS Solo ACS escluso dai comandi fisici
+PASS OFF escluso dai comandi fisici
+PASS Un evento storico non appare come anomalia attiva
+PASS Timeout attivo dal registro pendente
+PASS Rientro dell’anomalia con feedback riconciliato
+PASS Heartbeat scaduto
+PASS Heartbeat ripristinato
+PASS Sei sezioni native
+PASS Sinottico nativo indipendente da Floorplan
+PASS Stanzino assente senza letture sintetiche
+PASS Stanzino senza valore per temperatura
+PASS Stanzino senza valore per setpoint
+PASS Stanzino senza valore per richiesta
+PASS Stanzino senza valore per uscita
+PASS Stanzino senza valore per modalita
+PASS Sensore futuro senza mappatura non è disponibile
+PASS Inserimento totale senza riscontri resta da confermare
+PASS Inserimento notte senza assenza automatica
+PASS Ospiti prevalgono sulla lettura dell’antifurto
 Limiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.

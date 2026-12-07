@@ -17,8 +17,14 @@ La baseline invernale è descritta nella [verifica sorgente v4.6](BASELINE-V4.6.
 
 ## Prossimo incremento
 
-Prima modifica funzionale circoscritta alla diagnostica. Introdurre una vista di anomalie attive derivata da condizioni e feedback correnti, mantenendo leggibile lo storico esistente. Simulare stato sano, transizione ordinaria di profilo, timeout, feedback tardivo e recupero con modalità Automatico invariata. Lavorare sulla gestione dei retry e sulla deduplicazione delle decisioni dopo questo primo incremento, mantenendo separata la verifica sull'istanza installata.
+Verificare il candidato con i valori e la configurazione installati, registrare i feedback Inim e stabilire quale logica può prendere possesso del DAB e dei consensi in assenza di HA. La convalida avanza per condizioni di guasto indipendenti e termina con la restituzione verificata al dispatcher.
 
-## Regola proposta per Boost
+## Regola del Boost
 
 Default globali 25 °C inverno, 23 °C estate e 60 minuti, configurabili. Scadenza assoluta per ambiente, con tempo residuo e annullamento manuale. Un passaggio Giorno/Notte mantiene il Boost. Cambio di stagione effettiva, OFF, Solo ACS, Assente o Vacanza lo annullano. Alla scadenza o all'annullamento si ricalcola il setpoint dal profilo corrente. Il Profile Manager propone il target al dispatcher tramite il percorso ordinario. La validazione hardware e la guardia restano applicabili.
+
+## Stato del candidato 5.0.0-rc.1
+
+Disponibili diagnostica interna, limiti retry, moduli condivisi per energia/profili/dissipazione, registrazione dello schema, Boost inverno, plancia nativa con sinottico e punti di configurazione delle integrazioni. Il sinottico nativo è il percorso ordinario. Il difetto della card Floorplan legacy su iPhone va riprodotto sul frontend effettivo per isolarne la causa.
+
+Restano da convalidare fallback locale, mappature e feedback fisici, schemi sulla versione HA installata e frontend. Gli incrementi successivi riguardano il failover esecutivo, i profili e modi stagionali sospesi, i comandi Stanzino, il Boost estate, la presenza con Proximity, i carichi selettivi e l'integrazione dei dispositivi futuri. Vedere [Architettura](ARCHITETTURA.md) per prerequisiti e confini.

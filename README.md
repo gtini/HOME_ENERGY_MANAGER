@@ -1,29 +1,23 @@
-# Home Energy Manager (HEM)
+# Home Energy Manager
 
-Baseline sorgente consolidata v4.6 — 7 dicembre 2026.
+Candidato al rilascio **5.0.0-rc.1**, sviluppato sulla baseline invernale v4.6. Home Assistant coordina climatizzazione ed energia, con stato dell'abitazione e delle integrazioni. I dispositivi locali conservano la regolazione autonoma del primario Wilo, l'ACS e le protezioni indipendenti.
 
-Questo archivio contiene i file originali distribuiti nelle versioni precedenti, assemblati in un unico albero. Non è un'esportazione live di HA: confrontare con `/config` e la configurazione RAW effettiva prima del primo commit. Non installare il pacchetto come aggiornamento: la logica esecutiva non è stata modificata.
+- [Installazione, migrazione e rollback](home-assistant/LEGGIMI.txt)
+- [Plancia Home Energy Manager](home-assistant/plancia-hem.yaml)
+- [Architettura e integrazioni](docs/ARCHITETTURA.md)
+- [Analisi della baseline](docs/BASELINE-V4.6.md) e [roadmap residua](docs/ROADMAP.md)
+- [Changelog](CHANGELOG.md)
 
-- `home-assistant/packages/`: cinque package esistenti.
-- `home-assistant/www/centrale-termica/`: risorse Floorplan.
-- `home-assistant/opzionali/plancia-esempio-ambienti-led.yaml`: plancia completa v4.6.
-- `home-assistant/test_controller.py`: test Jinja offline originali.
-- `shelly/`: area per futuri script locali, ancora da importare dai dispositivi.
-- `docs/ROADMAP.md`: priorità e requisiti aperti.
-- `AGENTS.md`: istruzioni per Codex e altri agenti.
-
-Origine: ct_hardware e CSS v4.3; ct_ems e ct_daikin v4.4; ct_inim, SVG e regole Floorplan v4.4.1; controller, dashboard, test e istruzioni v4.6. Le impostazioni reali degli helper e le modifiche locali non sono incluse.
+I package esistenti espongono i contratti `ct_` ed `ems_`. I nuovi package `hem_` coprono comfort, diagnostica, integrazioni opzionali e manutenzione. Le macro in `home-assistant/custom_templates/` sono necessarie insieme ai package modificati.
 
 ## Test offline
-Python 3 con PyYAML e Jinja2:
+
+Con Python 3, PyYAML e Jinja2:
 
 ```sh
-python -m pip install PyYAML Jinja2
+python3 -m pip install PyYAML Jinja2
 cd home-assistant
-python test_controller.py
+python3 test_controller.py
 ```
 
-La simulazione non sostituisce il controllo YAML di Home Assistant o il collaudo fisico. Si veda `home-assistant/LEGGIMI.txt` per limiti e rollback.
-
-## Git
-Creare un repository personale privato `HOME_ENERGY_MANAGER`. Dopo avere confrontato i file locali e verificato che non contengano dati sensibili, inizializzare Git e creare il primo commit. Tag proposto `v4.6-baseline` soltanto dopo verifica della corrispondenza con l'installazione reale. Non importare integralmente `/config` o `.storage`.
+La suite rende template reali con stati simulati. Il controllo dello schema sulla versione HA installata, il frontend e il collaudo fisico sono verifiche distinte. I dati e i backup della produzione restano fuori dal repository.

@@ -25,6 +25,9 @@ Gestione integrata di abitazione, climatizzazione, energia e sicurezza. Home Ass
 - Boost per ambiente gestito dal Profile Manager con scadenza persistente e ripristino del profilo corrente. Le richieste restano termostatiche e il dispatcher conserva la responsabilità delle scritture.
 - Stanzino e altri dispositivi opzionali hanno disponibilità esplicita. Escludere l’hardware non installato da calcoli, domanda e verifica del carico. I configuratori usano solo entità reali verificate.
 
+- I package usano macro native in `home-assistant/custom_templates/`. L'adattatore opzionale deve produrre disponibilità esplicita, mantenere gli alias pubblici e preservare la sola lettura finché non è documentato il collaudo.
+- Il registro dei comandi conserva valore atteso, istante e numero di tentativi. I feedback tardivi validi riconciliano la scrittura. La supervisione interna del dispatcher è distinta dal failover locale con proprietà delle uscite.
+
 ## UI e privacy
 - Plancia Casa responsive, informazioni essenziali, stile nativo, tema chiaro/scuro del sistema. Sinottico tecnico dedicato; risolvere errore Floorplan su iPhone prima di adattare SVG, mantenere alternativa nativa leggibile. Nessun duplicato di grafici senza motivo.
 - Basic/Advanced separa complessità, non autorizzazioni. Impostazioni avanzate e manutenzione nascoste per default; non esporre comandi sensibili agli utenti non autorizzati. Niente controlli di test in plancia operativa, ma mantenere test nel repo.
