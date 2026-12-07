@@ -223,16 +223,24 @@ template:
     device_class: temperature
     unit_of_measurement: °C
     state_class: measurement
-    availability: '{{ is_number(states(''sensor.ct_hw_puffer300_centro'')) }}'
-    state: '{{ states(''sensor.ct_hw_puffer300_centro'') | float(none) }}'
+    availability: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {{ is_number(states(entita('puffer300_centro') | trim)) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {{ states(entita('puffer300_centro') | trim) | float(none) }}
   - name: CT Puffer300 basso
     unique_id: ct_ems_ct_puffer300_basso
     default_entity_id: sensor.ct_puffer300_basso
     device_class: temperature
     unit_of_measurement: °C
     state_class: measurement
-    availability: '{{ is_number(states(''sensor.ct_hw_puffer300_basso'')) }}'
-    state: '{{ states(''sensor.ct_hw_puffer300_basso'') | float(none) }}'
+    availability: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {{ is_number(states(entita('puffer300_basso') | trim)) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {{ states(entita('puffer300_basso') | trim) | float(none) }}
   - name: CT Temperatura vasca
     unique_id: ct_ems_ct_temperatura_vasca
     default_entity_id: sensor.ct_temperatura_vasca

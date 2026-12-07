@@ -1,0 +1,42 @@
+{# Impostare solo entità reali verificate. Gli alias storici dei sensori
+   opzionali vengono usati soltanto quando il campo resta vuoto. #}
+{% macro entita(campo) -%}
+  {% set fonti = {
+    'stanzino_termostato': '',
+    'stanzino_uscita': '',
+    'puffer300_centro': '',
+    'puffer300_basso': '',
+    'puffer200': '',
+    'mandata_impianto': '',
+    'ritorno_impianto': '',
+    'mandata_klover': '',
+    'ritorno_klover': '',
+    'fumi_klover': '',
+    'potenza_pdc': '',
+    'profilo_nvr': '',
+    'gruppo_hue': '',
+    'energia_casa_giorno': '',
+    'energia_casa_mese': '',
+    'energia_casa_anno': ''
+  } %}
+  {% set alias = {
+    'puffer300_centro': 'sensor.ct_hw_puffer300_centro',
+    'puffer300_basso': 'sensor.ct_hw_puffer300_basso',
+    'potenza_pdc': 'sensor.ct_hw_pdc_potenza'
+  } %}
+  {{ fonti.get(campo, '') or alias.get(campo, '') }}
+{%- endmacro %}
+
+{% macro misura(campo, unita) -%}
+  {% set fonte = entita(campo) | trim %}
+  {% if fonte and state_attr(fonte, 'unit_of_measurement') == unita %}
+    {{ states(fonte) | float(none) }}
+  {% else %}
+    {{ none }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro persone_configurate() -%}
+  {# Elenco di entità Person esplicitamente autorizzate, separate da virgola. #}
+  {{ '' }}
+{%- endmacro %}

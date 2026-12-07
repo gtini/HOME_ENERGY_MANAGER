@@ -1,0 +1,28 @@
+# L'aggiornamento della v4.6 verifica i flag e registra lo schema.
+input_text:
+  hem_schema:
+    name: HEM Schema configurazione
+    max: 20
+
+script:
+  hem_configura:
+    alias: HEM Registra aggiornamento da v4.6
+    mode: single
+    sequence:
+    - condition: state
+      entity_id: input_select.ct_controller_modo
+      state: Manuale
+    - condition: template
+      value_template: >-
+        {{ is_state('input_boolean.ct_parametri_inizializzati', 'on')
+           and is_state('input_boolean.ct_controller_profili_pronti', 'on')
+           and is_state('input_boolean.ct_controller_v46_pronto', 'on')
+           and is_state('input_boolean.ct_controller_override_fan', 'off')
+           and is_state('binary_sensor.ct_controller_guardia_termica', 'off') }}
+    - condition: template
+      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown'] }}"
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.hem_schema
+      data:
+        value: '1'

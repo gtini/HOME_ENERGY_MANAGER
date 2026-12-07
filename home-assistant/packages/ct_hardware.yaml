@@ -74,10 +74,16 @@ template:
     device_class: power
     unit_of_measurement: W
     state_class: measurement
-    availability: '{{ is_number(states(''sensor.ct_hw_pdc_potenza'')) and state_attr(''sensor.ct_hw_pdc_potenza'',''unit_of_measurement'')
-      in [''W'', ''kW''] }}'
-    state: '{% set p = states(''sensor.ct_hw_pdc_potenza'') | float(none) %} {{ (p * (1000 if state_attr(''sensor.ct_hw_pdc_potenza'',''unit_of_measurement'')
-      == ''kW'' else 1)) | round(2) if p is not none else none }}'
+    availability: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {% set fonte = entita('potenza_pdc') | trim %}
+      {{ fonte and is_number(states(fonte)) and state_attr(fonte, 'unit_of_measurement') in ['W', 'kW'] }}
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {% set fonte = entita('potenza_pdc') | trim %}
+      {% set potenza = states(fonte) | float(none) if fonte else none %}
+      {{ (potenza * (1000 if state_attr(fonte, 'unit_of_measurement') == 'kW' else 1)) | round(2)
+         if potenza is not none else none }}
   - name: EMS potenza casa
     unique_id: ct_hw_ems_potenza_casa
     default_entity_id: sensor.ems_potenza_casa
@@ -106,3 +112,19 @@ template:
       {% set rete = states(''sensor.ems_potenza_rete'') | float(none) %}
 
       {% if fv is not none and rete is not none %}{{ [0,-rete] | max | round(1) }}{% else %}{{ none }}{% endif %}'
+
+  - name: EMS autoconsumo FV stimato
+    unique_id: hem_autoconsumo_fv_stimato
+    default_entity_id: sensor.ems_autoconsumo_fv_stimato
+    device_class: power
+    unit_of_measurement: W
+    state_class: measurement
+    availability: >-
+      {% set fv = states('sensor.ems_potenza_fv') | float(none) %}
+      {% set rete = states('sensor.ems_potenza_rete') | float(none) %}
+      {{ fv is not none and rete is not none and fv >= 0 and fv + rete >= 0 }}
+    state: >-
+      {% set fv = states('sensor.ems_potenza_fv') | float(none) %}
+      {% set rete = states('sensor.ems_potenza_rete') | float(none) %}
+      {{ (fv - [0, -rete] | max) | round(1)
+         if fv is not none and rete is not none and fv >= 0 and fv + rete >= 0 else none }}

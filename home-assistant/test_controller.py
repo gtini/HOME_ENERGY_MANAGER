@@ -121,4 +121,26 @@ check('Heartbeat scaduto', render(heartbeat), 'Ciclo dispatcher non recente')
 st.change('input_text.hem_ultimo_ciclo', int(NOW.timestamp()) - 1)
 check('Heartbeat ripristinato', render(heartbeat), 'Ciclo dispatcher recente')
 
+dashboard = yaml.safe_load((root/'plancia-hem.yaml').read_text())
+check('Sei sezioni native', [view['path'] for view in dashboard['views']],
+      ['casa', 'climatizzazione', 'energia', 'centrale-termica', 'sicurezza', 'impostazioni'])
+check('Sinottico nativo indipendente da Floorplan', 'custom:' in (root/'plancia-hem.yaml').read_text(), False)
+
+
+integrazioni = yaml.safe_load((root/'packages/hem_integrazioni.yaml').read_text())
+sensors_extra = {v['default_entity_id']: v for v in integrazioni['template'][0]['sensor']}
+stanzino = sensors_extra['sensor.hem_stanzino']
+check('Stanzino assente senza letture sintetiche', render(stanzino['state']).strip(), 'Non installato')
+for field, template in stanzino['attributes'].items():
+    check('Stanzino senza valore per ' + field, render(template).strip(), 'None')
+check('Sensore futuro senza mappatura non è disponibile',
+      render(sensors_extra['sensor.hem_puffer200']['availability']), 'False')
+presenza = sensors_extra['sensor.hem_presenza']['state']
+st.set('alarm_control_panel.inim_smartliving', 'armed_away')
+check('Inserimento totale senza riscontri resta da confermare', render(presenza), 'Possibile assenza da confermare')
+st.change('alarm_control_panel.inim_smartliving', 'armed_night')
+check('Inserimento notte senza assenza automatica', render(presenza), 'Inserimento notte')
+st.set('input_boolean.hem_ospiti', 'on')
+check('Ospiti prevalgono sulla lettura dell’antifurto', render(presenza), 'Ospiti')
+
 text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text)

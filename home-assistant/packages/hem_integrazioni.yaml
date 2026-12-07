@@ -1,0 +1,200 @@
+# Le integrazioni opzionali espongono osservazioni. Nessuna scrittura fisica.
+input_boolean:
+  hem_ospiti:
+    name: HEM Ospiti presenti
+
+input_number:
+  hem_raggio_prerientro:
+    name: HEM Raggio pre-rientro
+    min: 1
+    max: 100
+    step: 1
+    unit_of_measurement: km
+
+template:
+- sensor:
+  - name: HEM Presenza
+    unique_id: hem_presenza
+    default_entity_id: sensor.hem_presenza
+    state: >-
+      {% from 'hem_hardware.jinja' import persone_configurate %}
+      {% set centrale = states('alarm_control_panel.inim_smartliving') %}
+      {% set persone = persone_configurate() | trim %}
+      {% set attese = persone.split(',') if persone else [] %}
+      {% set riscontro = namespace(a_casa=false, fuori=0) %}
+      {% for persona in expand(attese) %}
+        {% if persona.state == 'home' %}
+          {% set riscontro.a_casa = true %}
+        {% elif persona.state == 'not_home' and as_timestamp(now()) - as_timestamp(persona.last_updated, 0) <= 900 %}
+          {% set riscontro.fuori = riscontro.fuori + 1 %}
+        {% endif %}
+      {% endfor %}
+      {% if is_state('input_boolean.hem_ospiti', 'on') %}
+        Ospiti
+      {% elif riscontro.a_casa %}
+        Presenza rilevata
+      {% elif centrale == 'armed_away' and attese and riscontro.fuori == attese | count %}
+        Assenza rilevata
+      {% elif centrale == 'armed_away' %}
+        Possibile assenza da confermare
+      {% elif centrale == 'armed_night' %}
+        Inserimento notte
+      {% elif centrale == 'disarmed' %}
+        Centrale disinserita
+      {% else %}
+        Presenza non determinata
+      {% endif %}
+  - name: HEM Stanzino
+    unique_id: hem_stanzino
+    default_entity_id: sensor.hem_stanzino
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {% set termostato = entita('stanzino_termostato') | trim %}
+      {% set uscita = entita('stanzino_uscita') | trim %}
+      {% if not termostato and not uscita %}
+        Non installato
+      {% elif termostato and uscita and has_value(termostato) and has_value(uscita) %}
+        Monitoraggio
+      {% else %}
+        Configurazione da verificare
+      {% endif %}
+    attributes:
+      temperatura: >-
+        {% from 'hem_hardware.jinja' import entita %}
+        {% set entita = entita('stanzino_termostato') | trim %}
+        {{ state_attr(entita, 'current_temperature') | float(none) if entita else none }}
+      setpoint: >-
+        {% from 'hem_hardware.jinja' import entita %}
+        {% set entita = entita('stanzino_termostato') | trim %}
+        {{ state_attr(entita, 'temperature') | float(none) if entita else none }}
+      richiesta: >-
+        {% from 'hem_hardware.jinja' import entita %}
+        {% set entita = entita('stanzino_termostato') | trim %}
+        {{ state_attr(entita, 'hvac_action') if entita else none }}
+      uscita: >-
+        {% from 'hem_hardware.jinja' import entita %}
+        {% set entita = entita('stanzino_uscita') | trim %}
+        {{ states(entita) if entita and has_value(entita) else none }}
+      modalita: >-
+        {% from 'hem_hardware.jinja' import entita %}
+        {% set entita = entita('stanzino_termostato') | trim %}
+        {{ states(entita) if entita and has_value(entita) else none }}
+  - name: HEM Puffer 200 L
+    unique_id: hem_puffer200
+    default_entity_id: sensor.hem_puffer200
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('puffer200', '°C') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('puffer200', '°C') | trim | float(none) }}
+  - name: HEM Mandata impianto
+    unique_id: hem_mandata_impianto
+    default_entity_id: sensor.hem_mandata_impianto
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('mandata_impianto', '°C') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('mandata_impianto', '°C') | trim | float(none) }}
+  - name: HEM Ritorno impianto
+    unique_id: hem_ritorno_impianto
+    default_entity_id: sensor.hem_ritorno_impianto
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('ritorno_impianto', '°C') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('ritorno_impianto', '°C') | trim | float(none) }}
+  - name: HEM Mandata Klover
+    unique_id: hem_mandata_klover
+    default_entity_id: sensor.hem_mandata_klover
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('mandata_klover', '°C') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('mandata_klover', '°C') | trim | float(none) }}
+  - name: HEM Ritorno Klover
+    unique_id: hem_ritorno_klover
+    default_entity_id: sensor.hem_ritorno_klover
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('ritorno_klover', '°C') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('ritorno_klover', '°C') | trim | float(none) }}
+  - name: HEM Fumi Klover
+    unique_id: hem_fumi_klover
+    default_entity_id: sensor.hem_fumi_klover
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('fumi_klover', '°C') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('fumi_klover', '°C') | trim | float(none) }}
+  - name: HEM Profilo NVR
+    unique_id: hem_profilo_nvr
+    default_entity_id: sensor.hem_profilo_nvr
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {% set fonte = entita('profilo_nvr') | trim %}
+      {{ states(fonte) if fonte and has_value(fonte) else 'Indisponibile' if fonte else 'Non configurato' }}
+  - name: HEM Gruppo Hue
+    unique_id: hem_gruppo_hue
+    default_entity_id: sensor.hem_gruppo_hue
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {% set fonte = entita('gruppo_hue') | trim %}
+      {{ states(fonte) if fonte and has_value(fonte) else 'Indisponibile' if fonte else 'Non configurato' }}
+  - name: HEM Energia casa giorno
+    unique_id: hem_energia_casa_giorno
+    default_entity_id: sensor.hem_energia_casa_giorno
+    device_class: energy
+    unit_of_measurement: kWh
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('energia_casa_giorno', 'kWh') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('energia_casa_giorno', 'kWh') | trim | float(none) }}
+  - name: HEM Energia casa mese
+    unique_id: hem_energia_casa_mese
+    default_entity_id: sensor.hem_energia_casa_mese
+    device_class: energy
+    unit_of_measurement: kWh
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('energia_casa_mese', 'kWh') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('energia_casa_mese', 'kWh') | trim | float(none) }}
+  - name: HEM Energia casa anno
+    unique_id: hem_energia_casa_anno
+    default_entity_id: sensor.hem_energia_casa_anno
+    device_class: energy
+    unit_of_measurement: kWh
+    availability: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ is_number(misura('energia_casa_anno', 'kWh') | trim) }}
+    state: >-
+      {% from 'hem_hardware.jinja' import misura %}
+      {{ misura('energia_casa_anno', 'kWh') | trim | float(none) }}

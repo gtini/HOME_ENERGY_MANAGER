@@ -308,7 +308,6 @@ rules:
   state_action:
     action: call-service
     service: floorplan.text_set
-    service_data: '${entity.state === "Automatico test" ? "Automatico test" : entity.state === "Simulazione" ? "Simulazione"
-      : entity.state === "Manuale" ? "Manuale" : "—"}'
+    service_data: '${entity.state === "Automatico" ? "Automatico" : entity.state === "Manuale" ? "Manuale" : "Non disponibile"}'
   tap_action: more-info
 stylesheet: /local/centrale-termica/thermal-plant.css?v=4.3
