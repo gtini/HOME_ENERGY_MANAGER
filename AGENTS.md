@@ -12,7 +12,7 @@ Gestione integrata di abitazione, climatizzazione, energia e sicurezza. Home Ass
 
 ## Architettura e responsabilità
 - Hardware/adapter: Shelly, Inim, Daikin, futuro Modbus/ESPHome. I sensori normalizzati ct_ ed ems_ sono contratti; segnalare eventuali breaking change.
-- Profile Manager: stagione e profilo comfort, setpoint e orari. Energy Manager: richiesta termostatica, scelta della sorgente, isteresi e tempi. Dissipation Manager: override puffer e restituzione alle tastiere. Dispatcher: unico scrittore ordinario degli attuatori, comandi serializzati, feedback, retry limitati e interblocchi. Presence Manager e Load Manager separati.
+- Profile Manager: stagione e profilo comfort, setpoint e orari. Energy Manager: richiesta termostatica, scelta della sorgente, isteresi e tempi. Dissipation Manager: override puffer e restituzione alle tastiere. Dispatcher: unico scrittore ordinario degli attuatori, comandi serializzati, feedback, retry limitati e interblocchi. Fault Manager separa diagnosi attiva, eventi risolti e feedback pendenti. Presence Manager e Load Manager separati.
 - Wilo Klover e ACS restano autonomi; nessun controllo HA sostituisce le protezioni indipendenti. Non rimuovere lo scenario DAB oltre 85 °C senza alternativa locale verificata; verificare assenza di conflitti e funzionamento senza Internet. Non cambiare soglie di sicurezza senza dati del costruttore e verifica dell'impianto.
 - Puffer 300 L: sorgente secondaria DAB; la temperatura Klover serve per il primario e la diagnostica, non attiva da sola la dissipazione secondaria ordinaria. Protezione del puffer 85/80 °C come default operativo, configurabile entro limiti validati.
 - Non autorizzare PDC e DAB contemporaneamente nella regolazione ordinaria; distinguere consenso da attività reale, stato relè da portata/rotazione. Non bloccare una protezione locale per rispettare un timer ordinario.
@@ -22,6 +22,9 @@ Gestione integrata di abitazione, climatizzazione, energia e sicurezza. Home Ass
 - Estate, Solo ACS, OFF, Vacanza: non attivare nuovi comandi fisici prima di validazione idraulica, modalità PDC, antigelo, dissipazione e rollback. OFF non significa togliere alimentazione ai generatori o disabilitare le protezioni. Valvole manuali: richiesta stagionale distinta da stagione verificata/effettiva.
 - Failover è una funzionalità da sviluppare e collaudare: verificare HA fermo, rete/Internet persi, reboot, perdita di sensori e feedback tardivi. Non promettere fallback locale finché non è realmente implementato, anche per Inim. Watchdog/heartbeat e ripristino con ownership esplicita, evitare due scrittori concorrenti.
 
+- Boost per ambiente gestito dal Profile Manager con scadenza persistente e ripristino del profilo corrente. Le richieste restano termostatiche e il dispatcher conserva la responsabilità delle scritture.
+- Stanzino e altri dispositivi opzionali hanno disponibilità esplicita. Escludere l’hardware non installato da calcoli, domanda e verifica del carico. I configuratori usano solo entità reali verificate.
+
 ## UI e privacy
 - Plancia Casa responsive, informazioni essenziali, stile nativo, tema chiaro/scuro del sistema. Sinottico tecnico dedicato; risolvere errore Floorplan su iPhone prima di adattare SVG, mantenere alternativa nativa leggibile. Nessun duplicato di grafici senza motivo.
 - Basic/Advanced separa complessità, non autorizzazioni. Impostazioni avanzate e manutenzione nascoste per default; non esporre comandi sensibili agli utenti non autorizzati. Niente controlli di test in plancia operativa, ma mantenere test nel repo.
@@ -30,6 +33,8 @@ Gestione integrata di abitazione, climatizzazione, energia e sicurezza. Home Ass
 - Repository privato. Non committare segreti, token, PIN, coordinate, backup HA, .storage, DB, log, esportazioni personali o file locali di produzione; usare secrets.yaml ignorato e configurazioni di esempio. Non pubblicare né collegarsi a servizi reali senza autorizzazione.
 
 ## Verifiche e rilascio
+- Sviluppo nel repository locale. Trasferimento manuale tramite SMB dei soli file approvati. Conservare il RAW personalizzato delle plance e riportare per ogni incremento file da trasferire, modifiche RAW e ricarica o riavvio richiesti.
+- Aggiornare VERSION e CHANGELOG.md a ogni rilascio. Per verifiche documentali senza rilascio usare la versione della baseline come riferimento.
 - Test offline riproducibili: `cd home-assistant && python test_controller.py` (PyYAML, Jinja2). Non dichiarare test HA/hardware superati se si tratta di simulazione.
 - Aggiungere regressioni per 23:00, 05:00, puffer caldo vs Klover calda, override e riavvio, richieste sconosciute, feedback tardivi, ritardi annullati, commutazione stagionale e failover. Test UI desktop/mobile e light/dark.
 - Prima del deploy: diff, controllo YAML/schema HA sulla versione installata, backup e rollback, verifica di mapping, stati e protezioni. Mai distribuire automaticamente su HA o cambiare uscite di produzione senza autorizzazione e collaudo supervisionato in condizioni termiche stabili.
