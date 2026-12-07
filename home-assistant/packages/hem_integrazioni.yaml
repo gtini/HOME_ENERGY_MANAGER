@@ -44,6 +44,27 @@ template:
       {% else %}
         Presenza non determinata
       {% endif %}
+  - name: HEM Pre-rientro
+    unique_id: hem_pre_rientro
+    default_entity_id: sensor.hem_pre_rientro
+    state: >-
+      {% from 'hem_hardware.jinja' import entita %}
+      {% set distanza = entita('proximity_distanza')|trim %}
+      {% set direzione = entita('proximity_direzione')|trim %}
+      {% set raggio = states('input_number.hem_raggio_prerientro')|float(none) %}
+      {% if not distanza or not direzione %}
+        Non configurato
+      {% elif not has_value(distanza) or not has_value(direzione) or raggio is none %}
+        Dati insufficienti
+      {% else %}
+        {% set scale = {'km': 1, 'm': 0.001, 'mi': 1.609344} %}
+        {% set fattore = scale.get(state_attr(distanza, 'unit_of_measurement')) %}
+        {% set misura = states(distanza)|float(none) %}
+        {% set recente = as_timestamp(now()) - as_timestamp(states[distanza].last_updated, 0) <= 900 %}
+        {{ 'Dati insufficienti' if fattore is none or misura is none or not recente else
+           'Rientro in avvicinamento' if 0 < misura * fattore <= raggio and is_state(direzione, 'towards')
+               and is_state('sensor.hem_presenza', 'Assenza rilevata') else 'Nessun pre-rientro' }}
+      {% endif %}
   - name: HEM Stanzino
     unique_id: hem_stanzino
     default_entity_id: sensor.hem_stanzino

@@ -1,0 +1,60 @@
+input_boolean:
+  hem_notifiche_abilitate:
+    name: Notifiche HEM
+input_text:
+  hem_notifiche_destinazione:
+    name: Entità notifica HEM
+    max: 100
+  hem_notifiche_ultimo:
+    name: Ultimo avviso HEM inviato
+    max: 255
+
+template:
+- sensor:
+  - name: HEM Avvisi operativi
+    unique_id: hem_avvisi_operativi
+    default_entity_id: sensor.hem_avvisi_operativi
+    state: >-
+      {% from 'hem_avvisi.jinja' import condizioni %}
+      {% set esito = namespace(prioritarie=[], operative=[]) %}
+      {% set _ = condizioni(esito) %}
+      {{ ('Prioritaria · ' ~ esito.prioritarie|join(' · ') if esito.prioritarie else
+          'Operativa · ' ~ esito.operative|join(' · ') if esito.operative else 'Nessuna')[:240] }}
+
+automation:
+- id: hem_notifica_avvisi
+  alias: HEM Notifica avvisi persistenti e ripristino
+  mode: single
+  triggers:
+  - trigger: time_pattern
+    minutes: '/1'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.hem_notifiche_abilitate
+    state: 'on'
+  actions:
+  - variables:
+      destinatario: "{{ states('input_text.hem_notifiche_destinazione') | trim }}"
+      evento: "{{ states('sensor.hem_avvisi_operativi') }}"
+      precedente: "{{ states('input_text.hem_notifiche_ultimo') }}"
+      durata: >-
+        {{ as_timestamp(now()) - as_timestamp(states.sensor.hem_avvisi_operativi.last_changed, as_timestamp(now()))
+           if states.sensor.hem_avvisi_operativi is not none else 0 }}
+  - condition: template
+    value_template: >-
+      {{ destinatario.startswith('notify.') and expand([destinatario])|count == 1
+         and not is_state(destinatario,'unavailable')
+         and evento not in ['unknown', 'unavailable', precedente]
+         and durata >= (60 if evento.startswith('Prioritaria') else 180)
+         and (evento != 'Nessuna' or precedente.startswith(('Prioritaria','Operativa'))) }}
+  - action: notify.send_message
+    target:
+      entity_id: "{{ destinatario }}"
+    data:
+      title: Home Energy Manager
+      message: "{{ 'Informativa · rientro di ' ~ precedente if evento == 'Nessuna' else evento }}"
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.hem_notifiche_ultimo
+    data:
+      value: "{{ evento }}"

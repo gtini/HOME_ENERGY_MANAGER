@@ -279,6 +279,75 @@ template:
         {% set dati = namespace() %}
         {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
         {{ dati.boost }}
+  - name: HEM Casa Ingresso
+    unique_id: hem_casa_ingresso
+    default_entity_id: sensor.hem_casa_ingresso
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_ambiente_ingresso', 'binary_sensor.ct_inim_conv_sala') }}
+  - name: HEM Casa Camera
+    unique_id: hem_casa_camera
+    default_entity_id: sensor.hem_casa_camera
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_ambiente_camera', 'binary_sensor.ct_inim_conv_camera') }}
+  - name: HEM Casa Cucina
+    unique_id: hem_casa_cucina
+    default_entity_id: sensor.hem_casa_cucina
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_ambiente_cucina', 'binary_sensor.ct_inim_conv_cucina') }}
+  - name: HEM Casa Cameretta
+    unique_id: hem_casa_cameretta
+    default_entity_id: sensor.hem_casa_cameretta
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_ambiente_cameretta', 'binary_sensor.ct_inim_conv_cameretta') }}
+  - name: HEM Casa Studio
+    unique_id: hem_casa_studio
+    default_entity_id: sensor.hem_casa_studio
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_ambiente_studio', 'binary_sensor.ct_inim_conv_studio') }}
+  - name: HEM Casa Stanzino
+    unique_id: hem_casa_stanzino
+    default_entity_id: sensor.hem_casa_stanzino
+    state: >-
+      {% from 'hem_interfaccia.jinja' import led_feedback %}
+      {% set temp = state_attr('sensor.hem_stanzino', 'temperatura') | float(none) %}
+      {{ '— · Non installato' if is_state('sensor.hem_stanzino', 'Non installato') else
+         ((temp|round(1) ~ ' °C') if temp is not none else '— °C') ~ '  ' ~ led_feedback('binary_sensor.hem_feedback_uscita_stanzino') }}
+  - name: HEM Casa Puffer
+    unique_id: hem_casa_puffer
+    default_entity_id: sensor.hem_casa_puffer
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_puffer300_alto', 'binary_sensor.ct_dab_rele') }}
+      {{ ' DAB ' ~ states('binary_sensor.ct_dab_rele')|upper if states('binary_sensor.ct_dab_rele') in ['on','off'] else ' DAB N/D' }}
+  - name: HEM Casa Klover
+    unique_id: hem_casa_klover
+    default_entity_id: sensor.hem_casa_klover
+    state: >-
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {{ riepilogo_stanza('sensor.ct_temperatura_vasca', 'binary_sensor.ct_wilo_rele') }}
+      {{ ' Wilo ' ~ states('binary_sensor.ct_wilo_rele')|upper if states('binary_sensor.ct_wilo_rele') in ['on','off'] else ' Wilo N/D' }}
+  - name: HEM Casa Daikin
+    unique_id: hem_casa_daikin
+    default_entity_id: sensor.hem_casa_daikin
+    state: >-
+      {% from 'hem_interfaccia.jinja' import lettura %}
+      {% set consenso = states('binary_sensor.ct_daikin_consenso') %}
+      {% set operativa = states('sensor.ct_daikin_modalita_operativa') %}
+      {{ lettura('sensor.ct_daikin_mandata', '°C', '—') }} · Consenso
+      {{ consenso|upper if consenso in ['on','off'] else 'N/D' }} ·
+      {{ operativa if operativa not in ['unknown','unavailable'] else 'Modo N/D' }}
+  - name: HEM Casa ACS
+    unique_id: hem_casa_acs
+    default_entity_id: sensor.hem_casa_acs
+    state: >-
+      {% from 'hem_interfaccia.jinja' import led_feedback %}
+      {% set consenso = states('binary_sensor.ct_acs_consenso') %}
+      {{ led_feedback('binary_sensor.ct_acs_consenso') }} Consenso {{ consenso|upper if consenso in ['on','off'] else 'N/D' }}
   binary_sensor:
   - name: HEM Feedback uscita Stanzino
     unique_id: hem_feedback_uscita_stanzino

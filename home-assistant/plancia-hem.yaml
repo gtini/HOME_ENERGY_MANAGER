@@ -1,242 +1,267 @@
-title: Home Energy Manager
+title: Domotica Casa
 views:
 - title: Casa
   path: casa
   icon: mdi:home-outline
   type: sections
-  max_columns: 2
+  max_columns: 4
   sections:
   - type: grid
     cards:
-    - type: grid
-      columns: 2
-      square: false
-      cards:
-      - type: tile
-        entity: sensor.hem_presenza
-        name: Presenza
-        icon: mdi:account-group-outline
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
-        color: teal
-      - type: tile
-        entity: sensor.hem_modalita_effettiva
-        name: Modalità effettiva
-        icon: mdi:thermostat
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
-        color: teal
-      - type: tile
-        entity: sensor.ct_controller_profilo
-        name: Profilo effettivo
-        icon: mdi:home-clock-outline
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
-        color: teal
-      - type: tile
-        entity: sensor.hem_generatore
-        name: Generatore
-        icon: mdi:heating-coil
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
-        color: teal
+    - type: heading
+      heading: Abitazione
+      icon: mdi:home-outline
+    - type: tile
+      entity: sensor.hem_presenza
+      name: Presenza
+      icon: mdi:account-group-outline
+      color: teal
+      tap_action: &id001
+        action: navigate
+        navigation_path: /centrale-termica/sicurezza
+      icon_tap_action: *id001
+    - type: tile
+      entity: sensor.inim_smartliving_active_scenario
+      name: Scenario Inim
+      icon: mdi:shield-home-outline
+      color: teal
+      tap_action: &id002
+        action: navigate
+        navigation_path: /centrale-termica/sicurezza
+      icon_tap_action: *id002
+    - type: tile
+      entity: sensor.hem_modalita_effettiva
+      name: Modalità effettiva
+      icon: mdi:thermostat
+      color: teal
+      tap_action: &id003
+        action: navigate
+        navigation_path: /centrale-termica/impostazioni
+      icon_tap_action: *id003
+    - type: tile
+      entity: sensor.ct_controller_profilo
+      name: Profilo effettivo
+      icon: mdi:home-clock-outline
+      color: teal
+      tap_action: &id004
+        action: navigate
+        navigation_path: /centrale-termica/profili
+      icon_tap_action: *id004
+    - type: tile
+      entity: sensor.hem_generatore
+      name: Generatore
+      icon: mdi:heating-coil
+      color: teal
+      tap_action: &id005
+        action: navigate
+        navigation_path: /centrale-termica/centrale-termica
+      icon_tap_action: *id005
     - type: tile
       entity: sensor.ct_controller_decisione
       name: Stato EMS
       icon: mdi:chart-timeline-variant
-      tap_action:
-        action: none
-      icon_tap_action:
-        action: none
       color: teal
+      tap_action: &id006
+        action: navigate
+        navigation_path: /centrale-termica/impostazioni
+      icon_tap_action: *id006
     - type: conditional
       conditions:
-      - entity: sensor.hem_anomalia_attiva
+      - entity: sensor.hem_avvisi_operativi
         state_not: Nessuna
       card:
         type: tile
-        entity: sensor.hem_anomalia_attiva
-        name: Anomalia attiva
+        entity: sensor.hem_avvisi_operativi
+        name: Anomalie attive
         icon: mdi:alert-circle-outline
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
-        color: teal
-    - type: entities
-      title: Controllo EMS
-      show_header_toggle: false
-      entities:
-      - entity: input_select.ct_controller_modo
-        name: Manuale / Automatico
+        color: orange
+        tap_action: &id007
+          action: navigate
+          navigation_path: /centrale-termica/diagnostica
+        icon_tap_action: *id007
   - type: grid
     cards:
-    - type: picture-elements
-      title: FV · Casa · Rete
-      image: /local/centrale-termica/hem-flussi.svg?v=5.0.0-rc.2
-      elements:
-      - type: icon
-        icon: mdi:solar-power
-        tap_action:
-          action: none
-        style:
-          left: 14.3%
-          top: 44%
-          color: '#aa7d19'
-          --mdc-icon-size: 23px
-      - type: state-label
-        entity: sensor.ems_potenza_fv
-        tap_action:
-          action: none
-        style:
-          left: 14.3%
-          top: 68%
-          color: var(--primary-text-color)
-          font-size: clamp(10px, 2.7vw, 17px)
-          font-weight: '650'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: icon
-        icon: mdi:home-lightning-bolt-outline
-        tap_action:
-          action: none
-        style:
-          left: 50%
-          top: 44%
-          color: '#29928a'
-          --mdc-icon-size: 23px
-      - type: state-label
-        entity: sensor.ems_potenza_casa
-        tap_action:
-          action: none
-        style:
-          left: 50%
-          top: 68%
-          color: var(--primary-text-color)
-          font-size: clamp(10px, 2.7vw, 17px)
-          font-weight: '650'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: icon
-        icon: mdi:transmission-tower
-        tap_action:
-          action: none
-        style:
-          left: 85.7%
-          top: 44%
-          color: '#417bba'
-          --mdc-icon-size: 23px
-      - type: state-label
-        entity: sensor.ems_potenza_rete
-        tap_action:
-          action: none
-        style:
-          left: 85.7%
-          top: 68%
-          color: var(--primary-text-color)
-          font-size: clamp(10px, 2.7vw, 17px)
-          font-weight: '650'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: conditional
-        conditions:
-        - entity: sensor.hem_direzione_rete
-          state: Prelievo
-        elements:
-        - type: icon
-          icon: mdi:arrow-left-bold
+    - type: heading
+      heading: Energia
+      icon: mdi:lightning-bolt-outline
+      tap_action:
+        action: navigate
+        navigation_path: /centrale-termica/energia
+    - &flussi_elettrici
+      type: custom:power-flow-card-plus
+      title: Flussi elettrici
+      clickable_entities: true
+      entities:
+        grid:
+          name: Rete
+          entity:
+            consumption: sensor.hem_potenza_prelevata
+            production: sensor.ems_surplus_fv
+          display_state: one_way
           tap_action:
-            action: none
-          title: Prelievo
-          style:
-            left: 68%
-            top: 52.9%
-            color: '#417bba'
-            --mdc-icon-size: 20px
-      - type: conditional
-        conditions:
-        - entity: sensor.hem_direzione_rete
-          state: Immissione
-        elements:
-        - type: icon
-          icon: mdi:arrow-right-bold
+            action: navigate
+            navigation_path: /centrale-termica/energia
+        solar:
+          name: FV
+          entity: sensor.ems_potenza_fv
           tap_action:
-            action: none
-          title: Immissione
-          style:
-            left: 68%
-            top: 52.9%
-            color: '#417bba'
-            --mdc-icon-size: 20px
+            action: navigate
+            navigation_path: /centrale-termica/energia
+        home:
+          name: Casa
+          entity: sensor.ems_potenza_casa
+          tap_action:
+            action: navigate
+            navigation_path: /centrale-termica/energia
+    - type: markdown
+      content: |-
+        {% macro cella(valore, unita) -%}
+          {{ ((valore | float) | round(2)) ~ ' ' ~ unita if is_number(valore) else '— ' ~ unita }}
+        {%- endmacro %}
+        {% set aggiornato = state_attr('sensor.hem_bilancio_casa','giorno_locale') == now().strftime('%Y-%m-%d') %}
+        {% set oggi = state_attr('sensor.hem_bilancio_casa','oggi') if aggiornato else none %}
+        {% set mese = state_attr('sensor.hem_bilancio_casa','mese') if aggiornato else none %}
+
+        | [Energia](/centrale-termica/energia) | Oggi | Questo mese |
+        |:--|--:|--:|
+        | [Consumo casa](/centrale-termica/energia) | {{ cella(oggi.casa|default(none),'kWh') }} | {{ cella(mese.casa|default(none),'kWh') }} |
+        | [Prelievo](/centrale-termica/energia) | {{ cella(oggi.prelievo|default(none),'kWh') }} | {{ cella(mese.prelievo|default(none),'kWh') }} |
+        | [Costo prelievo](/centrale-termica/energia) | {{ cella(oggi.costo|default(none),'€') }} | {{ cella(mese.costo|default(none),'€') }} |
+
+        Costo variabile registrato in Energia. Quote fisse escluse.
+  - type: grid
+    cards:
+    - type: heading
+      heading: Climatizzazione
+      icon: mdi:home-thermometer-outline
+      tap_action:
+        action: navigate
+        navigation_path: /centrale-termica/climatizzazione
     - type: grid
       columns: 2
       square: false
       cards:
       - type: tile
-        entity: sensor.ct_ambiente_ingresso
+        entity: sensor.hem_casa_ingresso
         name: Ingresso
         icon: mdi:door
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
         color: teal
+        tap_action: &id008
+          action: navigate
+          navigation_path: /centrale-termica/climatizzazione
+        icon_tap_action: *id008
       - type: tile
-        entity: sensor.ct_ambiente_camera
+        entity: sensor.hem_casa_camera
         name: Camera
         icon: mdi:bed-king-outline
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
         color: teal
+        tap_action: &id009
+          action: navigate
+          navigation_path: /centrale-termica/climatizzazione
+        icon_tap_action: *id009
       - type: tile
-        entity: sensor.ct_ambiente_cucina
+        entity: sensor.hem_casa_cucina
         name: Cucina
         icon: mdi:stove
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
         color: teal
+        tap_action: &id010
+          action: navigate
+          navigation_path: /centrale-termica/climatizzazione
+        icon_tap_action: *id010
       - type: tile
-        entity: sensor.ct_ambiente_cameretta
+        entity: sensor.hem_casa_cameretta
         name: Cameretta
         icon: mdi:bed-single-outline
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
         color: teal
+        tap_action: &id011
+          action: navigate
+          navigation_path: /centrale-termica/climatizzazione
+        icon_tap_action: *id011
       - type: tile
-        entity: sensor.ct_ambiente_studio
+        entity: sensor.hem_casa_studio
         name: Studio
         icon: mdi:desk
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
         color: teal
+        tap_action: &id012
+          action: navigate
+          navigation_path: /centrale-termica/climatizzazione
+        icon_tap_action: *id012
       - type: tile
-        entity: sensor.hem_stanzino
+        entity: sensor.hem_casa_stanzino
         name: Stanzino
         icon: mdi:package-variant-closed
-        tap_action:
-          action: none
-        icon_tap_action:
-          action: none
         color: teal
+        tap_action: &id013
+          action: navigate
+          navigation_path: /centrale-termica/climatizzazione
+        icon_tap_action: *id013
+    - type: heading
+      heading: Illuminazione
+      icon: mdi:lightbulb-group-outline
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: switch.inim_smartliving_luce_sala
+        name: Sala
+        icon: mdi:lightbulb
+        color: amber
+        tap_action: &id014
+          action: toggle
+        icon_tap_action: *id014
+      - type: tile
+        entity: switch.inim_smartliving_luce_cucina
+        name: Cucina
+        icon: mdi:lightbulb
+        color: amber
+        tap_action: &id015
+          action: toggle
+        icon_tap_action: *id015
+  - type: grid
+    cards:
+    - type: heading
+      heading: Centrale termica
+      icon: mdi:heating-coil
+      tap_action:
+        action: navigate
+        navigation_path: /centrale-termica/centrale-termica
+    - type: tile
+      entity: sensor.hem_casa_puffer
+      name: Puffer 300 L
+      icon: mdi:storage-tank-outline
+      color: teal
+      tap_action: &id016
+        action: navigate
+        navigation_path: /centrale-termica/centrale-termica
+      icon_tap_action: *id016
+    - type: tile
+      entity: sensor.hem_casa_klover
+      name: Klover
+      icon: mdi:fire
+      color: teal
+      tap_action: &id017
+        action: navigate
+        navigation_path: /centrale-termica/centrale-termica
+      icon_tap_action: *id017
+    - type: tile
+      entity: sensor.hem_casa_daikin
+      name: Daikin
+      icon: mdi:heat-pump-outline
+      color: teal
+      tap_action: &id018
+        action: navigate
+        navigation_path: /centrale-termica/centrale-termica
+      icon_tap_action: *id018
+    - type: tile
+      entity: sensor.hem_casa_acs
+      name: ACS
+      icon: mdi:water-boiler
+      color: teal
+      tap_action: &id019
+        action: navigate
+        navigation_path: /centrale-termica/centrale-termica
+      icon_tap_action: *id019
 - title: Climatizzazione
   path: climatizzazione
   icon: mdi:thermostat
@@ -1246,21 +1271,9 @@ views:
   sections:
   - type: grid
     cards:
-    - type: custom:power-flow-card-plus
-      title: Flussi elettrici
-      entities:
-        grid:
-          name: Rete
-          entity:
-            consumption: sensor.hem_potenza_prelevata
-            production: sensor.ems_surplus_fv
-          display_state: one_way
-        solar:
-          name: FV
-          entity: sensor.ems_potenza_fv
-        home:
-          name: Casa
-          entity: sensor.ems_potenza_casa
+    - type: energy-date-selection
+      collection_key: energy_hem_storica
+    - *flussi_elettrici
     - type: grid
       columns: 2
       square: false
@@ -1283,43 +1296,68 @@ views:
         icon_tap_action:
           action: none
         color: teal
-    - type: entities
-      title: Energia casa · contatori opzionali
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.hem_energia_casa_giorno
-      - type: simple-entity
-        entity: sensor.hem_energia_casa_mese
-      - type: simple-entity
-        entity: sensor.hem_energia_casa_anno
   - type: grid
     cards:
-    - type: history-graph
-      title: Potenze FV, rete e casa
-      hours_to_show: 24
+    - type: energy-distribution
+      collection_key: energy_hem_storica
+      title: Bilancio del periodo
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: energy-solar-consumed-gauge
+        collection_key: energy_hem_storica
+      - type: energy-self-sufficiency-gauge
+        collection_key: energy_hem_storica
+  - type: grid
+    cards:
+    - type: energy-sources-table
+      collection_key: energy_hem_storica
+    - type: markdown
+      content: Il costo del **prelievo** è sulla riga di acquisto dalla rete. Immissioni, compensazioni e quote
+        fisse sono voci separate.
+  - type: grid
+    cards:
+    - type: energy-usage-graph
+      collection_key: energy_hem_storica
+    - type: energy-solar-graph
+      collection_key: energy_hem_storica
+      title: Produzione FV
+  - type: grid
+    cards:
+    - type: statistics-graph
+      collection_key: energy_hem_storica
+      title: Costo variabile del prelievo
+      chart_type: bar
+      energy_date_selection: true
+      stat_types:
+      - change
       entities:
-      - sensor.ems_potenza_fv
-      - sensor.ems_potenza_rete
-      - sensor.ems_potenza_casa
+      - sensor.ingresso_assorbimento_casa_energia_cost
   - type: grid
     cards:
     - type: entities
-      title: Energia PDC · Cloud Onecta
+      title: Consumi PDC · periodi Onecta
       show_header_toggle: false
       entities:
       - type: simple-entity
         entity: sensor.ct_daikin_energia_giornaliero_caldo
+        name: Giorno · caldo
       - type: simple-entity
         entity: sensor.ct_daikin_energia_giornaliero_freddo
+        name: Giorno · freddo
       - type: simple-entity
         entity: sensor.ct_daikin_energia_mensile_caldo
+        name: Mese · caldo
       - type: simple-entity
         entity: sensor.ct_daikin_energia_mensile_freddo
+        name: Mese · freddo
       - type: simple-entity
         entity: sensor.ct_daikin_energia_annuale_caldo
+        name: Anno · caldo
       - type: simple-entity
         entity: sensor.ct_daikin_energia_annuale_freddo
+        name: Anno · freddo
 - title: Centrale termica
   path: centrale-termica
   icon: mdi:heating-coil
@@ -1333,7 +1371,7 @@ views:
         media_query: '(min-width: 1024px)'
       card:
         type: custom:floorplan-card
-        config: /local/centrale-termica/thermal-plant.yaml?v=5.0.0-rc.3
+        config: /local/centrale-termica/thermal-plant.yaml?v=5.0.0-rc.4
     - type: conditional
       conditions:
       - condition: screen
@@ -1748,6 +1786,9 @@ views:
   sections:
   - type: grid
     cards:
+    - type: heading
+      heading: Scenari Inim
+      icon: mdi:shield-home-outline
     - type: markdown
       title: Inserimento e scenario
       content: |-
@@ -1758,6 +1799,21 @@ views:
         **Tapparelle:** {{ states('select.inim_smartliving_area_1_arming_mode') }}
 
         **Sens. Casa:** {{ states('select.inim_smartliving_area_2_arming_mode') }}
+    - type: tile
+      entity: sensor.inim_smartliving_active_scenario
+      name: Scenario confermato
+      icon: mdi:shield-check-outline
+      color: teal
+      tap_action: &id020
+        action: none
+      icon_tap_action: *id020
+    - type: button
+      name: Scenari per amministratori
+      icon: mdi:shield-key-outline
+      icon_height: 28px
+      tap_action:
+        action: navigate
+        navigation_path: /centrale-termica/scenari-inim
     - type: entities
       title: Presenza e ospiti
       show_header_toggle: false
@@ -1886,38 +1942,47 @@ views:
   - type: grid
     cards:
     - type: entities
-      title: Comfort
+      title: Controllo
       show_header_toggle: false
       entities:
+      - entity: input_select.ct_controller_modo
+        name: EMS · Manuale / Automatico
+      - entity: input_select.hem_modalita_richiesta
+        name: Modalità richiesta
       - type: simple-entity
         entity: sensor.hem_modalita_effettiva
         name: Modalità effettiva
       - type: simple-entity
+        entity: sensor.hem_preparazione_stagionale
+        name: Preparazione stagionale
+      - entity: input_select.hem_profilo_richiesto
+        name: Profilo di occupazione (Assente = Fuori casa)
+      - type: simple-entity
         entity: sensor.ct_controller_profilo
         name: Profilo effettivo
-      - input_datetime.ct_ora_notte
-      - input_datetime.ct_ora_mattina
       - entity: input_boolean.hem_impostazioni_avanzate
         name: Advanced
-    - type: conditional
-      conditions:
-      - entity: input_text.hem_schema
-        state: '2'
-      card:
-        type: entities
-        title: Boost
-        show_header_toggle: false
-        entities:
-        - input_number.hem_boost_inverno
-        - input_number.hem_boost_durata
-    - type: conditional
-      conditions:
-      - entity: input_text.hem_schema
-        state_not: '2'
-      card:
-        type: markdown
-        content: Per modificare i parametri Boost, esegui **Migra impostazioni** in Advanced con il controller in
-          Manuale.
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: button
+        name: Profili e orari
+        icon: mdi:home-clock-outline
+        icon_height: 28px
+        tap_action:
+          action: navigate
+          navigation_path: /centrale-termica/profili
+      - type: button
+        name: Diagnostica
+        icon: mdi:clipboard-pulse-outline
+        icon_height: 28px
+        tap_action:
+          action: navigate
+          navigation_path: /centrale-termica/diagnostica
+    - type: markdown
+      content: '[Tariffa dell’energia → Impostazioni Energia di HA](/config/energy). HEM legge lo storico del costo
+        variabile configurato qui.'
   - type: grid
     cards:
     - type: entities
@@ -1930,53 +1995,25 @@ views:
       - input_number.ct_inverno_cameretta
       - input_number.ct_inverno_studio
       - input_number.ct_setpoint_notte
+    - type: entities
+      title: Setpoint estate
+      show_header_toggle: false
+      entities:
+      - input_number.ct_estate_ingresso
+      - input_number.ct_estate_camera
+      - input_number.ct_estate_cucina
+      - input_number.ct_estate_cameretta
+      - input_number.ct_estate_studio
+      - input_number.ct_estate_notte
+    - type: entities
+      title: Boost
+      show_header_toggle: false
+      entities:
+      - input_number.hem_boost_inverno
+      - input_number.hem_boost_estate
+      - input_number.hem_boost_durata
   - type: grid
     cards:
-    - type: conditional
-      conditions:
-      - entity: input_boolean.hem_impostazioni_avanzate
-        state: 'on'
-      card:
-        type: entities
-        title: Messa in servizio e manutenzione
-        show_header_toggle: false
-        entities:
-        - entity: input_select.modalita_climatica
-          name: Selettore controller v4.6 · convalidato solo Inverno
-        - entity: input_boolean.ct_controller_inverno_verificato
-          name: Conferma idraulica e mappatura invernale
-        - entity: script.hem_configura
-          name: Migra impostazioni
-    - type: conditional
-      conditions:
-      - entity: input_boolean.hem_impostazioni_avanzate
-        state: 'on'
-      card:
-        type: entities
-        title: Richieste di progetto · sola lettura
-        show_header_toggle: false
-        entities:
-        - type: simple-entity
-          entity: input_select.hem_modalita_richiesta
-          name: Modalità richiesta
-        - type: simple-entity
-          entity: input_select.hem_profilo_richiesto
-          name: Profilo richiesto
-    - type: conditional
-      conditions:
-      - entity: input_boolean.hem_impostazioni_avanzate
-        state: 'on'
-      card:
-        type: conditional
-        conditions:
-        - entity: input_text.hem_schema
-          state: '2'
-        card:
-          type: entities
-          title: Boost estate · predisposizione
-          show_header_toggle: false
-          entities:
-          - input_number.hem_boost_estate
     - type: conditional
       conditions:
       - entity: input_boolean.hem_impostazioni_avanzate
@@ -2005,15 +2042,94 @@ views:
         state: 'on'
       card:
         type: entities
-        title: Setpoint estate · predisposizione
+        title: Convalida e manutenzione
         show_header_toggle: false
         entities:
-        - input_number.ct_estate_ingresso
-        - input_number.ct_estate_camera
-        - input_number.ct_estate_cucina
-        - input_number.ct_estate_cameretta
-        - input_number.ct_estate_studio
-        - input_number.ct_estate_notte
+        - entity: input_select.modalita_climatica
+          name: Stagione del dispatcher · cambio sotto supervisione
+        - input_boolean.ct_controller_inverno_verificato
+        - input_boolean.hem_profili_ridotti_verificati
+        - input_boolean.hem_estate_verificata
+        - input_boolean.hem_solo_acs_verificata
+        - input_number.hem_antigelo
+        - type: simple-entity
+          entity: binary_sensor.hem_richiesta_antigelo
+          name: Avviso soglia antigelo in OFF
+        - entity: script.hem_configura
+          name: Migra impostazioni
+- title: Profili di occupazione
+  path: profili
+  subview: true
+  icon: mdi:home-clock-outline
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: entities
+      title: Profilo e orari
+      show_header_toggle: false
+      entities:
+      - entity: input_select.hem_profilo_richiesto
+        name: Profilo richiesto
+      - type: simple-entity
+        entity: sensor.ct_controller_profilo
+        name: Profilo effettivo
+      - input_datetime.ct_ora_notte
+      - input_datetime.ct_ora_mattina
+      - input_number.ct_setpoint_notte
+      - input_number.ct_estate_notte
+      - input_boolean.hem_ospiti
+      - input_boolean.hem_fuori_casa_da_inim
+    - type: markdown
+      content: Casa segue Giorno/Notte. Assente indica Fuori casa. Una Vacanza selezionata resta attiva fino a un
+        cambio manuale.
+  - type: grid
+    cards:
+    - type: conditional
+      conditions:
+      - entity: input_text.hem_schema
+        state: '3'
+      card:
+        type: entities
+        title: Setpoint ridotti
+        show_header_toggle: false
+        entities:
+        - input_number.hem_fuori_casa_inverno
+        - input_number.hem_fuori_casa_estate
+        - input_number.hem_vacanza_inverno
+        - input_number.hem_vacanza_estate
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: entities
+        title: Pre-rientro · configurazione riservata
+        show_header_toggle: false
+        entities:
+        - input_number.hem_raggio_prerientro
+        - sensor.hem_pre_rientro
+- title: Diagnostica
+  path: diagnostica
+  subview: true
+  icon: mdi:clipboard-pulse-outline
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: entities
+      title: Stato operativo
+      show_header_toggle: false
+      entities:
+      - sensor.hem_avvisi_operativi
+      - sensor.hem_anomalia_attiva
+      - sensor.hem_supervisione_dispatcher
+      - sensor.ct_controller_primario
+      - sensor.ct_controller_carico_dissipazione
+  - type: grid
+    cards:
     - type: conditional
       conditions:
       - entity: input_boolean.hem_impostazioni_avanzate
@@ -2034,3 +2150,36 @@ views:
           entity: input_text.ct_controller_ultimo_errore
         - type: simple-entity
           entity: input_text.hem_schema
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: entities
+        title: Notifiche smartphone
+        show_header_toggle: false
+        entities:
+        - input_boolean.hem_notifiche_abilitate
+        - input_text.hem_notifiche_destinazione
+        - type: simple-entity
+          entity: input_text.hem_notifiche_ultimo
+          name: Ultimo avviso inviato
+- title: Scenari Inim
+  path: scenari-inim
+  subview: true
+  icon: mdi:shield-key-outline
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: tile
+      entity: sensor.inim_smartliving_active_scenario
+      name: Scenario confermato
+      icon: mdi:shield-check-outline
+      color: teal
+      tap_action: *id020
+      icon_tap_action: *id020
+    - type: markdown
+      content: L’integrazione esegue il disinserimento usando il codice memorizzato. Usa la tastiera Inim per il
+        disinserimento. Gli inserimenti con conferma sono disponibili nella plancia separata per amministratori.

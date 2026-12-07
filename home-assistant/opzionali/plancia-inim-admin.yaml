@@ -1,0 +1,31 @@
+# Registrare questa plancia YAML con require_admin: true. I pulsanti
+# conservano anche i permessi delle entità definiti in Home Assistant.
+title: Scenari Inim
+views:
+- title: Scenari autorizzati
+  path: scenari
+  icon: mdi:shield-key-outline
+  cards:
+  - type: tile
+    entity: sensor.inim_smartliving_active_scenario
+    name: Scenario confermato
+  - type: button
+    name: Ins. Totale
+    icon: mdi:shield-lock-outline
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.inim_smartliving_scenario_0
+      confirmation:
+        text: Attivare lo scenario Inim Ins. Totale?
+  - type: button
+    name: Ins. Notte
+    icon: mdi:shield-moon-outline
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.inim_smartliving_scenario_1
+      confirmation:
+        text: Attivare lo scenario Inim Ins. Notte?

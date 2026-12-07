@@ -1,0 +1,14 @@
+{# Il Recorder applica le correzioni dei contatori prima di fornire change. #}
+{% macro totale(risposta, statistica) -%}
+  {% set valori = (risposta.statistics | default({})).get(statistica, [])
+      | selectattr('change', 'defined') | map(attribute='change') | reject('none') | list %}
+  {{ valori | sum | round(3) if valori else none }}
+{%- endmacro %}
+
+{% macro consumo(importata, prodotta, immessa) -%}
+  {% if none not in [importata, prodotta, immessa] and importata >= 0 and 0 <= immessa <= prodotta %}
+    {{ (importata + prodotta - immessa) | round(3) }}
+  {% else %}
+    {{ none }}
+  {% endif %}
+{%- endmacro %}

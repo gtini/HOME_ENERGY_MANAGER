@@ -28,3 +28,12 @@
   {% set valore = states(entita) | float(none) %}
   {{ (valore | round(1) if valore is not none else mancata) ~ ' ' ~ unita }}
 {%- endmacro %}
+
+{# Il colore è un riscontro logico, indipendente dalla richiesta termostatica. #}
+{% macro led_feedback(entita) -%}
+  {{ {'on':'🟢', 'off':'⚪'}.get(states(entita), '🟠') }}
+{%- endmacro %}
+
+{% macro riepilogo_stanza(entita, feedback) -%}
+  {{ lettura(entita, '°C', '—') ~ '  ' ~ led_feedback(feedback) }}
+{%- endmacro %}

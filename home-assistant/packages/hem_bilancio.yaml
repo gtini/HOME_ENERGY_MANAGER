@@ -1,0 +1,61 @@
+# Stesse statistiche dell'Energia ufficiale. Nessuna integrazione di potenze,
+# nessuna moltiplicazione retroattiva per la tariffa corrente.
+template:
+- triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: time_pattern
+    minutes: '/15'
+  actions:
+  - variables:
+      prelievo: sensor.ingresso_assorbimento_casa_energia
+      produzione: sensor.ingresso_produzione_fv_energia
+      immissione: sensor.ingresso_assorbimento_casa_energia_restituita
+      costo: sensor.ingresso_assorbimento_casa_energia_cost
+      inizio_giorno: "{{ today_at('00:00').isoformat() }}"
+      inizio_mese: "{{ today_at('00:00').replace(day=1).isoformat() }}"
+      fine: "{{ now().isoformat() }}"
+  - action: recorder.get_statistics
+    data:
+      statistic_ids: "{{ [prelievo, produzione, immissione, costo] }}"
+      start_time: "{{ inizio_giorno }}"
+      end_time: "{{ fine }}"
+      period: day
+      types: [change]
+      units:
+        energy: kWh
+    response_variable: giornaliero
+    continue_on_error: true
+  - action: recorder.get_statistics
+    data:
+      statistic_ids: "{{ [prelievo, produzione, immissione, costo] }}"
+      start_time: "{{ inizio_mese }}"
+      end_time: "{{ fine }}"
+      period: day
+      types: [change]
+      units:
+        energy: kWh
+    response_variable: mensile
+    continue_on_error: true
+  - variables:
+      bilancio: >-
+        {% from 'hem_bilancio.jinja' import totale, consumo %}
+        {% set esito = namespace(periodi={}) %}
+        {% for nome, risposta in [('oggi', giornaliero|default({})), ('mese', mensile|default({}))] %}
+          {% set importata = totale(risposta, prelievo)|float(none) %}
+          {% set prodotta = totale(risposta, produzione)|float(none) %}
+          {% set immessa = totale(risposta, immissione)|float(none) %}
+          {% set addebito = totale(risposta, costo)|float(none) %}
+          {% set casa = consumo(importata, prodotta, immessa)|float(none) %}
+          {% set esito.periodi = dict(esito.periodi, **{nome: {'casa': casa, 'prelievo': importata, 'costo': addebito}}) %}
+        {% endfor %}
+        {{ esito.periodi }}
+  sensor:
+  - name: HEM Bilancio casa
+    unique_id: hem_bilancio_casa
+    default_entity_id: sensor.hem_bilancio_casa
+    state: "{{ now().isoformat() }}"
+    attributes:
+      oggi: "{{ bilancio.oggi }}"
+      mese: "{{ bilancio.mese }}"
+      giorno_locale: "{{ now().strftime('%Y-%m-%d') }}"

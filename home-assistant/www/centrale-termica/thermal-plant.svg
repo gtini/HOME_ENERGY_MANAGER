@@ -20,7 +20,6 @@
 <path id="pipe-dab-return" d="M930 350 H875 H520 V345 H502" fill="none" stroke="#8d6657" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <path id="pipe-mix-bypass" d="M575 350 V201" fill="none" stroke="#8d6657" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <circle  cx="575" cy="350" r="5" fill="#8194a7"/>
-<circle  cx="875" cy="220" r="5" fill="#8194a7"/>
 <circle  cx="875" cy="350" r="5" fill="#8194a7"/>
 <path id="pipe-acs" d="M502 270 H535 V287 H640" fill="none" stroke="var(--secondary-text-color, #9aafc3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
 <path id="pipe-pdc-supply" d="M260 525 H285 V487 H845 V360 M845 340 V184" fill="none" stroke="#52677c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />

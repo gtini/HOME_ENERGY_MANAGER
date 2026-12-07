@@ -1,0 +1,38 @@
+{% from 'hem_mappa.jinja' import fancoil_mappa %}
+
+{% macro condizioni(esito) -%}
+  {% set guardia = is_state('binary_sensor.ct_controller_guardia_termica', 'on') %}
+  {% set fonti = ['binary_sensor.ct_dab_rele', 'binary_sensor.ct_daikin_consenso',
+                  'binary_sensor.ct_inim_abil_convettori'] %}
+  {% set mappa = namespace(valori={}) %}
+  {% set _ = fancoil_mappa(mappa) %}
+  {% set feedback = mappa.valori.keys() | list %}
+  {% set var = namespace(carico=true) %}
+  {% for uscita in feedback %}
+    {% if not is_state(uscita, 'on') %}
+      {% set var.carico = false %}
+    {% endif %}
+  {% endfor %}
+  {% if guardia and (not is_state(fonti[0],'on') or not is_state(fonti[1],'off')
+      or not is_state(fonti[2],'on') or not var.carico) %}
+    {% set esito.prioritarie = esito.prioritarie + ['Dissipazione senza riscontri completi'] %}
+  {% endif %}
+  {% if states('sensor.ct_controller_primario').startswith('Verificare Wilo') %}
+    {% set esito.prioritarie = esito.prioritarie + ['Trasferimento Klover da verificare'] %}
+  {% endif %}
+  {% if is_state('binary_sensor.ct_daikin_errore','on') %}
+    {% set esito.operative = esito.operative + ['Errore Daikin'] %}
+  {% endif %}
+  {% if is_state('binary_sensor.hem_richiesta_antigelo','on') %}
+    {% set esito.operative = esito.operative + ['Temperatura ambiente sotto la soglia antigelo'] %}
+  {% endif %}
+  {% set anomalia = states('sensor.hem_anomalia_attiva') %}
+  {% if anomalia not in ['unknown','unavailable','Nessuna','Diagnostica indisponibile'] %}
+    {% set esito.operative = esito.operative + [anomalia] %}
+  {% endif %}
+  {% if expand(fonti) | selectattr('state','in',['on','off']) | list | count != fonti | count
+      or not is_number(states('sensor.ct_puffer300_alto'))
+      or not has_value('climate.balcone_pdc_altherma_acqua_in_uscita') %}
+    {% set esito.operative = esito.operative + ['Telemetria termica incompleta'] %}
+  {% endif %}
+{%- endmacro %}

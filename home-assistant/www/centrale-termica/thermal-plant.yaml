@@ -1,5 +1,5 @@
 image:
-  location: /local/centrale-termica/thermal-plant.svg?v=5.0.0-rc.2
+  location: /local/centrale-termica/thermal-plant.svg?v=5.0.0-rc.4
   cache: false
 console_log_level: warn
 defaults:
