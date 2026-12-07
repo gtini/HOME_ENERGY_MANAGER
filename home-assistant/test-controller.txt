@@ -1,4 +1,4 @@
-113 casi Jinja simulati PASS; 340 template compilati (inclusi dashboard).
+179 casi Jinja simulati PASS; 384 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -112,4 +112,70 @@ PASS Sensore futuro senza mappatura non è disponibile
 PASS Inserimento totale senza riscontri resta da confermare
 PASS Inserimento notte senza assenza automatica
 PASS Ospiti prevalgono sulla lettura dell’antifurto
+PASS Bilancio abitazione separa importazione ed esportazione
+PASS Misura necessaria assente rende indisponibile il consumo
+PASS Esportazione incoerente con produzione non genera una stima
+PASS Serie priva di dati resta indisponibile
+PASS Zero misurato resta zero
+PASS Tariffe diverse rimangono nel costo contabilizzato
+PASS Vacanza sospesa finché il profilo ridotto non è convalidato
+PASS Vacanza esplicita prevale sul riscontro automatico
+PASS Vacanza riduce il setpoint e disattiva il Boost
+PASS Fuori casa automatico con riscontro valido
+PASS Fuori casa esclude il Boost
+PASS Ospiti sospendono il profilo automatico
+PASS Fuori casa manuale resta esplicito
+PASS La richiesta Estate mantiene la regolazione attuale
+PASS Il dispatcher rifiuta Estate prima del collaudo Inim
+PASS Estate abilitata senza conferme delle valvole
+PASS Cambio di stagione scarta un comando già preparato
+PASS Ricontrollo ammette il comando della stagione in uso
+PASS In Estate una Daikin ancora in heat perde il consenso
+PASS Nessuna riscrittura dei termostati con PDC in heat ancora abilitata
+PASS Il profilo propone il cambio Inim a cool
+PASS Nessun avvio PDC prima del riscontro cool
+PASS Minimo OFF PDC anche in Estate
+PASS Ritardo DAB-PDC in Estate
+PASS Consenso PDC da domanda cooling valida
+PASS Ultimo controllo estivo consente il comando coerente
+PASS Un termine cooling ignoto sospende un nuovo avvio
+PASS Lo script abilita Boost Estate dopo la convalida
+PASS I termostati ricevono il target Boost estivo
+PASS PDC estiva rispetta fine ritardo e minimo ON
+PASS Nuova domanda cooling annulla arresto estivo
+PASS Dissipazione estiva rimuove prima il consenso PDC
+PASS L’interblocco live impedisce il DAB con PDC ON
+PASS Dissipazione estiva rispetta la pausa PDC-DAB
+PASS DAB avviabile in guardia dopo riscontro PDC OFF
+PASS Riscontro pendente impedisce di scegliere avvio DAB
+PASS DAB attivo consente forzatura dei fancoil
+PASS Termine guardia estiva spegne DAB prima della riconsegna
+PASS Arresto DAB ammesso dopo isteresi e prima della riconsegna
+PASS Uscite ancora forzate finché DAB non è OFF
+PASS Durante la riconsegna la richiesta cooling preserva la sua uscita
+PASS Durante la riconsegna si spegne un fancoil senza domanda
+PASS Riconsegna estiva possibile dopo il riallineamento
+PASS Solo ACS attende l’abilitazione del collaudo
+PASS Solo ACS toglie il consenso ordinario
+PASS Solo ACS mantiene i preset dei termostati
+PASS Solo ACS rimuove il consenso generale in standby
+PASS Solo ACS mantiene le fonti ordinarie in standby
+PASS OFF usa lo standby con protezioni autonome
+PASS La guardia puffer resta prioritaria in OFF
+PASS Perdita di riscontri blocca i comandi in OFF
+PASS OFF segnala una temperatura sotto soglia
+PASS Sonda ambiente ignota: avviso antigelo indisponibile
+PASS Sonde opzionali assenti non generano avvisi
+PASS Onecta indisponibile genera un avviso operativo
+PASS La dissipazione senza riscontri ha priorità
+PASS Avvisi e ripetizione, persistenza 59s
+PASS Avvisi e ripetizione, persistenza 60s
+PASS Avvisi e ripetizione, persistenza 590s
+PASS Il recupero persistente produce una sola notifica informativa
+PASS Senza destinatario reale nessuna notifica
+PASS La Home riusa la configurazione dei flussi Energia
+PASS Navigazione Home interna alla plancia installata
+PASS Anomalie e profili hanno un collegamento diretto
+PASS I soli toggle della Home sono le due luci richieste
+PASS Manuale/Automatico è fuori dalla Home
 Limiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.

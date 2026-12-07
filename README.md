@@ -1,11 +1,12 @@
 # Home Energy Manager
 
-Candidato al rilascio **5.0.0-rc.3**, sviluppato sulla baseline invernale v4.6. Home Assistant coordina climatizzazione ed energia, con stato dell'abitazione e delle integrazioni. I dispositivi locali conservano la regolazione autonoma del primario Wilo, l'ACS e le protezioni indipendenti.
+Candidato al rilascio **5.0.0-rc.4**, sviluppato sulla baseline invernale v4.6. Home Assistant coordina climatizzazione ed energia, con stato dell'abitazione e delle integrazioni. I dispositivi locali conservano la regolazione autonoma del primario Wilo, l'ACS e le protezioni indipendenti.
 
 - [Installazione, migrazione e rollback](home-assistant/LEGGIMI.txt)
-- [Plancia Home Energy Manager](home-assistant/plancia-hem.yaml)
+- [Plancia Domotica Casa](home-assistant/plancia-hem.yaml)
 - [Architettura e integrazioni](docs/ARCHITETTURA.md)
 - [Analisi della baseline](docs/BASELINE-V4.6.md) e [roadmap residua](docs/ROADMAP.md)
+- [Stato, prove e prerequisiti della rc.4](docs/STATO-RC4.md)
 - [Changelog](CHANGELOG.md)
 
 I package esistenti espongono i contratti `ct_` ed `ems_`. I nuovi package `hem_` coprono comfort, diagnostica, integrazioni opzionali e manutenzione. Le macro in `home-assistant/custom_templates/` sono necessarie insieme ai package modificati.

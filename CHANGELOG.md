@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0-rc.4 — 7 dicembre 2026
+
+- Domotica Casa con Home a quattro sezioni responsive con flussi animati condivisi, LED di feedback ambiente, riepilogo termico, collegamenti diretti e pulsanti luce Sala/Cucina. Manuale/Automatico è in apertura di Impostazioni.
+- Bilancio di oggi e del mese corrente da Recorder, con costo del solo prelievo già contabilizzato. Energia usa selettore periodi e statistiche native. Sul server è stato corretto il contatore di esportazione nella configurazione Energia, senza cambiare prelievo, FV e tariffa.
+- Migrazione schema 3 per i soli nuovi setpoint. Profili invernali ed estivi Fuori casa e Vacanza con abilitazione dopo collaudo. Ospiti, conferma presenza e permanenza dell'inserimento totale proteggono l'adozione automatica del profilo.
+- Estate, Boost estivo e standby Solo ACS/OFF nel dispatcher per il collaudo supervisionato. Guardia prioritaria e riconsegna estiva guidata dal feedback dopo arresto DAB. Rimossi i controlli sulla posizione delle valvole. OFF conserva le protezioni autonome e offre una soglia di avviso antigelo.
+- Notifiche opzionali con destinatario configurabile, priorità, persistenza e segnalazione del rientro. Predisposizione Proximity di sola lettura.
+- Rimossa la falsa giunzione alla curva nel sinottico SVG, preservata la vera giunzione tra PDC e DAB. Schede termostati e sinottico mobile invariati.
+
 ## 5.0.0-rc.3 — 7 dicembre 2026
 
 - Centrale termica a tutta larghezza con un solo sinottico sopra o sotto la soglia di 1024 px CSS. Il grafico temperature segue il disegno.

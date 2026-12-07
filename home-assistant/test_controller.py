@@ -143,7 +143,7 @@ st.change('input_text.hem_ultimo_ciclo', int(NOW.timestamp()) - 1)
 check('Heartbeat ripristinato', render(heartbeat), 'Ciclo dispatcher recente')
 
 dashboard = yaml.safe_load((root/'plancia-hem.yaml').read_text())
-check('Sei sezioni native', [view['path'] for view in dashboard['views']],
+check('Sei sezioni native', [view['path'] for view in dashboard['views'] if not view.get('subview')],
       ['casa', 'climatizzazione', 'energia', 'centrale-termica', 'sicurezza', 'impostazioni'])
 thermal = next(view for view in dashboard['views'] if view['path'] == 'centrale-termica')
 check('Sinottico a tutta larghezza', thermal['type'], 'panel')
@@ -224,5 +224,212 @@ st.change('alarm_control_panel.inim_smartliving', 'armed_night')
 check('Inserimento notte senza assenza automatica', render(presenza), 'Inserimento notte')
 st.set('input_boolean.hem_ospiti', 'on')
 check('Ospiti prevalgono sulla lettura dell’antifurto', render(presenza), 'Ospiti')
+
+# Bilancio a periodi fissi e costi già contabilizzati dal Recorder.
+totale = "{% from 'hem_bilancio.jinja' import totale %}{{ totale(risposta, id_stat) }}"
+bilancio_casa = ("{% from 'hem_bilancio.jinja' import consumo %}"
+                 "{{ consumo(importata, prodotta, immessa) }}")
+check('Bilancio abitazione separa importazione ed esportazione',
+      render(bilancio_casa, importata=12, prodotta=8, immessa=3), '17')
+check('Misura necessaria assente rende indisponibile il consumo',
+      render(bilancio_casa, importata=12, prodotta=None, immessa=3), 'None')
+check('Esportazione incoerente con produzione non genera una stima',
+      render(bilancio_casa, importata=12, prodotta=3, immessa=8), 'None')
+check('Serie priva di dati resta indisponibile', render(totale, risposta={}, id_stat='costo'), 'None')
+check('Zero misurato resta zero',
+      render(totale, risposta={'statistics': {'import': [{'change': 0}]}}, id_stat='import'), '0')
+dati = {'statistics': {
+    'import': [{'change': 4}, {'change': 5}],
+    'costo': [{'change': 0.8}, {'change': 2.0}],
+    'compensazione': [{'change': 1.1}],
+}}
+check('Tariffe diverse rimangono nel costo contabilizzato',
+      render(totale, risposta=dati, id_stat='costo'), '2.8')
+
+# Profili ridotti invernali, precedenza manuale e annullamento Boost.
+reset()
+occ = "{% from 'hem_comfort.jinja' import occupazione %}{{ occupazione('Inverno', false) }}"
+st.set('input_select.hem_profilo_richiesto', 'Vacanza')
+check('Vacanza sospesa finché il profilo ridotto non è convalidato', render(occ), 'Giorno')
+st.set('input_text.hem_schema', '3')
+st.set('input_boolean.hem_profili_ridotti_verificati', 'on')
+st.set('input_number.hem_vacanza_inverno', 15)
+st.set('input_number.hem_fuori_casa_inverno', 17.5)
+st.set('input_select.hem_modalita_richiesta', 'Inverno')
+st.set('binary_sensor.hem_fuori_casa_automatico', 'on')
+st.set('input_boolean.hem_ospiti', 'off')
+st.set(boost, f'Inverno|{int(NOW.timestamp())+1200}')
+check('Vacanza esplicita prevale sul riscontro automatico', render(occ), 'Vacanza')
+check('Vacanza riduce il setpoint e disattiva il Boost',
+      render(macro_setpoint, stanza='ingresso', stagione='Inverno', notte=True), '15')
+st.change('input_select.hem_profilo_richiesto', 'Casa')
+check('Fuori casa automatico con riscontro valido', render(occ), 'Fuori casa')
+check('Fuori casa esclude il Boost',
+      render(macro_setpoint, stanza='ingresso', stagione='Inverno', notte=True), '17.5')
+st.change('input_boolean.hem_ospiti', 'on')
+check('Ospiti sospendono il profilo automatico', render(occ), 'Giorno')
+st.change('input_select.hem_profilo_richiesto', 'Assente')
+check('Fuori casa manuale resta esplicito', render(occ), 'Fuori casa')
+
+# Le nuove modalità usano il dispatcher effettivo, con consensi stabili e riscontri.
+reset()
+requested = 'input_select.hem_modalita_richiesta'
+selected = 'input_select.modalita_climatica'
+daikin = 'climate.balcone_pdc_altherma_acqua_in_uscita'
+effective = 'sensor.hem_modalita_effettiva'
+st.set('input_text.hem_schema', '3')
+st.set('input_select.hem_profilo_richiesto', 'Casa')
+st.set(requested, 'Estate')
+st.set('input_number.ct_estate_notte', 26)
+check('La richiesta Estate mantiene la regolazione attuale', decision(), 'Accumulo')
+st.change(selected, 'Estate')
+check('Il dispatcher rifiuta Estate prima del collaudo Inim', render(op), 'False')
+st.set('input_boolean.hem_estate_verificata', 'on')
+check('Estate abilitata senza conferme delle valvole', render(op), 'True')
+controllo_stagione = a['actions'][-1]['choose'][0]['sequence'][1]['value_template']
+check('Cambio di stagione scarta un comando già preparato', render(controllo_stagione, stagione_ciclo='Inverno'), 'False')
+check('Ricontrollo ammette il comando della stagione in uso', render(controllo_stagione, stagione_ciclo='Estate'), 'True')
+st.change(D, 'off')
+st.change(P, 'on')
+check('In Estate una Daikin ancora in heat perde il consenso', gen(), P+'|state|off')
+check('Nessuna riscrittura dei termostati con PDC in heat ancora abilitata', prof(), 'ATTESA')
+st.change(P, 'off')
+check('Il profilo propone il cambio Inim a cool', prof().split('|')[1:], ['state','cool'])
+check('Nessun avvio PDC prima del riscontro cool', allow(P+'|state|on'), 'False')
+for termostato in ts:
+    st.set(termostato, 'cool', {'current_temperature': 25, 'temperature': 26,
+                              'preset_mode': 'manual', 'hvac_action': 'idle'})
+st.change(daikin, 'cool')
+st.attr(ts[0], 'hvac_action', 'cooling')
+st.set(P, 'off', age=299)
+check('Minimo OFF PDC anche in Estate', gen(), 'ATTESA')
+st.set(P, 'off', age=300)
+st.set(D, 'off', age=9)
+check('Ritardo DAB-PDC in Estate', gen(), 'ATTESA')
+st.set(D, 'off', age=10)
+check('Consenso PDC da domanda cooling valida', gen(), P+'|state|on')
+check('Ultimo controllo estivo consente il comando coerente', allow(P+'|state|on'), 'True')
+st.change(ts[4], 'unavailable')
+check('Un termine cooling ignoto sospende un nuovo avvio', gen(), 'ATTESA')
+st.change(ts[4], 'cool')
+st.set(effective, 'Estate')
+comfort = yaml.safe_load((root/'packages/hem_comfort.yaml').read_text())
+boost_condition = comfort['script']['hem_boost']['sequence'][-1]['else'][0]['value_template']
+check('Lo script abilita Boost Estate dopo la convalida', render(boost_condition, stagione='Estate', minuti=60), 'True')
+st.set(boost, f'Estate|{int(NOW.timestamp())+1200}')
+check('I termostati ricevono il target Boost estivo', prof(), ts[0]+'|temperature|23.0')
+st.change(boost, '')
+st.set(P, 'on', age=500)
+st.set(N, 'on', age=300)
+st.attr(ts[0], 'hvac_action', 'idle')
+check('PDC estiva rispetta fine ritardo e minimo ON', gen(), P+'|state|off')
+st.attr(ts[0], 'hvac_action', 'cooling')
+check('Nuova domanda cooling annulla arresto estivo', gen(), 'ATTESA')
+st.change(G, 'on')
+st.change(B, 85)
+check('Dissipazione estiva rimuove prima il consenso PDC', gen(), P+'|state|off')
+check('L’interblocco live impedisce il DAB con PDC ON', allow(D+'|state|on'), 'False')
+st.set(P, 'off', age=29)
+check('Dissipazione estiva rispetta la pausa PDC-DAB', gen(), 'ATTESA')
+st.set(P, 'off', age=30)
+check('DAB avviabile in guardia dopo riscontro PDC OFF', allow(D+'|state|on'), 'True')
+st.set(retry_pdc, f'{P}|state|off;{int(NOW.timestamp()-31)};1')
+check('Riscontro pendente impedisce di scegliere avvio DAB', pick(), 'ATTESA')
+st.change(retry_pdc, '')
+st.change(D, 'on')
+st.change(O, 'on')
+check('DAB attivo consente forzatura dei fancoil', fc().endswith('|on'), True)
+st.change(B, 80)
+st.change(G, 'off')
+for fan in fans:
+    st.change(fan, 'on')
+check('Termine guardia estiva spegne DAB prima della riconsegna', gen(), D+'|state|off')
+check('Arresto DAB ammesso dopo isteresi e prima della riconsegna', allow(D+'|state|off'), 'True')
+check('Uscite ancora forzate finché DAB non è OFF', fc(), 'ATTESA')
+st.change(D, 'off')
+check('Durante la riconsegna la richiesta cooling preserva la sua uscita', allow(fans[0]+'|state|off'), 'False')
+check('Durante la riconsegna si spegne un fancoil senza domanda', fc().endswith('|off'), True)
+for fan in fans[1:]:
+    st.change(fan, 'off')
+check('Riconsegna estiva possibile dopo il riallineamento', render(release), 'True')
+
+st.change(selected, 'Solo ACS')
+st.change(requested, 'Solo ACS')
+check('Solo ACS attende l’abilitazione del collaudo', render(op), 'False')
+st.set('input_boolean.hem_solo_acs_verificata', 'on')
+st.change(O, 'off')
+st.change(P, 'on')
+check('Solo ACS toglie il consenso ordinario', gen(), P+'|state|off')
+check('Solo ACS mantiene i preset dei termostati', prof(), 'ATTESA')
+st.change(P, 'off')
+check('Solo ACS rimuove il consenso generale in standby', gen(), F+'|state|off')
+st.change(F, 'off')
+check('Solo ACS mantiene le fonti ordinarie in standby', gen(), 'ATTESA')
+st.change(requested, 'OFF')
+check('OFF usa lo standby con protezioni autonome', decision(), 'OFF')
+st.change(G, 'on')
+st.change(B, 85)
+check('La guardia puffer resta prioritaria in OFF', gen(), D+'|state|on')
+st.change(D, 'unavailable')
+check('Perdita di riscontri blocca i comandi in OFF', gen(), 'ATTESA')
+stagione_package = yaml.safe_load((root/'packages/hem_stagione.yaml').read_text())
+antigelo = stagione_package['template'][0]['binary_sensor'][0]
+st.set('input_number.hem_antigelo', 8)
+st.set('sensor.ct_ambiente_minima', 6)
+check('OFF segnala una temperatura sotto soglia', render(antigelo['state']), 'True')
+st.change('sensor.ct_ambiente_minima', 'unavailable')
+check('Sonda ambiente ignota: avviso antigelo indisponibile', render(antigelo['availability']), 'False')
+
+# Notifiche: precedenza, riscontro di comunicazione e recupero.
+reset()
+avvisi = yaml.safe_load((root/'packages/hem_avvisi.yaml').read_text())
+stato_avvisi = avvisi['template'][0]['sensor'][0]['state']
+notify_condition = avvisi['automation'][0]['actions'][1]['value_template']
+for entity, state in [('binary_sensor.ct_dab_rele', 'off'), ('binary_sensor.ct_daikin_consenso', 'on'),
+                      ('binary_sensor.ct_inim_abil_convettori', 'on')]:
+    st.set(entity, state)
+check('Sonde opzionali assenti non generano avvisi', render(stato_avvisi), 'Nessuna')
+st.change(daikin, 'unavailable')
+check('Onecta indisponibile genera un avviso operativo', render(stato_avvisi),
+      'Operativa · Telemetria termica incompleta')
+st.change(G, 'on')
+check('La dissipazione senza riscontri ha priorità', render(stato_avvisi), 'Prioritaria · Dissipazione senza riscontri completi')
+evento = render(stato_avvisi)
+dest = 'notify.test_locale'
+st.set(dest, 'ready')
+for durata, precedente, expected in [(59,'Nessuna','False'), (60,'Nessuna','True'), (590,evento,'False')]:
+    check(f'Avvisi e ripetizione, persistenza {durata}s',
+          render(notify_condition, destinatario=dest, evento=evento, precedente=precedente, durata=durata), expected)
+check('Il recupero persistente produce una sola notifica informativa',
+      render(notify_condition, destinatario=dest, evento='Nessuna', precedente=evento, durata=180), 'True')
+check('Senza destinatario reale nessuna notifica',
+      render(notify_condition, destinatario='notify.assente', evento=evento, precedente='Nessuna', durata=600), 'False')
+
+# La Home usa gli URL della plancia installata. Solo Sala e Cucina sono toggle.
+def cards_in(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from cards_in(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from cards_in(child)
+
+casa = dashboard['views'][0]
+home_configs = list(cards_in(casa))
+energy_configs = list(cards_in(dashboard['views'][2]))
+flow_home = next(card for card in home_configs if card.get('type')=='custom:power-flow-card-plus')
+flow_energia = next(card for card in energy_configs if card.get('type')=='custom:power-flow-card-plus')
+check('La Home riusa la configurazione dei flussi Energia', flow_home is flow_energia, True)
+paths = {v['path'] for v in dashboard['views']}
+links = {c['navigation_path'] for c in home_configs if c.get('action')=='navigate'}
+check('Navigazione Home interna alla plancia installata',
+      all(x.startswith('/centrale-termica/') and x.rsplit('/',1)[1] in paths for x in links), True)
+check('Anomalie e profili hanno un collegamento diretto',
+      {'/centrale-termica/diagnostica','/centrale-termica/profili'} <= links, True)
+check('I soli toggle della Home sono le due luci richieste',
+      {c['entity'] for c in home_configs if c.get('tap_action',{}).get('action')=='toggle'},
+      {'switch.inim_smartliving_luce_sala','switch.inim_smartliving_luce_cucina'})
+check('Manuale/Automatico è fuori dalla Home', 'input_select.ct_controller_modo' in str(casa), False)
 
 text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text, end="")

@@ -1,3 +1,101 @@
+HOME ENERGY MANAGER 5.0.0-rc.4
+Aggiornamento manuale da 5.0.0-rc.3
+
+1. Salvare i sei package e le sei macro esistenti elencati sotto,
+   thermal-plant.svg e thermal-plant.yaml, e il RAW attuale. Usare una
+   finestra supervisionata, senza dissipazione, con EMS in Manuale.
+
+2. Sostituire in /config/packages:
+   ct_controller.yaml
+   hem_comfort.yaml
+   hem_diagnostica.yaml
+   hem_interfaccia.yaml
+   hem_integrazioni.yaml
+   hem_manutenzione.yaml
+
+   Aggiungere in /config/packages:
+   hem_avvisi.yaml
+   hem_bilancio.yaml
+   hem_occupazione.yaml
+   hem_stagione.yaml
+
+   Sostituire in /config/custom_templates:
+   hem_comfort.jinja
+   hem_dissipazione.jinja
+   hem_energia.jinja
+   hem_hardware.jinja
+   hem_interfaccia.jinja
+   hem_profili.jinja
+
+   Aggiungere in /config/custom_templates:
+   hem_avvisi.jinja
+   hem_bilancio.jinja
+   hem_stagione.jinja
+
+   Sostituire in /config/www/centrale-termica:
+   thermal-plant.svg
+   thermal-plant.yaml
+
+3. Controllare la configurazione nella versione HA installata e riavviare
+   con EMS in Manuale. Il riavvio carica anche i nuovi helper, template
+   con trigger e automazioni. Importare plancia-hem.yaml nel RAW della
+   dashboard Domotica Casa /centrale-termica, preservando le personalizzazioni
+   fatte in HA. Le viste Termostati e sinottico mobile sono quelle approvate.
+4. In Advanced eseguire Migra impostazioni una volta. Da schema 2 restano
+   invariati setpoint, Boost, durata e scadenze. Lo schema 3 inizializza solo
+   i quattro setpoint ridotti nuovi e la nuova soglia di avviso antigelo.
+   Verificare che input_text.hem_schema valga 3. Abilitare i profili ridotti
+   solo dopo verifica dei target e dei riscontri termostatici.
+5. Energia ufficiale di HA usa il misuratore di rete per prelievo e per
+   immissione. Nell'istanza l'immissione è già stata corretta in
+   sensor.ingresso_assorbimento_casa_energia_restituita. Produzione FV,
+   prelievo, tariffa e statistica del costo importato sono invariati.
+   Lo storico mostra il costo variabile di acquisto. Quote fisse e
+   compensazioni appartengono a voci distinte. La Home aspetta il Recorder.
+6. Verificare i collegamenti della Home su desktop e smartphone. Per le
+   luci Sala e Cucina provare i comandi sotto supervisione e verificare
+   gli eventuali eventi già gestiti dalla simulazione presenza Inim.
+   La Home non aggiunge una seconda automazione luci.
+7. Le notifiche partono solo dopo aver configurato un'entità notify esistente
+   e aver abilitato Notifiche HEM. Collaudare avviso e rientro con eventi
+   simulati e verificare i permessi del destinatario.
+8. Facoltativo, per amministratori. Copiare opzionali/plancia-inim-admin.yaml
+   come /config/plancia-inim-admin.yaml e registrarla come plancia YAML con
+   require_admin: true. I comandi disponibili sono gli inserimenti Totale
+   e Notte con conferma. Usare la tastiera per il disinserimento. Vedere
+   docs/STATO-RC4.md per la configurazione e i limiti.
+9. Estate, Solo ACS e OFF si usano dopo convalida funzionale. In Advanced
+   lasciare spenti i due sblocchi nuovi fino al collaudo supervisionato.
+   Verificare Daikin, mandata, portata, riscontri Inim e protezioni autonome
+   con i consensi climatici OFF. Per OFF selezionare Solo ACS come stagione
+   del dispatcher e OFF come richiesta. Non serve confermare alcuna valvola.
+   Vedere la sequenza di collaudo e rientro Inverno in docs/STATO-RC4.md.
+
+ROLLBACK RC.4
+In Manuale e in condizioni stabili ripristinare insieme i file sostituiti,
+rimuovere i quattro package e le tre macro aggiunti e ripristinare il RAW.
+Prima del rientro in Automatico ripristinare Inverno e verificare la Daikin.
+Per tornare a rc.3 riportare lo schema a 2 dopo aver verificato che gli helper
+Boost numerici siano presenti. Riavviare HA dopo il controllo configurazione.
+La correzione del contatore export nella funzione Energia ufficiale è separata
+e può essere conservata. Nessuna cancellazione dello storico è necessaria.
+
+AGGIORNAMENTO DIRETTO DA V4.6
+Eseguire il backup e il passaggio a Manuale indicati sopra. In /config/packages
+sostituire ct_controller.yaml, ct_ems.yaml e ct_hardware.yaml e copiare tutti
+i package hem_ di questa versione. Conservare ct_inim e ct_daikin installati.
+Copiare tutte le macro .jinja in /config/custom_templates e le risorse della
+cartella www/centrale-termica in /config/www/centrale-termica. Conservare
+registrazioni delle risorse Floorplan e Power Flow Card Plus già presenti.
+Seguire poi i passi 3–9. Lo schema passa direttamente a 3. Se mancano i flag
+della baseline, verificare gli helper prima della migrazione. Conservare
+valori, orari e setpoint installati senza rilanciare le inizializzazioni.
+Per rollback a v4.6 ripristinare insieme i tre package, le risorse e il RAW
+dal backup, quindi rimuovere i package e le macro aggiunti. Prima del ritorno
+a v4.6 riconciliare i feedback pendenti, che nella rc.4 possono includere un
+terzo campo. La procedura di azzeramento richiede sorgenti fisicamente OFF,
+guardia e override OFF e nessun comando ancora in transito.
+
 HOME ENERGY MANAGER 5.0.0-rc.3
 Aggiornamento manuale da 5.0.0-rc.2
 
