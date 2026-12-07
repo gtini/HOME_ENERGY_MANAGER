@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="690" viewBox="0 0 460 690">
+  <title>Sinottico idraulico compatto HEM</title>
+  <desc>Ramo primario Klover, Wilo e puffer caldo, ramo DAB verso convettori, ACS indipendente e ramo Daikin con puffer di ritorno.</desc>
+  <defs>
+    <marker id="caldo" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L6 3 0 6Z" fill="#b46535"/>
+    </marker>
+    <marker id="ritorno" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L6 3 0 6Z" fill="#407ca7"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#b46535" marker-end="url(#caldo)">
+      <path d="M93 105V181H141"/><path d="M185 181H230V241"/>
+      <path d="M185 286H116V354"/><path d="M116 397V440H209"/>
+      <path d="M113 552V504H206"/>
+    </g>
+    <g stroke="#407ca7" marker-end="url(#ritorno)">
+      <path d="M207 248V216H67V106"/><path d="M229 423V334"/>
+      <path d="M289 502V595H319"/><path d="M319 623H151"/>
+    </g>
+    <path d="M275 284H319" stroke="#558797" stroke-dasharray="6 6" marker-end="url(#ritorno)"/>
+  </g>
+  <g fill="#8099b1" fill-opacity=".13" stroke="#69829c" stroke-opacity=".67" stroke-width="2">
+    <rect x="23" y="23" width="139" height="82" rx="19"/>
+    <circle cx="163" cy="181" r="21"/>
+    <rect x="185" y="241" width="90" height="93" rx="19"/>
+    <rect x="319" y="248" width="116" height="76" rx="15"/>
+    <circle cx="116" cy="375" r="20"/>
+    <rect x="209" y="423" width="145" height="79" rx="19"/>
+    <rect x="38" y="552" width="113" height="89" rx="16"/>
+    <rect x="319" y="568" width="116" height="73" rx="16"/>
+  </g>
+  <style>
+    .equipment { fill: #51677c; }
+    @media (prefers-color-scheme: dark) { .equipment { fill: #a7bacc; } }
+  </style>
+  <g class="equipment" font-family="system-ui, sans-serif" font-size="12" font-weight="650" text-anchor="middle">
+    <text x="103" y="52">KLOVER</text>
+    <text x="230" y="264">PUFFER 300 L</text>
+    <text x="377" y="275">ACS</text>
+    <text x="282" y="449">CONVETTORI</text>
+    <text x="94" y="576">DAIKIN</text>
+    <text x="377" y="590">PUFFER 200 L</text>
+  </g>
+</svg>

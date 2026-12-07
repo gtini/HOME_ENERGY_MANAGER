@@ -1,0 +1,254 @@
+# Indicatori in sola lettura per le schede compatte.
+template:
+- sensor:
+  - name: HEM Generatore
+    unique_id: hem_generatore
+    default_entity_id: sensor.hem_generatore
+    state: >-
+      {% set dab = states('binary_sensor.ct_dab_rele') %}
+      {% set compressore = states('binary_sensor.ct_daikin_compressore') %}
+      {% set consenso = states('binary_sensor.ct_daikin_consenso') %}
+      {% if dab == 'on' and (compressore == 'on' or consenso == 'on') %}
+        Verifica DAB e PDC
+      {% elif dab == 'on' %}
+        DAB · relè ON
+      {% elif compressore == 'on' %}
+        PDC · compressore ON
+      {% elif consenso == 'on' %}
+        PDC · consenso ON
+      {% elif dab == 'off' and compressore == 'off' and consenso == 'off' %}
+        In attesa
+      {% else %}
+        Stato da verificare
+      {% endif %}
+  - name: HEM Direzione rete
+    unique_id: hem_direzione_rete
+    default_entity_id: sensor.hem_direzione_rete
+    state: >-
+      {% set potenza = states('sensor.ems_potenza_rete') | float(none) %}
+      {{ 'Indisponibile' if potenza is none else
+         'Prelievo' if potenza > 0 else 'Immissione' if potenza < 0 else 'Fermo' }}
+  - name: HEM Potenza prelevata
+    unique_id: hem_potenza_prelevata
+    default_entity_id: sensor.hem_potenza_prelevata
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+    availability: "{{ is_number(states('sensor.ems_potenza_rete')) }}"
+    state: "{{ [0, states('sensor.ems_potenza_rete') | float(0)] | max }}"
+  - name: HEM Scheda Ingresso
+    unique_id: hem_scheda_ingresso
+    default_entity_id: sensor.hem_scheda_ingresso
+    state: Ingresso
+    attributes:
+      temperatura: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'ingresso', 'sala') %}
+        {{ dati.temperatura }}
+      setpoint: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'ingresso', 'sala') %}
+        {{ dati.setpoint }}
+      modalita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'ingresso', 'sala') %}
+        {{ dati.modalita }}
+      richiesta: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'ingresso', 'sala') %}
+        {{ dati.richiesta }}
+      uscita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'ingresso', 'sala') %}
+        {{ dati.uscita }}
+      boost: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'ingresso', 'sala') %}
+        {{ dati.boost }}
+  - name: HEM Scheda Camera
+    unique_id: hem_scheda_camera
+    default_entity_id: sensor.hem_scheda_camera
+    state: Camera
+    attributes:
+      temperatura: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'camera', 'camera') %}
+        {{ dati.temperatura }}
+      setpoint: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'camera', 'camera') %}
+        {{ dati.setpoint }}
+      modalita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'camera', 'camera') %}
+        {{ dati.modalita }}
+      richiesta: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'camera', 'camera') %}
+        {{ dati.richiesta }}
+      uscita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'camera', 'camera') %}
+        {{ dati.uscita }}
+      boost: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'camera', 'camera') %}
+        {{ dati.boost }}
+  - name: HEM Scheda Cucina
+    unique_id: hem_scheda_cucina
+    default_entity_id: sensor.hem_scheda_cucina
+    state: Cucina
+    attributes:
+      temperatura: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cucina', 'cucina') %}
+        {{ dati.temperatura }}
+      setpoint: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cucina', 'cucina') %}
+        {{ dati.setpoint }}
+      modalita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cucina', 'cucina') %}
+        {{ dati.modalita }}
+      richiesta: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cucina', 'cucina') %}
+        {{ dati.richiesta }}
+      uscita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cucina', 'cucina') %}
+        {{ dati.uscita }}
+      boost: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cucina', 'cucina') %}
+        {{ dati.boost }}
+  - name: HEM Scheda Cameretta
+    unique_id: hem_scheda_cameretta
+    default_entity_id: sensor.hem_scheda_cameretta
+    state: Cameretta
+    attributes:
+      temperatura: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cameretta', 'cameretta') %}
+        {{ dati.temperatura }}
+      setpoint: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cameretta', 'cameretta') %}
+        {{ dati.setpoint }}
+      modalita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cameretta', 'cameretta') %}
+        {{ dati.modalita }}
+      richiesta: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cameretta', 'cameretta') %}
+        {{ dati.richiesta }}
+      uscita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cameretta', 'cameretta') %}
+        {{ dati.uscita }}
+      boost: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'cameretta', 'cameretta') %}
+        {{ dati.boost }}
+  - name: HEM Scheda Studio
+    unique_id: hem_scheda_studio
+    default_entity_id: sensor.hem_scheda_studio
+    state: Studio
+    attributes:
+      temperatura: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'studio', 'studio') %}
+        {{ dati.temperatura }}
+      setpoint: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'studio', 'studio') %}
+        {{ dati.setpoint }}
+      modalita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'studio', 'studio') %}
+        {{ dati.modalita }}
+      richiesta: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'studio', 'studio') %}
+        {{ dati.richiesta }}
+      uscita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'studio', 'studio') %}
+        {{ dati.uscita }}
+      boost: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'studio', 'studio') %}
+        {{ dati.boost }}
+  - name: HEM Scheda Stanzino
+    unique_id: hem_scheda_stanzino
+    default_entity_id: sensor.hem_scheda_stanzino
+    state: Stanzino
+    attributes:
+      temperatura: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
+        {{ dati.temperatura }}
+      setpoint: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
+        {{ dati.setpoint }}
+      modalita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
+        {{ dati.modalita }}
+      richiesta: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
+        {{ dati.richiesta }}
+      uscita: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
+        {{ dati.uscita }}
+      boost: >-
+        {% from 'hem_interfaccia.jinja' import stanza_dati %}
+        {% set dati = namespace() %}
+        {% set _ = stanza_dati(dati, 'stanzino', 'stanzino') %}
+        {{ dati.boost }}
+  binary_sensor:
+  - name: HEM Feedback uscita Stanzino
+    unique_id: hem_feedback_uscita_stanzino
+    default_entity_id: binary_sensor.hem_feedback_uscita_stanzino
+    availability: "{{ state_attr('sensor.hem_stanzino', 'uscita') in ['on', 'off'] }}"
+    state: "{{ state_attr('sensor.hem_stanzino', 'uscita') == 'on' }}"

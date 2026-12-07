@@ -14,6 +14,12 @@
 
 Il registro usa `entità|campo|valore;epoch;tentativo`. I record v4.6 di due campi sono ancora leggibili. Un riscontro coerente libera il registro anche dopo un timeout o un riavvio. Dopo tre tentativi ordinari, il registro resta bloccato fino a un riscontro o alla procedura manuale di manutenzione. L'intervallo minimo è 30 secondi. I rami di protezione termica e interblocco generatori conservano la possibilità di ripetizione mentre la condizione è presente. Un nuovo comando incompatibile sullo stesso attuatore resta sospeso. L'intervento in Manuale richiede verifica fisica e dei comandi tardivi.
 
+## Presentazione
+
+`hem_interfaccia.yaml` e la macro omonima espongono valori di sola lettura per Casa, le schede ambiente e il bilancio di rete. Il LED fancoil usa il feedback dell'uscita e distingue ON, OFF e stato ignoto. La scheda ambiente invoca `script.hem_boost` per attivazione e annullamento. I parametri numerici diventano autoritativi con lo schema 2. Le scadenze restano negli helper rc.1.
+
+La vista Centrale termica carica HA-Floorplan sugli schermi ampi e offre uno schema idraulico verticale tramite Picture Elements. Le frecce indicano il percorso previsto, i LED mostrano il feedback logico. Casa include il segno e la direzione dello scambio, Energia usa l'istanza Power Flow Card Plus già installata. Si vedano [Picture Elements](https://www.home-assistant.io/dashboards/picture-elements/) e [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus).
+
 ## Proprietà delle uscite e failover
 
 | Uscita | Inverno verificato con HA | HA fermo o comunicazione persa |

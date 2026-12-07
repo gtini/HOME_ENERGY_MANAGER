@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="155" viewBox="0 0 560 155">
+  <title>Flussi fra fotovoltaico, casa e rete</title>
+  <g fill="none" stroke-width="3">
+    <path d="M129 82H229 M216 73L229 82l-13 9" stroke="#aa7d19"/>
+    <path d="M331 82H431" stroke="#417bba"/>
+  </g>
+  <g stroke-width="2" fill="#7892ad" fill-opacity=".12">
+    <circle cx="80" cy="82" r="44" stroke="#aa7d19"/>
+    <circle cx="280" cy="82" r="44" stroke="#29928a"/>
+    <circle cx="480" cy="82" r="44" stroke="#417bba"/>
+  </g>
+</svg>

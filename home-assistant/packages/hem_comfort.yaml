@@ -10,7 +10,29 @@ input_boolean:
   hem_impostazioni_avanzate:
     name: HEM Impostazioni avanzate
     initial: false
-# I campi vuoti usano rispettivamente 25 °C, 23 °C e 60 minuti.
+input_number:
+  hem_boost_inverno:
+    name: Temperatura Boost inverno
+    min: 15
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+  hem_boost_estate:
+    name: Temperatura Boost estate
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: '°C'
+  hem_boost_durata:
+    name: Durata Boost
+    min: 5
+    max: 180
+    step: 1
+    mode: box
+    unit_of_measurement: min
+# Le tre entità storiche restano disponibili per migrazione e rollback.
 input_text:
   hem_boost_inverno:
     name: HEM Setpoint Boost inverno (°C)
@@ -47,7 +69,9 @@ script:
     - variables:
         helper: "{{ 'input_text.hem_boost_' ~ stanza }}"
         stagione: "{{ states('input_select.modalita_climatica') }}"
-        minuti: "{{ states('input_text.hem_boost_durata') | int(60) }}"
+        minuti: >-
+          {% from 'hem_comfort.jinja' import parametro_boost %}
+          {{ parametro_boost('durata') | int(60) }}
         residuo: >-
           {% from 'hem_comfort.jinja' import residuo %}
           {{ residuo(stanza, stagione) | int(0) }}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0-rc.2 — 7 dicembre 2026
+
+- Casa riorganizzata attorno a presenza, modalità e profilo effettivi, generatore, anomalie, temperature e flussi FV/casa/rete.
+- Sei schede ambiente compatte in due colonne, con temperatura, target, modalità, richiesta, feedback fancoil e Boost nello stesso elemento. Lo Stanzino resta senza comandi.
+- Sinottico HA-Floorplan originale ripristinato nella vista Centrale termica per schermi ampi. Sinottico nativo verticale con letture e indicatori dinamici disponibile anche senza HA-Floorplan. Colori neutri del disegno originale collegati al tema.
+- Energia usa `power-flow-card-plus`, già presente sull'impianto, con prelievo e immissione ottenuti dal segno della misura di rete. Una cronologia per gruppo di misure.
+- Accesso diretto a Manuale/Automatico. Conferma idraulica, selettore v4.6, migrazione e diagnostica in Advanced. Le modalità richieste non convalidate sono indicate in sola lettura.
+- Temperatura e durata Boost passano a controlli numerici. La migrazione allo schema 2 conserva le personalizzazioni valide di rc.1 e le scadenze correnti. Il dispatcher e gli interblocchi restano quelli di rc.1.
+
 ## 5.0.0-rc.1 — 7 dicembre 2026
 
 - Strategia energetica, allineamento profili e riconsegna fancoil condivisi tra dispatcher e diagnostica. Mappature del controllo accentrate. La riconsegna rivaluta il profilo corrente.

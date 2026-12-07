@@ -1,3 +1,10 @@
+{% macro parametro_boost(parametro, sorgente='') -%}
+  {% set limiti = {'inverno': [15, 25, 25], 'estate': [20, 30, 23], 'durata': [5, 180, 60]}[parametro] %}
+  {% set dominio = sorgente or ('input_number' if is_state('input_text.hem_schema', '2') else 'input_text') %}
+  {% set valore = states(dominio ~ '.hem_boost_' ~ parametro) | float(none) %}
+  {{ valore if valore is not none and limiti[0] <= valore <= limiti[1] else limiti[2] }}
+{%- endmacro %}
+
 {# La scadenza assoluta sopravvive al riavvio di Home Assistant. #}
 {% macro residuo(stanza, stagione) -%}
   {% set record = states('input_text.hem_boost_' ~ stanza).split('|') %}
@@ -13,7 +20,7 @@
   {% set giorno = 'input_number.ct_' ~ suffisso ~ '_' ~ stanza %}
   {% set ridotto = 'input_number.ct_setpoint_notte' if stagione == 'Inverno'
       else 'input_number.ct_estate_notte' %}
-  {% set boost = states('input_text.hem_boost_' ~ suffisso)|float(25 if stagione == 'Inverno' else 23) %}
+  {% set boost = parametro_boost(suffisso)|float(none) %}
   {% set valido = boost is not none and (15 <= boost <= 25 if stagione == 'Inverno'
       else 20 <= boost <= 30) %}
   {{ boost if residuo(stanza, stagione)|int(0) > 0 and valido

@@ -1,76 +1,69 @@
-HOME ENERGY MANAGER 5.0.0-rc.1
-Aggiornamento manuale da v4.6
+HOME ENERGY MANAGER 5.0.0-rc.2
+Aggiornamento manuale da 5.0.0-rc.1
 
 PRIMA DI COPIARE
-1. Eseguire il backup dei package installati, degli helper e del RAW delle plance.
-   Tenere il backup fuori dalla cartella packages e fuori dal repository.
-2. Con impianto stabile, Klover spenta e senza dissipazione in corso, verificare
-   che non vi siano comandi in attesa. Leggere i ritardi DAB/PDC, le soglie,
-   i profili e i flag v4.6. Prendere nota dei valori scelti dall'utente.
-3. Passare in Manuale sulla plancia v4.6 e verificare gli attuatori.
-   Manuale sospende i nuovi comandi HA e lascia le uscite nel loro stato.
-   Mantenere script Wilo, ACS, scenario DAB a 85 °C e protezioni indipendenti.
+1. Salvare i file installati e il RAW attuale della plancia. Tenere backup e
+   copie YAML fuori da /config/packages. Annotare i tre valori Boost salvati.
+2. Scegliere condizioni termicamente stabili, senza dissipazione in corso.
+   Portare EMS in Manuale e verificare lo stato degli attuatori. Manuale lascia
+   le uscite nel loro stato e sospende nuovi comandi del dispatcher.
 
-COPIA MANUALE SMB
-4. In /config/packages sostituire i file ct_controller.yaml, ct_ems.yaml e
-   ct_hardware.yaml. Aggiungere i file hem_comfort.yaml, hem_diagnostica.yaml,
-   hem_integrazioni.yaml e hem_manutenzione.yaml. Conservare ct_inim e ct_daikin.
-5. In /config/custom_templates copiare hem_comfort.jinja, hem_dissipazione.jinja,
-   hem_energia.jinja, hem_hardware.jinja, hem_mappa.jinja e hem_profili.jinja.
-   Conservare le altre macro già installate.
-6. Controllare la configurazione sulla versione HA installata. Riavviare HA
-   con impianto stabile e controller in Manuale per caricare package e macro.
-7. Creare la plancia Home Energy Manager e incollare il contenuto di
-   plancia-hem.yaml nell'editor RAW. Conservare il RAW precedente. La nuova
-   plancia usa le card native. Verificare le indicazioni quando manca l'hardware.
-   Se si conserva anche il vecchio Floorplan, è
-   facoltativo aggiornare www/centrale-termica/thermal-plant.yaml per le etichette.
+COPIA SMB
+3. In /config/packages sostituire hem_comfort.yaml e hem_manutenzione.yaml.
+   Aggiungere hem_interfaccia.yaml.
+4. In /config/custom_templates sostituire hem_comfort.jinja.
+   Aggiungere hem_interfaccia.jinja.
+5. In /config/www/centrale-termica sostituire thermal-plant.svg,
+   thermal-plant.css e thermal-plant.yaml. Aggiungere hem-ambiente.svg,
+   hem-flussi.svg e hem-idraulica-mobile.svg. Conservare il resto di www.
+6. Controllare la configurazione dalla versione HA installata e riavviare HA
+   con EMS in Manuale per caricare package, helper e macro.
+7. Importare plancia-hem.yaml nell'editor RAW della plancia. Il RAW non va
+   copiato in packages. La vista Centrale termica usa il Floorplan originale
+   da 900 px e offre lo schema grafico compatto nativo anche senza quella
+   risorsa. Energia usa Power Flow Card Plus già disponibile nell'istanza.
+   Casa fornisce un riepilogo nativo dello scambio elettrico.
 
-REGISTRAZIONE MIGRAZIONE
-8. Con Manuale e guardia/override OFF, eseguire script.hem_configura da
-   Strumenti per sviluppatori. Verificare input_text.hem_schema = 1.
-   Il passo usa i flag v4.6 come prerequisito e registra solo lo schema.
-   Conserva ID, storico, valori, setpoint e orari. Se i flag mancano, verificare
-   la provenienza dell'installazione e i valori prima di usare vecchi script.
-   Non ripetere le inizializzazioni storiche su un impianto personalizzato.
-   I ritardi salvati, anche pari a zero, restano invariati.
-9. La modalità impianto richiesta della nuova plancia è separata dal selettore
-   v4.6 input_select.modalita_climatica, che resta il vincolo esecutivo insieme
-   alla conferma idraulica. Estate, Solo ACS e OFF registrano una richiesta.
-   Anche Assente e Vacanza sono richieste prive di comandi di profilo. Casa
-   segue gli orari, Notte applica manualmente il profilo notturno in Inverno.
+MIGRAZIONE BOOST
+8. In Impostazioni attivare Advanced ed eseguire Migra impostazioni
+   (script.hem_configura). Manuale, guardia e override OFF e i flag della
+   baseline configurata sono prerequisiti. L'helper hem_schema passa a 2.
+9. Verificare che temperatura inverno/estate e durata corrispondano ai valori
+   rc.1. Dati assenti o fuori intervallo usano 25 °C inverno, 23 °C estate e
+   60 minuti. Fino alla migrazione il controller legge i vecchi valori.
+   Gli helper di testo restano disponibili per rollback e le scadenze Boost
+   sono conservate. La procedura è ripetibile dopo un'interruzione prima
+   del passaggio allo schema 2. Una volta registrato lo schema 2, rilanciarla
+   non riscrive i valori numerici.
 
-COLLAUDO SUPERVISIONATO
-10. Verificare Ingresso–Sala, gli altri quattro abbinamenti e hvac_action con
-    uscita forzata e consenso generale OFF. Confermare valvole in posizione
-    invernale, modalità heat effettiva Daikin e assenza di scrittori ordinari
-    concorrenti sul DAB. Verificare le protezioni senza provocare sovratemperatura.
-11. In Automatico controllare domanda, accumulo, commutazione DAB/PDC, consensi
-    e ritardi. Verificare stato operativo, anomalia attiva, registro feedback,
-    supervisione e storico a seguito di una condizione recuperabile.
-    Un feedback logico del relè non conferma portata o rotazione.
-12. Provare Boost su un ambiente alla volta. Controllare annullamento, scadenza,
-    persistenza al riavvio e ritorno al profilo attivo, anche dopo le 23:00 o 05:00.
-    In Impostazioni impostare valori numerici. Campi vuoti usano 25 °C inverno,
-    23 °C estate e 60 minuti. La plancia ammette il Boost esecutivo in Inverno.
-13. Provare la plancia in app iPhone, Safari mobile, tablet e desktop, con tema
-    chiaro e scuro. Basic/Advanced cambia visibilità. Usare le autorizzazioni
-    dell'istanza per limitare l'accesso a impostazioni e azioni sensibili.
-14. Mantenere la supervisione e le protezioni locali. Il watchdog monitora il
-    dispatcher all'interno di HA. Il failover distribuito è ancora da collaudare
-    e non assume possesso di alcun attuatore.
+COLLAUDO DELLA PLANCIA
+10. In Casa controllare presenza, modalità e profilo effettivi, generatore,
+    segno dello scambio rete e anomalie. La selezione Manuale/Automatico è qui.
+11. In Advanced verificare selettore v4.6, conferma idraulica e storico.
+    Inverno resta l'unico modo esecutivo validabile sul candidato. Estate,
+    Solo ACS, OFF, Assente e Vacanza sono richieste prive di comandi esecutivi.
+    Advanced regola la visibilità, i permessi vanno gestiti nell'istanza HA.
+12. In Automatico con configurazione verificata, provare attivazione e
+    annullamento Boost dalla stessa scheda, il residuo e il ritorno al profilo.
+    Verificare un caso con richiesta termostatica presente e uscita OFF.
+    Il LED deve indicare OFF. La richiesta e l'attività del Boost sono distinte.
+13. Aprire Casa, Climatizzazione ed entrambi i sinottici su Safari iPhone,
+    app HA, tablet e desktop con tema chiaro e scuro. Il percorso compatto
+    usa grafica vettoriale e stati HA. L'errore del Floorplan originale su
+    iPhone richiede ancora verifica sull'istanza. La soglia del layout segue
+    la larghezza della finestra, non il tipo di dispositivo.
 
-ROLLBACK
-15. In condizioni termicamente stabili, con Klover spenta e senza override,
-    mettere HEM in Manuale, verificare comandi pendenti e uscite. Risolvere prima
-    eventuali comandi tardivi secondo il collaudo e le procedure impiantistiche.
-    La v4.6 interpreta i vecchi record a due campi. Prima di ripristinarla
-    usare la procedura di verifica in Manuale per poter liberare eventuali
-    registri a tre campi. Lo script ct_controller_ripristina_feedback è ammesso
-    solo dopo conferma fisica di entrambi i generatori OFF, guardia/override OFF
-    e assenza di scritture ancora in transito.
-16. Ripristinare insieme ct_controller.yaml, ct_ems.yaml e ct_hardware.yaml
-    dal backup. Spostare fuori da packages i quattro hem_*.yaml. Rimuovere
-    le sei macro HEM se non sono usate da altri package. Ripristinare il RAW
-    precedente, controllare la configurazione e riavviare HA in Manuale.
-    Verificare gli helper e i feedback prima di riattivare Automatico.
+ROLLBACK A RC.1
+14. In condizioni termicamente stabili e in Manuale ripristinare dal backup
+    hem_comfort.yaml, hem_manutenzione.yaml, hem_comfort.jinja e i tre file
+    thermal-plant.*. Togliere i due nuovi hem_interfaccia da packages e
+    custom_templates e le tre nuove risorse grafiche. Ripristinare il RAW.
+15. Se sono stati cambiati i nuovi valori Boost e vanno conservati in rc.1,
+    trascriverli nei tre input_text.hem_boost_* prima del ripristino. Rc.1
+    legge i campi testuali. Controllare la configurazione, riavviare e
+    verificare EMS e parametri prima di tornare in Automatico.
+
+INSTALLAZIONE DALLA V4.6
+Seguire prima home-assistant/LEGGIMI.txt nel tag v5.0.0-rc.1 per la baseline
+di installazione e i controlli invernali. Poi applicare questa revisione.
+I tag sono consultabili nel repository locale.

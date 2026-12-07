@@ -116,11 +116,11 @@ st.set(boost, scadenza)
 st.set('input_select.hem_modalita_richiesta', 'Inverno')
 st.set('input_select.hem_profilo_richiesto', 'Casa')
 check('Dopo il riavvio simulato la scadenza salvata resta valida',
-      render(macro_setpoint, stanza='ingresso', stagione='Inverno', notte=True), '25')
+      render(macro_setpoint, stanza='ingresso', stagione='Inverno', notte=True), '25.0')
 st.set('input_select.hem_modalita_richiesta', 'Estate')
 st.set('input_select.modalita_climatica', 'Estate')
 st.set(boost, f'Estate|{int(NOW.timestamp())+1200}')
-check('Setpoint Boost estivo predisposto', render(macro_setpoint, stanza='ingresso', stagione='Estate', notte=True), '23')
+check('Setpoint Boost estivo predisposto', render(macro_setpoint, stanza='ingresso', stagione='Estate', notte=True), '23.0')
 for modo in ('Estate', 'Solo ACS', 'OFF'):
     st.change('input_select.modalita_climatica', modo)
     check(f'{modo} escluso dai comandi fisici', render(op), 'False')
@@ -145,8 +145,46 @@ check('Heartbeat ripristinato', render(heartbeat), 'Ciclo dispatcher recente')
 dashboard = yaml.safe_load((root/'plancia-hem.yaml').read_text())
 check('Sei sezioni native', [view['path'] for view in dashboard['views']],
       ['casa', 'climatizzazione', 'energia', 'centrale-termica', 'sicurezza', 'impostazioni'])
-check('Sinottico nativo indipendente da Floorplan', 'custom:' in (root/'plancia-hem.yaml').read_text(), False)
+thermal_cards = [card for section in dashboard['views'][3]['sections'] for card in section['cards']]
+check('Floorplan originale presente', thermal_cards[0]['type'], 'custom:floorplan-card')
+check('Alternativa grafica termica nativa', thermal_cards[1]['type'], 'picture-elements')
+check('Alternativa termica usa lo schema mobile',
+      'hem-idraulica-mobile.svg' in thermal_cards[1]['image'], True)
+room_cards = dashboard['views'][1]['sections'][0]['cards'][0]['cards']
+check('Sei schede ambiente grafiche', [card['type'] for card in room_cards], ['picture-elements'] * 6)
+check('Boost integrato nelle cinque schede installate',
+      [next((item['data']['stanza'] for item in card['elements'] if item['type'] == 'action-button'), None)
+       for card in room_cards], ['ingresso', 'camera', 'cucina', 'cameretta', 'studio', None])
 
+reset()
+parametro = "{% from 'hem_comfort.jinja' import parametro_boost %}{{ parametro_boost(nome) }}"
+st.set('input_text.hem_schema', '1')
+st.set('input_text.hem_boost_inverno', '24.5')
+st.set('input_number.hem_boost_inverno', '15')
+check('Prima della migrazione resta il valore Boost rc.1', render(parametro, nome='inverno'), '24.5')
+st.set('input_text.hem_boost_durata', '95')
+check('Migrazione legge durata personalizzata', render(parametro, nome='durata'), '95.0')
+st.change('input_number.hem_boost_inverno','24.5')
+st.change('input_text.hem_schema','2')
+st.change('input_text.hem_boost_inverno','22')
+check('Schema 2 usa il valore numerico migrato', render(parametro, nome='inverno'), '24.5')
+check('Parametro legacy non valido usa il default', render(parametro, nome='estate'), '23')
+st.set('sensor.ct_richiesta_ingresso','heating')
+st.set('binary_sensor.ct_inim_conv_sala','off')
+led = ("{% from 'hem_interfaccia.jinja' import stanza_dati %}{% set dati=namespace() %}"
+       "{% set _=stanza_dati(dati, 'ingresso', 'sala') %}{{ dati.uscita }}")
+check('Richiesta calore con feedback OFF mantiene indicazione OFF', render(led), 'OFF')
+st.change('binary_sensor.ct_inim_conv_sala','unavailable')
+check('Feedback indisponibile resta distinto da OFF', render(led), '—')
+
+
+
+interfaccia = yaml.safe_load((root/'packages/hem_interfaccia.yaml').read_text())
+direzione = next(item['state'] for item in interfaccia['template'][0]['sensor']
+                 if item['default_entity_id'] == 'sensor.hem_direzione_rete')
+for potenza, atteso in [(-480, 'Immissione'), (225, 'Prelievo'), (0, 'Fermo'), ('unavailable', 'Indisponibile')]:
+    st.set('sensor.ems_potenza_rete', potenza)
+    check(f'Direzione rete con {potenza}', render(direzione), atteso)
 
 integrazioni = yaml.safe_load((root/'packages/hem_integrazioni.yaml').read_text())
 sensors_extra = {v['default_entity_id']: v for v in integrazioni['template'][0]['sensor']}

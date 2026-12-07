@@ -1,0 +1,24 @@
+{# Solo presentazione. Il segnale LED proviene dall'uscita normalizzata. #}
+{% macro stanza_dati(dati, stanza, uscita) -%}
+  {% if stanza == 'stanzino' %}
+    {% set stato = states('sensor.hem_stanzino') %}
+    {% set temperatura = state_attr('sensor.hem_stanzino', 'temperatura') %}
+    {% set setpoint = state_attr('sensor.hem_stanzino', 'setpoint') %}
+    {% set modo = state_attr('sensor.hem_stanzino', 'modalita') %}
+    {% set richiesta = state_attr('sensor.hem_stanzino', 'richiesta') %}
+    {% set feedback = state_attr('sensor.hem_stanzino', 'uscita') %}
+  {% else %}
+    {% set stato = '' %}
+    {% set temperatura = states('sensor.ct_ambiente_' ~ stanza) %}
+    {% set setpoint = states('sensor.ct_setpoint_' ~ stanza) %}
+    {% set modo = states('sensor.ct_modalita_' ~ stanza) %}
+    {% set richiesta = states('sensor.ct_richiesta_' ~ stanza) %}
+    {% set feedback = states('binary_sensor.ct_inim_conv_' ~ uscita) %}
+  {% endif %}
+  {% set dati.temperatura = (temperatura | float | round(1)) ~ ' °C' if is_number(temperatura) else '—' %}
+  {% set dati.setpoint = 'Target ' ~ ((setpoint | float | round(1)) ~ ' °C' if is_number(setpoint) else '—') %}
+  {% set dati.modalita = {'heat':'Inverno','cool':'Estate','off':'OFF'}.get(modo, '—') %}
+  {% set dati.richiesta = {'heating':'Calore','cooling':'Freddo','idle':'In attesa','off':'OFF'}.get(richiesta, '—') %}
+  {% set dati.uscita = {'on':'ON','off':'OFF'}.get(feedback, '—') %}
+  {% set dati.boost = stato if stanza == 'stanzino' else states('sensor.hem_boost_' ~ stanza) %}
+{%- endmacro %}

@@ -1,4 +1,4 @@
-87 casi Jinja simulati PASS; 289 template compilati (inclusi dashboard).
+101 casi Jinja simulati PASS; 332 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -75,7 +75,21 @@ PASS Rientro dell’anomalia con feedback riconciliato
 PASS Heartbeat scaduto
 PASS Heartbeat ripristinato
 PASS Sei sezioni native
-PASS Sinottico nativo indipendente da Floorplan
+PASS Floorplan originale presente
+PASS Alternativa grafica termica nativa
+PASS Alternativa termica usa lo schema mobile
+PASS Sei schede ambiente grafiche
+PASS Boost integrato nelle cinque schede installate
+PASS Prima della migrazione resta il valore Boost rc.1
+PASS Migrazione legge durata personalizzata
+PASS Schema 2 usa il valore numerico migrato
+PASS Parametro legacy non valido usa il default
+PASS Richiesta calore con feedback OFF mantiene indicazione OFF
+PASS Feedback indisponibile resta distinto da OFF
+PASS Direzione rete con -480
+PASS Direzione rete con 225
+PASS Direzione rete con 0
+PASS Direzione rete con unavailable
 PASS Stanzino assente senza letture sintetiche
 PASS Stanzino senza valore per temperatura
 PASS Stanzino senza valore per setpoint

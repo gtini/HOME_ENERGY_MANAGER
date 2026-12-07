@@ -1,6 +1,6 @@
 # Home Energy Manager
 
-Candidato al rilascio **5.0.0-rc.1**, sviluppato sulla baseline invernale v4.6. Home Assistant coordina climatizzazione ed energia, con stato dell'abitazione e delle integrazioni. I dispositivi locali conservano la regolazione autonoma del primario Wilo, l'ACS e le protezioni indipendenti.
+Candidato al rilascio **5.0.0-rc.2**, sviluppato sulla baseline invernale v4.6. Home Assistant coordina climatizzazione ed energia, con stato dell'abitazione e delle integrazioni. I dispositivi locali conservano la regolazione autonoma del primario Wilo, l'ACS e le protezioni indipendenti.
 
 - [Installazione, migrazione e rollback](home-assistant/LEGGIMI.txt)
 - [Plancia Home Energy Manager](home-assistant/plancia-hem.yaml)
@@ -20,4 +20,4 @@ cd home-assistant
 python3 test_controller.py
 ```
 
-La suite rende template reali con stati simulati. Il controllo dello schema sulla versione HA installata, il frontend e il collaudo fisico sono verifiche distinte. I dati e i backup della produzione restano fuori dal repository.
+La suite rende template reali con stati simulati. La revisione include schede ambiente native e un sinottico mobile alternativo a HA-Floorplan. La sezione Energia usa Power Flow Card Plus già presente nell'installazione. Il controllo dello schema sulla versione HA installata, il frontend e il collaudo fisico sono verifiche distinte. I dati e i backup della produzione restano fuori dal repository.

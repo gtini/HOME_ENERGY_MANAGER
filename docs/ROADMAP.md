@@ -25,6 +25,6 @@ Default globali 25 °C inverno, 23 °C estate e 60 minuti, configurabili. Scaden
 
 ## Stato del candidato 5.0.0-rc.1
 
-Disponibili diagnostica interna, limiti retry, moduli condivisi per energia/profili/dissipazione, registrazione dello schema, Boost inverno, plancia nativa con sinottico e punti di configurazione delle integrazioni. Il sinottico nativo è il percorso ordinario. Il difetto della card Floorplan legacy su iPhone va riprodotto sul frontend effettivo per isolarne la causa.
+Disponibili diagnostica interna, limiti retry, moduli condivisi per energia/profili/dissipazione, registrazione dello schema, Boost inverno, plancia nativa con sinottico e punti di configurazione delle integrazioni. La rc.2 ripristina il Floorplan grafico su schermi ampi e introduce un sinottico grafico nativo verticale. Il difetto della card Floorplan su iPhone va riprodotto sul frontend effettivo per isolarne la causa. Lo schema nativo è disponibile come alternativa.
 
 Restano da convalidare fallback locale, mappature e feedback fisici, schemi sulla versione HA installata e frontend. Gli incrementi successivi riguardano il failover esecutivo, i profili e modi stagionali sospesi, i comandi Stanzino, il Boost estate, la presenza con Proximity, i carichi selettivi e l'integrazione dei dispositivi futuri. Vedere [Architettura](ARCHITETTURA.md) per prerequisiti e confini.

@@ -1,5 +1,5 @@
 image:
-  location: /local/centrale-termica/thermal-plant.svg?v=4.4.1
+  location: /local/centrale-termica/thermal-plant.svg?v=5.0.0-rc.2
   cache: false
 log_level: info
 console_log_level: info
@@ -310,4 +310,4 @@ rules:
     service: floorplan.text_set
     service_data: '${entity.state === "Automatico" ? "Automatico" : entity.state === "Manuale" ? "Manuale" : "Non disponibile"}'
   tap_action: more-info
-stylesheet: /local/centrale-termica/thermal-plant.css?v=4.3
+stylesheet: /local/centrale-termica/thermal-plant.css?v=5.0.0-rc.2

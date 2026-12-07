@@ -6,7 +6,7 @@ input_text:
 
 script:
   hem_configura:
-    alias: HEM Registra aggiornamento da v4.6
+    alias: HEM Migra impostazioni
     mode: single
     sequence:
     - condition: state
@@ -20,9 +20,20 @@ script:
            and is_state('input_boolean.ct_controller_override_fan', 'off')
            and is_state('binary_sensor.ct_controller_guardia_termica', 'off') }}
     - condition: template
-      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown'] }}"
+      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}"
+    - repeat:
+        for_each: [inverno, estate, durata]
+        sequence:
+        - action: input_number.set_value
+          target:
+            entity_id: "{{ 'input_number.hem_boost_' ~ repeat.item }}"
+          data:
+            value: >-
+              {% from 'hem_comfort.jinja' import parametro_boost %}
+              {{ parametro_boost(repeat.item, 'input_text') | float }}
+    # Registrare lo schema solo dopo la copia di tutti i valori.
     - action: input_text.set_value
       target:
         entity_id: input_text.hem_schema
       data:
-        value: '1'
+        value: '2'

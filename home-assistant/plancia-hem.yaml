@@ -4,257 +4,1218 @@ views:
   path: casa
   icon: mdi:home-outline
   type: sections
-  max_columns: 3
+  max_columns: 2
   sections:
   - type: grid
     cards:
-    - type: entities
-      title: Abitazione
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
         entity: sensor.hem_presenza
-      - type: simple-entity
+        name: Presenza
+        icon: mdi:account-group-outline
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
         entity: sensor.hem_modalita_effettiva
-      - type: simple-entity
+        name: Modalità effettiva
+        icon: mdi:thermostat
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
         entity: sensor.ct_controller_profilo
-      - type: simple-entity
-        entity: sensor.ct_controller_decisione
-      - type: simple-entity
-        entity: sensor.ct_ambiente_media
+        name: Profilo effettivo
+        icon: mdi:home-clock-outline
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.hem_generatore
+        name: Generatore
+        icon: mdi:heating-coil
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+    - type: tile
+      entity: sensor.ct_controller_decisione
+      name: Stato EMS
+      icon: mdi:chart-timeline-variant
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+      color: teal
     - type: conditional
       conditions:
       - entity: sensor.hem_anomalia_attiva
         state_not: Nessuna
       card:
-        type: entities
-        title: Anomalie attive
-        show_header_toggle: false
-        entities:
-        - sensor.hem_anomalia_attiva
-  - type: grid
-    cards:
+        type: tile
+        entity: sensor.hem_anomalia_attiva
+        name: Anomalia attiva
+        icon: mdi:alert-circle-outline
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
     - type: entities
-      title: Energia ora
+      title: Controllo EMS
       show_header_toggle: false
       entities:
-      - type: simple-entity
-        entity: sensor.ems_potenza_fv
-      - type: simple-entity
-        entity: sensor.ems_potenza_rete
+      - entity: input_select.ct_controller_modo
+        name: Manuale / Automatico
   - type: grid
     cards:
+    - type: picture-elements
+      title: FV · Casa · Rete
+      image: /local/centrale-termica/hem-flussi.svg?v=5.0.0-rc.2
+      elements:
+      - type: icon
+        icon: mdi:solar-power
+        tap_action:
+          action: none
+        style:
+          left: 14.3%
+          top: 44%
+          color: '#aa7d19'
+          --mdc-icon-size: 23px
+      - type: state-label
+        entity: sensor.ems_potenza_fv
+        tap_action:
+          action: none
+        style:
+          left: 14.3%
+          top: 68%
+          color: var(--primary-text-color)
+          font-size: clamp(10px, 2.7vw, 17px)
+          font-weight: '650'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: icon
+        icon: mdi:home-lightning-bolt-outline
+        tap_action:
+          action: none
+        style:
+          left: 50%
+          top: 44%
+          color: '#29928a'
+          --mdc-icon-size: 23px
+      - type: state-label
+        entity: sensor.ems_potenza_casa
+        tap_action:
+          action: none
+        style:
+          left: 50%
+          top: 68%
+          color: var(--primary-text-color)
+          font-size: clamp(10px, 2.7vw, 17px)
+          font-weight: '650'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: icon
+        icon: mdi:transmission-tower
+        tap_action:
+          action: none
+        style:
+          left: 85.7%
+          top: 44%
+          color: '#417bba'
+          --mdc-icon-size: 23px
+      - type: state-label
+        entity: sensor.ems_potenza_rete
+        tap_action:
+          action: none
+        style:
+          left: 85.7%
+          top: 68%
+          color: var(--primary-text-color)
+          font-size: clamp(10px, 2.7vw, 17px)
+          font-weight: '650'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: conditional
+        conditions:
+        - entity: sensor.hem_direzione_rete
+          state: Prelievo
+        elements:
+        - type: icon
+          icon: mdi:arrow-left-bold
+          tap_action:
+            action: none
+          title: Prelievo
+          style:
+            left: 68%
+            top: 52.9%
+            color: '#417bba'
+            --mdc-icon-size: 20px
+      - type: conditional
+        conditions:
+        - entity: sensor.hem_direzione_rete
+          state: Immissione
+        elements:
+        - type: icon
+          icon: mdi:arrow-right-bold
+          tap_action:
+            action: none
+          title: Immissione
+          style:
+            left: 68%
+            top: 52.9%
+            color: '#417bba'
+            --mdc-icon-size: 20px
     - type: grid
-      title: Boost ambiente
       columns: 2
       square: false
       cards:
-      - type: button
-        entity: sensor.hem_boost_ingresso
+      - type: tile
+        entity: sensor.ct_ambiente_ingresso
         name: Ingresso
-        show_state: true
-        icon: mdi:timer-plus-outline
+        icon: mdi:door
         tap_action:
-          action: perform-action
-          perform_action: script.hem_boost
-          data:
-            stanza: ingresso
-      - type: button
-        entity: sensor.hem_boost_camera
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.ct_ambiente_camera
         name: Camera
-        show_state: true
-        icon: mdi:timer-plus-outline
+        icon: mdi:bed-king-outline
         tap_action:
-          action: perform-action
-          perform_action: script.hem_boost
-          data:
-            stanza: camera
-      - type: button
-        entity: sensor.hem_boost_cucina
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.ct_ambiente_cucina
         name: Cucina
-        show_state: true
-        icon: mdi:timer-plus-outline
+        icon: mdi:stove
         tap_action:
-          action: perform-action
-          perform_action: script.hem_boost
-          data:
-            stanza: cucina
-      - type: button
-        entity: sensor.hem_boost_cameretta
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.ct_ambiente_cameretta
         name: Cameretta
-        show_state: true
-        icon: mdi:timer-plus-outline
+        icon: mdi:bed-single-outline
         tap_action:
-          action: perform-action
-          perform_action: script.hem_boost
-          data:
-            stanza: cameretta
-      - type: button
-        entity: sensor.hem_boost_studio
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.ct_ambiente_studio
         name: Studio
-        show_state: true
-        icon: mdi:timer-plus-outline
+        icon: mdi:desk
         tap_action:
-          action: perform-action
-          perform_action: script.hem_boost
-          data:
-            stanza: studio
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.hem_stanzino
+        name: Stanzino
+        icon: mdi:package-variant-closed
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
 - title: Climatizzazione
   path: climatizzazione
   icon: mdi:thermostat
   type: sections
-  max_columns: 3
+  max_columns: 2
   sections:
   - type: grid
+    column_span: 2
     cards:
-    - type: entities
-      title: Ingresso
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ct_ambiente_ingresso
-        name: Temperatura
-      - type: simple-entity
-        entity: sensor.ct_setpoint_ingresso
-        name: Setpoint attivo
-      - type: simple-entity
-        entity: sensor.ct_richiesta_ingresso
-        name: Richiesta termostato
-      - type: simple-entity
-        entity: binary_sensor.ct_inim_conv_sala
-        name: Feedback uscita
-    - type: button
-      entity: sensor.hem_boost_ingresso
-      name: Attiva / annulla Boost
-      show_state: true
-      icon: mdi:timer-plus-outline
-      tap_action:
-        action: perform-action
-        perform_action: script.hem_boost
-        data:
-          stanza: ingresso
-  - type: grid
-    cards:
-    - type: entities
-      title: Camera
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ct_ambiente_camera
-        name: Temperatura
-      - type: simple-entity
-        entity: sensor.ct_setpoint_camera
-        name: Setpoint attivo
-      - type: simple-entity
-        entity: sensor.ct_richiesta_camera
-        name: Richiesta termostato
-      - type: simple-entity
-        entity: binary_sensor.ct_inim_conv_camera
-        name: Feedback uscita
-    - type: button
-      entity: sensor.hem_boost_camera
-      name: Attiva / annulla Boost
-      show_state: true
-      icon: mdi:timer-plus-outline
-      tap_action:
-        action: perform-action
-        perform_action: script.hem_boost
-        data:
-          stanza: camera
-  - type: grid
-    cards:
-    - type: entities
-      title: Cucina
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ct_ambiente_cucina
-        name: Temperatura
-      - type: simple-entity
-        entity: sensor.ct_setpoint_cucina
-        name: Setpoint attivo
-      - type: simple-entity
-        entity: sensor.ct_richiesta_cucina
-        name: Richiesta termostato
-      - type: simple-entity
-        entity: binary_sensor.ct_inim_conv_cucina
-        name: Feedback uscita
-    - type: button
-      entity: sensor.hem_boost_cucina
-      name: Attiva / annulla Boost
-      show_state: true
-      icon: mdi:timer-plus-outline
-      tap_action:
-        action: perform-action
-        perform_action: script.hem_boost
-        data:
-          stanza: cucina
-  - type: grid
-    cards:
-    - type: entities
-      title: Cameretta
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ct_ambiente_cameretta
-        name: Temperatura
-      - type: simple-entity
-        entity: sensor.ct_setpoint_cameretta
-        name: Setpoint attivo
-      - type: simple-entity
-        entity: sensor.ct_richiesta_cameretta
-        name: Richiesta termostato
-      - type: simple-entity
-        entity: binary_sensor.ct_inim_conv_cameretta
-        name: Feedback uscita
-    - type: button
-      entity: sensor.hem_boost_cameretta
-      name: Attiva / annulla Boost
-      show_state: true
-      icon: mdi:timer-plus-outline
-      tap_action:
-        action: perform-action
-        perform_action: script.hem_boost
-        data:
-          stanza: cameretta
-  - type: grid
-    cards:
-    - type: entities
-      title: Studio
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ct_ambiente_studio
-        name: Temperatura
-      - type: simple-entity
-        entity: sensor.ct_setpoint_studio
-        name: Setpoint attivo
-      - type: simple-entity
-        entity: sensor.ct_richiesta_studio
-        name: Richiesta termostato
-      - type: simple-entity
-        entity: binary_sensor.ct_inim_conv_studio
-        name: Feedback uscita
-    - type: button
-      entity: sensor.hem_boost_studio
-      name: Attiva / annulla Boost
-      show_state: true
-      icon: mdi:timer-plus-outline
-      tap_action:
-        action: perform-action
-        perform_action: script.hem_boost
-        data:
-          stanza: studio
-  - type: grid
-    cards:
-    - type: markdown
-      title: Stanzino
-      content: |-
-        **{{ states('sensor.hem_stanzino') }}**
-
-        | Temperatura | Setpoint | Richiesta | Uscita |
-        | --- | --- | --- | --- |
-        | {{ state_attr('sensor.hem_stanzino', 'temperatura') | default('—', true) }} | {{ state_attr('sensor.hem_stanzino', 'setpoint') | default('—', true) }} | {{ state_attr('sensor.hem_stanzino', 'richiesta') | default('—', true) }} | {{ state_attr('sensor.hem_stanzino', 'uscita') | default('—', true) }} |
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: picture-elements
+        image: /local/centrale-termica/hem-ambiente.svg?v=5.0.0-rc.2
+        elements:
+        - type: icon
+          icon: mdi:door
+          tap_action:
+            action: none
+          style:
+            left: 10%
+            top: 12%
+            color: var(--primary-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          tap_action:
+            action: none
+          style:
+            left: 19%
+            top: 12%
+            color: var(--primary-text-color)
+            font-size: clamp(12px, 2.9vw, 17px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          attribute: temperatura
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 32%
+            color: var(--primary-text-color)
+            font-size: clamp(21px, 5.4vw, 35px)
+            font-weight: '700'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          attribute: setpoint
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 51%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          attribute: modalita
+          tap_action:
+            action: none
+          style:
+            left: 93%
+            top: 51%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-100%,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          attribute: richiesta
+          prefix: 'Rich. '
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 63%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 9.5%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_sala
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_sala
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          attribute: uscita
+          prefix: 'Fancoil '
+          tap_action:
+            action: none
+          style:
+            left: 15%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.5vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: action-button
+          title: Boost
+          action: script.hem_boost
+          data:
+            stanza: ingresso
+          style:
+            left: 23%
+            top: 88%
+            color: var(--primary-color)
+            font-size: 11px
+        - type: state-label
+          entity: sensor.hem_scheda_ingresso
+          attribute: boost
+          tap_action:
+            action: none
+          style:
+            left: 46%
+            top: 88%
+            color: var(--secondary-text-color)
+            font-size: clamp(9px, 2.4vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+      - type: picture-elements
+        image: /local/centrale-termica/hem-ambiente.svg?v=5.0.0-rc.2
+        elements:
+        - type: icon
+          icon: mdi:bed-king-outline
+          tap_action:
+            action: none
+          style:
+            left: 10%
+            top: 12%
+            color: var(--primary-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          tap_action:
+            action: none
+          style:
+            left: 19%
+            top: 12%
+            color: var(--primary-text-color)
+            font-size: clamp(12px, 2.9vw, 17px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          attribute: temperatura
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 32%
+            color: var(--primary-text-color)
+            font-size: clamp(21px, 5.4vw, 35px)
+            font-weight: '700'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          attribute: setpoint
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 51%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          attribute: modalita
+          tap_action:
+            action: none
+          style:
+            left: 93%
+            top: 51%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-100%,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          attribute: richiesta
+          prefix: 'Rich. '
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 63%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 9.5%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_camera
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_camera
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          attribute: uscita
+          prefix: 'Fancoil '
+          tap_action:
+            action: none
+          style:
+            left: 15%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.5vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: action-button
+          title: Boost
+          action: script.hem_boost
+          data:
+            stanza: camera
+          style:
+            left: 23%
+            top: 88%
+            color: var(--primary-color)
+            font-size: 11px
+        - type: state-label
+          entity: sensor.hem_scheda_camera
+          attribute: boost
+          tap_action:
+            action: none
+          style:
+            left: 46%
+            top: 88%
+            color: var(--secondary-text-color)
+            font-size: clamp(9px, 2.4vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+      - type: picture-elements
+        image: /local/centrale-termica/hem-ambiente.svg?v=5.0.0-rc.2
+        elements:
+        - type: icon
+          icon: mdi:stove
+          tap_action:
+            action: none
+          style:
+            left: 10%
+            top: 12%
+            color: var(--primary-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          tap_action:
+            action: none
+          style:
+            left: 19%
+            top: 12%
+            color: var(--primary-text-color)
+            font-size: clamp(12px, 2.9vw, 17px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          attribute: temperatura
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 32%
+            color: var(--primary-text-color)
+            font-size: clamp(21px, 5.4vw, 35px)
+            font-weight: '700'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          attribute: setpoint
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 51%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          attribute: modalita
+          tap_action:
+            action: none
+          style:
+            left: 93%
+            top: 51%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-100%,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          attribute: richiesta
+          prefix: 'Rich. '
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 63%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 9.5%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_cucina
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_cucina
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          attribute: uscita
+          prefix: 'Fancoil '
+          tap_action:
+            action: none
+          style:
+            left: 15%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.5vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: action-button
+          title: Boost
+          action: script.hem_boost
+          data:
+            stanza: cucina
+          style:
+            left: 23%
+            top: 88%
+            color: var(--primary-color)
+            font-size: 11px
+        - type: state-label
+          entity: sensor.hem_scheda_cucina
+          attribute: boost
+          tap_action:
+            action: none
+          style:
+            left: 46%
+            top: 88%
+            color: var(--secondary-text-color)
+            font-size: clamp(9px, 2.4vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+      - type: picture-elements
+        image: /local/centrale-termica/hem-ambiente.svg?v=5.0.0-rc.2
+        elements:
+        - type: icon
+          icon: mdi:bed-single-outline
+          tap_action:
+            action: none
+          style:
+            left: 10%
+            top: 12%
+            color: var(--primary-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          tap_action:
+            action: none
+          style:
+            left: 19%
+            top: 12%
+            color: var(--primary-text-color)
+            font-size: clamp(12px, 2.9vw, 17px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          attribute: temperatura
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 32%
+            color: var(--primary-text-color)
+            font-size: clamp(21px, 5.4vw, 35px)
+            font-weight: '700'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          attribute: setpoint
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 51%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          attribute: modalita
+          tap_action:
+            action: none
+          style:
+            left: 93%
+            top: 51%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-100%,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          attribute: richiesta
+          prefix: 'Rich. '
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 63%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 9.5%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_cameretta
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_cameretta
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          attribute: uscita
+          prefix: 'Fancoil '
+          tap_action:
+            action: none
+          style:
+            left: 15%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.5vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: action-button
+          title: Boost
+          action: script.hem_boost
+          data:
+            stanza: cameretta
+          style:
+            left: 23%
+            top: 88%
+            color: var(--primary-color)
+            font-size: 11px
+        - type: state-label
+          entity: sensor.hem_scheda_cameretta
+          attribute: boost
+          tap_action:
+            action: none
+          style:
+            left: 46%
+            top: 88%
+            color: var(--secondary-text-color)
+            font-size: clamp(9px, 2.4vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+      - type: picture-elements
+        image: /local/centrale-termica/hem-ambiente.svg?v=5.0.0-rc.2
+        elements:
+        - type: icon
+          icon: mdi:desk
+          tap_action:
+            action: none
+          style:
+            left: 10%
+            top: 12%
+            color: var(--primary-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          tap_action:
+            action: none
+          style:
+            left: 19%
+            top: 12%
+            color: var(--primary-text-color)
+            font-size: clamp(12px, 2.9vw, 17px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          attribute: temperatura
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 32%
+            color: var(--primary-text-color)
+            font-size: clamp(21px, 5.4vw, 35px)
+            font-weight: '700'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          attribute: setpoint
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 51%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          attribute: modalita
+          tap_action:
+            action: none
+          style:
+            left: 93%
+            top: 51%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-100%,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          attribute: richiesta
+          prefix: 'Rich. '
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 63%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 9.5%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_studio
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_conv_studio
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          attribute: uscita
+          prefix: 'Fancoil '
+          tap_action:
+            action: none
+          style:
+            left: 15%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.5vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: action-button
+          title: Boost
+          action: script.hem_boost
+          data:
+            stanza: studio
+          style:
+            left: 23%
+            top: 88%
+            color: var(--primary-color)
+            font-size: 11px
+        - type: state-label
+          entity: sensor.hem_scheda_studio
+          attribute: boost
+          tap_action:
+            action: none
+          style:
+            left: 46%
+            top: 88%
+            color: var(--secondary-text-color)
+            font-size: clamp(9px, 2.4vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+      - type: picture-elements
+        image: /local/centrale-termica/hem-ambiente.svg?v=5.0.0-rc.2
+        elements:
+        - type: icon
+          icon: mdi:package-variant-closed
+          tap_action:
+            action: none
+          style:
+            left: 10%
+            top: 12%
+            color: var(--primary-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          tap_action:
+            action: none
+          style:
+            left: 19%
+            top: 12%
+            color: var(--primary-text-color)
+            font-size: clamp(12px, 2.9vw, 17px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          attribute: temperatura
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 32%
+            color: var(--primary-text-color)
+            font-size: clamp(21px, 5.4vw, 35px)
+            font-weight: '700'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          attribute: setpoint
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 51%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          attribute: modalita
+          tap_action:
+            action: none
+          style:
+            left: 93%
+            top: 51%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-100%,-50%)
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          attribute: richiesta
+          prefix: 'Rich. '
+          tap_action:
+            action: none
+          style:
+            left: 7%
+            top: 63%
+            color: var(--primary-text-color)
+            font-size: clamp(10px, 2.6vw, 14px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 9.5%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.hem_feedback_uscita_stanzino
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.hem_feedback_uscita_stanzino
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 9.5%
+              top: 72.5%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          attribute: uscita
+          prefix: 'Fancoil '
+          tap_action:
+            action: none
+          style:
+            left: 15%
+            top: 72.5%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.5vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
+        - type: icon
+          icon: mdi:timer-off-outline
+          tap_action:
+            action: none
+          title: Boost non disponibile
+          style:
+            left: 18%
+            top: 88%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 18px
+        - type: state-label
+          entity: sensor.hem_scheda_stanzino
+          attribute: boost
+          tap_action:
+            action: none
+          style:
+            left: 37%
+            top: 88%
+            color: var(--secondary-text-color)
+            font-size: clamp(9px, 2.4vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(0,-50%)
   - type: grid
     cards:
     - type: history-graph
@@ -266,6 +1227,8 @@ views:
       - sensor.ct_ambiente_cucina
       - sensor.ct_ambiente_cameretta
       - sensor.ct_ambiente_studio
+  - type: grid
+    cards:
     - type: history-graph
       title: Richieste ambienti
       hours_to_show: 24
@@ -283,32 +1246,43 @@ views:
   sections:
   - type: grid
     cards:
-    - type: entities
-      title: Misure locali
-      show_header_toggle: false
+    - type: custom:power-flow-card-plus
+      title: Flussi elettrici
       entities:
-      - type: simple-entity
-        entity: sensor.ems_potenza_fv
-        name: Produzione FV
-      - type: simple-entity
-        entity: sensor.ems_potenza_rete
-        name: Scambio rete (+ prelievo)
-      - type: simple-entity
-        entity: sensor.ems_potenza_pdc
-        name: Misura dedicata PDC
-    - type: entities
-      title: Bilancio istantaneo
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ems_potenza_casa
-        name: Consumo casa calcolato
-      - type: simple-entity
-        entity: sensor.ems_surplus_fv
-        name: Immissione calcolata
-      - type: simple-entity
+        grid:
+          name: Rete
+          entity:
+            consumption: sensor.hem_potenza_prelevata
+            production: sensor.ems_surplus_fv
+          display_state: one_way
+        solar:
+          name: FV
+          entity: sensor.ems_potenza_fv
+        home:
+          name: Casa
+          entity: sensor.ems_potenza_casa
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
         entity: sensor.ems_autoconsumo_fv_stimato
-        name: Autoconsumo FV stimato
+        name: Autoconsumo stimato
+        icon: mdi:solar-power
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.ems_potenza_pdc
+        name: PDC locale
+        icon: mdi:heat-pump-outline
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
     - type: entities
       title: Energia casa · contatori opzionali
       show_header_toggle: false
@@ -350,80 +1324,398 @@ views:
   path: centrale-termica
   icon: mdi:heating-coil
   type: sections
-  max_columns: 3
+  max_columns: 2
   sections:
   - type: grid
+    column_span: 2
     cards:
-    - type: entities
-      title: Klover → Wilo → Puffer 300 L
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: sensor.ct_temperatura_vasca
-      - type: simple-entity
-        entity: binary_sensor.ct_wilo_rele
-      - type: simple-entity
-        entity: sensor.ct_puffer300_alto
-      - type: simple-entity
-        entity: sensor.ct_puffer300_centro
-      - type: simple-entity
-        entity: sensor.ct_puffer300_basso
-      - type: simple-entity
-        entity: sensor.ct_controller_primario
-      - type: simple-entity
-        entity: sensor.hem_mandata_klover
-      - type: simple-entity
-        entity: sensor.hem_ritorno_klover
-      - type: simple-entity
-        entity: sensor.hem_fumi_klover
-    - type: entities
-      title: Puffer 300 L → DAB → Convettori
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: binary_sensor.ct_dab_rele
-      - type: simple-entity
-        entity: sensor.ct_mandata_dab
-      - type: simple-entity
-        entity: binary_sensor.ct_inim_abil_convettori
-      - type: simple-entity
-        entity: binary_sensor.ct_controller_guardia_termica
-      - type: simple-entity
-        entity: sensor.ct_controller_stato_override
-      - type: simple-entity
-        entity: sensor.hem_stanzino
+    - type: custom:floorplan-card
+      config: /local/centrale-termica/thermal-plant.yaml?v=5.0.0-rc.2
+      visibility:
+      - condition: screen
+        media_query: '(min-width: 900px)'
   - type: grid
     cards:
-    - type: entities
-      title: Daikin → Impianto → Puffer 200 L sul ritorno
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: binary_sensor.ct_daikin_consenso
-      - type: simple-entity
-        entity: binary_sensor.ct_daikin_compressore
-      - type: simple-entity
-        entity: sensor.ct_daikin_mandata
-      - type: simple-entity
-        entity: sensor.ct_daikin_ritorno
-      - type: simple-entity
-        entity: sensor.ct_daikin_portata
-      - type: simple-entity
-        entity: sensor.hem_puffer200
-      - type: simple-entity
-        entity: sensor.hem_mandata_impianto
-      - type: simple-entity
-        entity: sensor.hem_ritorno_impianto
-    - type: entities
-      title: ACS e stima termica
-      show_header_toggle: false
-      entities:
-      - type: simple-entity
-        entity: binary_sensor.ct_acs_consenso
-      - type: simple-entity
+    - type: picture-elements
+      title: Sinottico compatto
+      image: /local/centrale-termica/hem-idraulica-mobile.svg?v=5.0.0-rc.2
+      elements:
+      - type: icon
+        icon: mdi:fire
+        tap_action:
+          action: none
+        style:
+          left: 10.2%
+          top: 6.9%
+          color: '#b46535'
+          --mdc-icon-size: 19px
+      - type: state-label
+        entity: sensor.ct_temperatura_vasca
+        tap_action:
+          action: none
+        style:
+          left: 20.1%
+          top: 11.6%
+          color: var(--primary-text-color)
+          font-size: 13px
+          font-weight: '650'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: state-label
+        entity: sensor.hem_generatore
+        tap_action:
+          action: none
+        style:
+          left: 73%
+          top: 8%
+          color: var(--primary-text-color)
+          font-size: clamp(11px, 3vw, 15px)
+          font-weight: '650'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: state-label
+        entity: sensor.ct_controller_decisione
+        tap_action:
+          action: none
+        style:
+          left: 73%
+          top: 12%
+          color: var(--secondary-text-color)
+          font-size: clamp(10px, 2.7vw, 13px)
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: icon
+        icon: mdi:circle-outline
+        tap_action:
+          action: none
+        title: Uscita non confermata
+        style:
+          left: 35.4%
+          top: 26.2%
+          color: var(--secondary-text-color)
+          --mdc-icon-size: 10px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_wilo_rele
+          state: 'off'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita OFF
+          style:
+            left: 35.4%
+            top: 26.2%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 8px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_wilo_rele
+          state: 'on'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita ON
+          style:
+            left: 35.4%
+            top: 26.2%
+            color: 'var(--success-color, #16825d)'
+            --mdc-icon-size: 10px
+      - type: state-label
+        entity: binary_sensor.ct_wilo_rele
+        prefix: 'Wilo · '
+        tap_action:
+          action: none
+        style:
+          left: 48%
+          top: 23.9%
+          color: var(--primary-text-color)
+          font-size: 12px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: state-label
+        entity: sensor.ct_puffer300_alto
+        tap_action:
+          action: none
+        style:
+          left: 50%
+          top: 42.8%
+          color: var(--primary-text-color)
+          font-size: 13px
+          font-weight: '650'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: state-label
         entity: sensor.ct_energia_utile
-      - type: simple-entity
-        entity: sensor.ct_autonomia
+        tap_action:
+          action: none
+        style:
+          left: 50%
+          top: 46%
+          color: var(--primary-text-color)
+          font-size: 11px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: icon
+        icon: mdi:circle-outline
+        tap_action:
+          action: none
+        title: Uscita non confermata
+        style:
+          left: 82%
+          top: 43.1%
+          color: var(--secondary-text-color)
+          --mdc-icon-size: 10px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_acs_consenso
+          state: 'off'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita OFF
+          style:
+            left: 82%
+            top: 43.1%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 8px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_acs_consenso
+          state: 'on'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita ON
+          style:
+            left: 82%
+            top: 43.1%
+            color: 'var(--success-color, #16825d)'
+            --mdc-icon-size: 10px
+      - type: icon
+        icon: mdi:circle-outline
+        tap_action:
+          action: none
+        title: Uscita non confermata
+        style:
+          left: 25.2%
+          top: 54.3%
+          color: var(--secondary-text-color)
+          --mdc-icon-size: 10px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_dab_rele
+          state: 'off'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita OFF
+          style:
+            left: 25.2%
+            top: 54.3%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 8px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_dab_rele
+          state: 'on'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita ON
+          style:
+            left: 25.2%
+            top: 54.3%
+            color: 'var(--success-color, #16825d)'
+            --mdc-icon-size: 10px
+      - type: state-label
+        entity: sensor.ct_mandata_dab
+        prefix: 'DAB · '
+        tap_action:
+          action: none
+        style:
+          left: 41%
+          top: 54.2%
+          color: var(--primary-text-color)
+          font-size: 12px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: icon
+        icon: mdi:circle-outline
+        tap_action:
+          action: none
+        title: Uscita non confermata
+        style:
+          left: 61.2%
+          top: 70.7%
+          color: var(--secondary-text-color)
+          --mdc-icon-size: 10px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_inim_abil_convettori
+          state: 'off'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita OFF
+          style:
+            left: 61.2%
+            top: 70.7%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 8px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_inim_abil_convettori
+          state: 'on'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita ON
+          style:
+            left: 61.2%
+            top: 70.7%
+            color: 'var(--success-color, #16825d)'
+            --mdc-icon-size: 10px
+      - type: state-label
+        entity: sensor.hem_mandata_impianto
+        tap_action:
+          action: none
+        style:
+          left: 61%
+          top: 68.3%
+          color: var(--primary-text-color)
+          font-size: 12px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: state-label
+        entity: sensor.ct_daikin_mandata
+        tap_action:
+          action: none
+        style:
+          left: 20.5%
+          top: 86.8%
+          color: var(--primary-text-color)
+          font-size: 13px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: state-label
+        entity: sensor.ct_daikin_ritorno
+        tap_action:
+          action: none
+        style:
+          left: 20.5%
+          top: 89.7%
+          color: var(--secondary-text-color)
+          font-size: 11px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+      - type: icon
+        icon: mdi:circle-outline
+        tap_action:
+          action: none
+        title: Uscita non confermata
+        style:
+          left: 20.5%
+          top: 91.8%
+          color: var(--secondary-text-color)
+          --mdc-icon-size: 10px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_daikin_consenso
+          state: 'off'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita OFF
+          style:
+            left: 20.5%
+            top: 91.8%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 8px
+      - type: conditional
+        conditions:
+        - entity: binary_sensor.ct_daikin_consenso
+          state: 'on'
+        elements:
+        - type: icon
+          icon: mdi:circle
+          tap_action:
+            action: none
+          title: Feedback uscita ON
+          style:
+            left: 20.5%
+            top: 91.8%
+            color: 'var(--success-color, #16825d)'
+            --mdc-icon-size: 10px
+      - type: state-label
+        entity: sensor.hem_puffer200
+        tap_action:
+          action: none
+        style:
+          left: 82%
+          top: 91.1%
+          color: var(--primary-text-color)
+          font-size: 12px
+          font-weight: '500'
+          white-space: nowrap
+          padding: '0'
+          transform: translate(-50%,-50%)
+    - type: grid
+      columns: 2
+      square: false
+      cards:
+      - type: tile
+        entity: binary_sensor.ct_controller_guardia_termica
+        name: Guardia puffer
+        icon: mdi:thermometer-alert
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
+      - type: tile
+        entity: sensor.ct_controller_stato_override
+        name: Convettori
+        icon: mdi:fan
+        tap_action:
+          action: none
+        icon_tap_action:
+          action: none
+        color: teal
   - type: grid
     cards:
     - type: history-graph
@@ -584,19 +1876,35 @@ views:
       title: Comfort
       show_header_toggle: false
       entities:
-      - input_select.hem_modalita_richiesta
       - type: simple-entity
         entity: sensor.hem_modalita_effettiva
-      - input_select.hem_profilo_richiesto
+        name: Modalità effettiva
       - type: simple-entity
         entity: sensor.ct_controller_profilo
+        name: Profilo effettivo
       - input_datetime.ct_ora_notte
       - input_datetime.ct_ora_mattina
-      - input_boolean.hem_impostazioni_avanzate
-    - type: markdown
-      title: Modalità impianto
-      content: Inverno opera con la configurazione verificata. Estate, Solo ACS e OFF registrano la modalità richiesta.
-        Assente e Vacanza registrano il profilo richiesto.
+      - entity: input_boolean.hem_impostazioni_avanzate
+        name: Advanced
+    - type: conditional
+      conditions:
+      - entity: input_text.hem_schema
+        state: '2'
+      card:
+        type: entities
+        title: Boost
+        show_header_toggle: false
+        entities:
+        - input_number.hem_boost_inverno
+        - input_number.hem_boost_durata
+    - type: conditional
+      conditions:
+      - entity: input_text.hem_schema
+        state_not: '2'
+      card:
+        type: markdown
+        content: Per modificare i parametri Boost, esegui **Migra impostazioni** in Advanced con il controller in
+          Manuale.
   - type: grid
     cards:
     - type: entities
@@ -609,15 +1917,53 @@ views:
       - input_number.ct_inverno_cameretta
       - input_number.ct_inverno_studio
       - input_number.ct_setpoint_notte
-    - type: entities
-      title: Boost
-      show_header_toggle: false
-      entities:
-      - input_text.hem_boost_inverno
-      - input_text.hem_boost_estate
-      - input_text.hem_boost_durata
   - type: grid
     cards:
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: entities
+        title: Messa in servizio e manutenzione
+        show_header_toggle: false
+        entities:
+        - entity: input_select.modalita_climatica
+          name: Selettore controller v4.6 · convalidato solo Inverno
+        - entity: input_boolean.ct_controller_inverno_verificato
+          name: Conferma idraulica e mappatura invernale
+        - entity: script.hem_configura
+          name: Migra impostazioni
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: entities
+        title: Richieste di progetto · sola lettura
+        show_header_toggle: false
+        entities:
+        - type: simple-entity
+          entity: input_select.hem_modalita_richiesta
+          name: Modalità richiesta
+        - type: simple-entity
+          entity: input_select.hem_profilo_richiesto
+          name: Profilo richiesto
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: conditional
+        conditions:
+        - entity: input_text.hem_schema
+          state: '2'
+        card:
+          type: entities
+          title: Boost estate · predisposizione
+          show_header_toggle: false
+          entities:
+          - input_number.hem_boost_estate
     - type: conditional
       conditions:
       - entity: input_boolean.hem_impostazioni_avanzate
@@ -646,7 +1992,7 @@ views:
         state: 'on'
       card:
         type: entities
-        title: Setpoint estate
+        title: Setpoint estate · predisposizione
         show_header_toggle: false
         entities:
         - input_number.ct_estate_ingresso
