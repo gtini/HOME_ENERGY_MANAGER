@@ -145,11 +145,20 @@ check('Heartbeat ripristinato', render(heartbeat), 'Ciclo dispatcher recente')
 dashboard = yaml.safe_load((root/'plancia-hem.yaml').read_text())
 check('Sei sezioni native', [view['path'] for view in dashboard['views']],
       ['casa', 'climatizzazione', 'energia', 'centrale-termica', 'sicurezza', 'impostazioni'])
-thermal_cards = [card for section in dashboard['views'][3]['sections'] for card in section['cards']]
-check('Floorplan originale presente', thermal_cards[0]['type'], 'custom:floorplan-card')
-check('Alternativa grafica termica nativa', thermal_cards[1]['type'], 'picture-elements')
+thermal = next(view for view in dashboard['views'] if view['path'] == 'centrale-termica')
+check('Sinottico a tutta larghezza', thermal['type'], 'panel')
+thermal_cards = thermal['cards'][0]['cards']
+desktop, mobile, graph = thermal_cards[:3]
+check('Floorplan originale presente', desktop['card']['type'], 'custom:floorplan-card')
+check('Alternativa grafica termica nativa', mobile['card']['type'], 'picture-elements')
 check('Alternativa termica usa lo schema mobile',
-      'hem-idraulica-mobile.svg' in thermal_cards[1]['image'], True)
+      'hem-idraulica-mobile.svg' in mobile['card']['image'], True)
+check('Visibilità complementare a 1024 px', [card['conditions'][0] for card in (desktop, mobile)],
+      [{'condition': 'screen', 'media_query': '(min-width: 1024px)'},
+       {'condition': 'screen', 'media_query': 'not all and (min-width: 1024px)'}])
+check('Grafico temperature sotto il sinottico', graph['type'], 'history-graph')
+floorplan = yaml.safe_load((root/'www/centrale-termica/thermal-plant.yaml').read_text())
+check('Pannello di log Floorplan nascosto', 'log_level' in floorplan, False)
 room_cards = dashboard['views'][1]['sections'][0]['cards'][0]['cards']
 check('Sei schede ambiente grafiche', [card['type'] for card in room_cards], ['picture-elements'] * 6)
 check('Boost integrato nelle cinque schede installate',
@@ -180,6 +189,20 @@ check('Feedback indisponibile resta distinto da OFF', render(led), '—')
 
 
 interfaccia = yaml.safe_load((root/'packages/hem_interfaccia.yaml').read_text())
+sinottico = next(item['attributes'] for item in interfaccia['template'][0]['sensor']
+                 if item['default_entity_id'] == 'sensor.hem_sinottico_termico')
+for attributo in ('mandata_impianto', 'ritorno_daikin', 'puffer200'):
+    check(f'{attributo} non disponibile con unità', render(sinottico[attributo]), '— °C')
+check('Stima non calcolabile con unità', render(sinottico['energia_puffer']), '— kWh')
+st.set('sensor.ct_hw_puffer300_centro', 'unavailable')
+st.set('sensor.ct_hw_puffer300_basso', 'unavailable')
+check('Stima indisponibile con entrambe le sonde presenti', render(sinottico['energia_puffer']), 'N/D kWh')
+st.set('sensor.ct_daikin_mandata', 'unavailable')
+check('Telemetria Daikin attesa e indisponibile', render(sinottico['mandata_daikin']), 'N/D °C')
+st.set('sensor.ct_daikin_mandata', '0')
+check('Zero misurato conservato', render(sinottico['mandata_daikin']), '0.0 °C')
+st.set('sensor.ct_puffer300_alto', '53.24')
+check('Misura superiore puffer visualizzata', render(sinottico['puffer300_alto']), '53.2 °C')
 direzione = next(item['state'] for item in interfaccia['template'][0]['sensor']
                  if item['default_entity_id'] == 'sensor.hem_direzione_rete')
 for potenza, atteso in [(-480, 'Immissione'), (225, 'Prelievo'), (0, 'Fermo'), ('unavailable', 'Indisponibile')]:

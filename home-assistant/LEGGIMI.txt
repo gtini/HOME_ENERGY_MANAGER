@@ -1,3 +1,28 @@
+HOME ENERGY MANAGER 5.0.0-rc.3
+Aggiornamento manuale da 5.0.0-rc.2
+
+1. Salvare il RAW personalizzato e i quattro file da sostituire.
+2. Sostituire tramite SMB:
+   /config/custom_templates/hem_interfaccia.jinja
+   /config/packages/hem_interfaccia.yaml
+   /config/www/centrale-termica/thermal-plant.css
+   /config/www/centrale-termica/thermal-plant.yaml
+   Le risorse SVG esistenti sono riutilizzate.
+3. Controllare la configurazione. In Strumenti per sviluppatori → YAML
+   ricaricare prima i template Jinja personalizzati, poi le entità Template.
+   In alternativa, riavviare HA dopo il controllo, con EMS in Manuale e
+   impianto termicamente stabile e senza dissipazione in corso.
+4. Nell'editor RAW della plancia sostituire solo la voce con
+   path: centrale-termica usando la vista corrispondente in plancia-hem.yaml.
+5. Uscire dalla modalità di modifica. Sotto 1024 px CSS si vede il
+   sinottico compatto nativo, da 1024 px si vede l’SVG Floorplan.
+   Il grafico è sotto il disegno. Su iPhone controllare che le richieste a
+   thermal-plant.yaml e al suo SVG siano assenti entrando nella vista stretta.
+   Il modulo JavaScript registrato da HA può essere caricato globalmente.
+6. Rollback: ripristinare questi quattro file e la sola vista RAW dal
+   backup, quindi ricaricare macro ed entità Template. Nessuna migrazione
+   degli helper per questa revisione.
+
 HOME ENERGY MANAGER 5.0.0-rc.2
 Aggiornamento manuale da 5.0.0-rc.1
 

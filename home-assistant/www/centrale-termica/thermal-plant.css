@@ -1,4 +1,11 @@
 /* Centrale termica v4 — solo presentazione */
+
+/* Il disegno conserva le proporzioni e segue la larghezza della vista. */
+svg[aria-labelledby="diagram-title diagram-desc"] {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 #temp-puffer300-top { font-size: 25px !important; }
 #path-season-winter.route-winter, #path-season-winter.route-winter path { stroke: #f0a35f !important; }
 #path-season-summer.route-summer, #path-season-summer.route-summer path { stroke: #65b9f1 !important; }

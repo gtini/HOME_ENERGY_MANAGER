@@ -22,3 +22,9 @@
   {% set dati.uscita = {'on':'ON','off':'OFF'}.get(feedback, '—') %}
   {% set dati.boost = stato if stanza == 'stanzino' else states('sensor.hem_boost_' ~ stanza) %}
 {%- endmacro %}
+
+{# Formattazione per la plancia. Le letture normalizzate restano numeriche. #}
+{% macro lettura(entita, unita, mancata) -%}
+  {% set valore = states(entita) | float(none) %}
+  {{ (valore | round(1) if valore is not none else mancata) ~ ' ' ~ unita }}
+{%- endmacro %}

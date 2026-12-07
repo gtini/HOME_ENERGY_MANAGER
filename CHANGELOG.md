@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0-rc.3 — 7 dicembre 2026
+
+- Centrale termica a tutta larghezza con un solo sinottico sopra o sotto la soglia di 1024 px CSS. Il grafico temperature segue il disegno.
+- Pannello di log Floorplan nascosto, messaggi di avviso ed errore disponibili nella console.
+- Letture del compatto con unità anche in assenza di dati. Mandata impianto e puffer 200 L opzionali, ritorno Daikin non integrato e stima del puffer 300 L incompleta sono distinti dai dati attesi ma indisponibili.
+- Vista Climatizzazione, dispatcher, EMS e Boost invariati.
+
 ## 5.0.0-rc.2 — 7 dicembre 2026
 
 - Casa riorganizzata attorno a presenza, modalità e profilo effettivi, generatore, anomalie, temperature e flussi FV/casa/rete.

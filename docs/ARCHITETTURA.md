@@ -18,7 +18,9 @@ Il registro usa `entità|campo|valore;epoch;tentativo`. I record v4.6 di due cam
 
 `hem_interfaccia.yaml` e la macro omonima espongono valori di sola lettura per Casa, le schede ambiente e il bilancio di rete. Il LED fancoil usa il feedback dell'uscita e distingue ON, OFF e stato ignoto. La scheda ambiente invoca `script.hem_boost` per attivazione e annullamento. I parametri numerici diventano autoritativi con lo schema 2. Le scadenze restano negli helper rc.1.
 
-La vista Centrale termica carica HA-Floorplan sugli schermi ampi e offre uno schema idraulico verticale tramite Picture Elements. Le frecce indicano il percorso previsto, i LED mostrano il feedback logico. Casa include il segno e la direzione dello scambio, Energia usa l'istanza Power Flow Card Plus già installata. Si vedano [Picture Elements](https://www.home-assistant.io/dashboards/picture-elements/) e [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus).
+La vista Centrale termica usa un pannello a tutta larghezza con due condizioni `screen` complementari. Da 1024 px CSS collega il Floorplan originale, sotto la soglia collega lo schema verticale tramite Picture Elements. In consultazione la card condizionale lascia scollegato il contenuto nascosto. Il modulo registrato nelle risorse Lovelace può essere precaricato dal frontend. Le frecce indicano il percorso idraulico e i LED mostrano il feedback logico.
+
+Nel compatto i valori provengono dagli attributi di `sensor.hem_sinottico_termico`, in sola lettura. Il trattino con unità indica hardware non integrato o una stima priva delle sonde necessarie. N/D indica un dato atteso ma indisponibile. La mandata dei convettori non si ricava dalla sonda DAB. Il ritorno Daikin richiede una misura dedicata e il valore energetico del puffer da 300 L richiede tutte e tre le sonde. Casa include il segno e la direzione dello scambio, Energia usa l'istanza Power Flow Card Plus già installata. Si vedano [Picture Elements](https://www.home-assistant.io/dashboards/picture-elements/) e [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus).
 
 ## Proprietà delle uscite e failover
 

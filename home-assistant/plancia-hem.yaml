@@ -1323,377 +1323,401 @@ views:
 - title: Centrale termica
   path: centrale-termica
   icon: mdi:heating-coil
-  type: sections
-  max_columns: 2
-  sections:
-  - type: grid
-    column_span: 2
+  type: panel
+  cards:
+  - type: vertical-stack
     cards:
-    - type: custom:floorplan-card
-      config: /local/centrale-termica/thermal-plant.yaml?v=5.0.0-rc.2
-      visibility:
+    - type: conditional
+      conditions:
       - condition: screen
-        media_query: '(min-width: 900px)'
-  - type: grid
-    cards:
-    - type: picture-elements
-      title: Sinottico compatto
-      image: /local/centrale-termica/hem-idraulica-mobile.svg?v=5.0.0-rc.2
-      elements:
-      - type: icon
-        icon: mdi:fire
-        tap_action:
-          action: none
-        style:
-          left: 10.2%
-          top: 6.9%
-          color: '#b46535'
-          --mdc-icon-size: 19px
-      - type: state-label
-        entity: sensor.ct_temperatura_vasca
-        tap_action:
-          action: none
-        style:
-          left: 20.1%
-          top: 11.6%
-          color: var(--primary-text-color)
-          font-size: 13px
-          font-weight: '650'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: state-label
-        entity: sensor.hem_generatore
-        tap_action:
-          action: none
-        style:
-          left: 73%
-          top: 8%
-          color: var(--primary-text-color)
-          font-size: clamp(11px, 3vw, 15px)
-          font-weight: '650'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: state-label
-        entity: sensor.ct_controller_decisione
-        tap_action:
-          action: none
-        style:
-          left: 73%
-          top: 12%
-          color: var(--secondary-text-color)
-          font-size: clamp(10px, 2.7vw, 13px)
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: icon
-        icon: mdi:circle-outline
-        tap_action:
-          action: none
-        title: Uscita non confermata
-        style:
-          left: 35.4%
-          top: 26.2%
-          color: var(--secondary-text-color)
-          --mdc-icon-size: 10px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_wilo_rele
-          state: 'off'
+        media_query: '(min-width: 1024px)'
+      card:
+        type: custom:floorplan-card
+        config: /local/centrale-termica/thermal-plant.yaml?v=5.0.0-rc.3
+    - type: conditional
+      conditions:
+      - condition: screen
+        media_query: 'not all and (min-width: 1024px)'
+      card:
+        type: picture-elements
+        title: Sinottico compatto
+        image: /local/centrale-termica/hem-idraulica-mobile.svg?v=5.0.0-rc.2
         elements:
         - type: icon
-          icon: mdi:circle
+          icon: mdi:fire
           tap_action:
             action: none
-          title: Feedback uscita OFF
+          style:
+            left: 10.2%
+            top: 6.9%
+            color: '#b46535'
+            --mdc-icon-size: 19px
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
+          style:
+            left: 20.1%
+            top: 11.6%
+            color: var(--primary-text-color)
+            font-size: 13px
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: vasca_klover
+        - type: state-label
+          entity: sensor.hem_generatore
+          tap_action:
+            action: none
+          style:
+            left: 73%
+            top: 8%
+            color: var(--primary-text-color)
+            font-size: clamp(11px, 3vw, 15px)
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+        - type: state-label
+          entity: sensor.ct_controller_decisione
+          tap_action:
+            action: none
+          style:
+            left: 73%
+            top: 12%
+            color: var(--secondary-text-color)
+            font-size: clamp(10px, 2.7vw, 13px)
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
           style:
             left: 35.4%
             top: 26.2%
             color: var(--secondary-text-color)
-            --mdc-icon-size: 8px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_wilo_rele
-          state: 'on'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita ON
-          style:
-            left: 35.4%
-            top: 26.2%
-            color: 'var(--success-color, #16825d)'
             --mdc-icon-size: 10px
-      - type: state-label
-        entity: binary_sensor.ct_wilo_rele
-        prefix: 'Wilo · '
-        tap_action:
-          action: none
-        style:
-          left: 48%
-          top: 23.9%
-          color: var(--primary-text-color)
-          font-size: 12px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: state-label
-        entity: sensor.ct_puffer300_alto
-        tap_action:
-          action: none
-        style:
-          left: 50%
-          top: 42.8%
-          color: var(--primary-text-color)
-          font-size: 13px
-          font-weight: '650'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: state-label
-        entity: sensor.ct_energia_utile
-        tap_action:
-          action: none
-        style:
-          left: 50%
-          top: 46%
-          color: var(--primary-text-color)
-          font-size: 11px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: icon
-        icon: mdi:circle-outline
-        tap_action:
-          action: none
-        title: Uscita non confermata
-        style:
-          left: 82%
-          top: 43.1%
-          color: var(--secondary-text-color)
-          --mdc-icon-size: 10px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_acs_consenso
-          state: 'off'
-        elements:
-        - type: icon
-          icon: mdi:circle
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_wilo_rele
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 35.4%
+              top: 26.2%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_wilo_rele
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 35.4%
+              top: 26.2%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: binary_sensor.ct_wilo_rele
+          prefix: 'Wilo · '
           tap_action:
             action: none
-          title: Feedback uscita OFF
+          style:
+            left: 48%
+            top: 23.9%
+            color: var(--primary-text-color)
+            font-size: 12px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
+          style:
+            left: 50%
+            top: 42.8%
+            color: var(--primary-text-color)
+            font-size: 13px
+            font-weight: '650'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: puffer300_alto
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
+          style:
+            left: 50%
+            top: 46%
+            color: var(--primary-text-color)
+            font-size: 11px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: energia_puffer
+          prefix: 'Stima '
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
           style:
             left: 82%
             top: 43.1%
             color: var(--secondary-text-color)
-            --mdc-icon-size: 8px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_acs_consenso
-          state: 'on'
-        elements:
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_acs_consenso
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 82%
+              top: 43.1%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_acs_consenso
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 82%
+              top: 43.1%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
         - type: icon
-          icon: mdi:circle
+          icon: mdi:circle-outline
           tap_action:
             action: none
-          title: Feedback uscita ON
+          title: Uscita non confermata
+          style:
+            left: 25.2%
+            top: 54.3%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_dab_rele
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 25.2%
+              top: 54.3%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_dab_rele
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 25.2%
+              top: 54.3%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          prefix: 'DAB · '
+          tap_action:
+            action: none
+          style:
+            left: 41%
+            top: 54.2%
+            color: var(--primary-text-color)
+            font-size: 12px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: mandata_dab
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 61.2%
+            top: 70.7%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_abil_convettori
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 61.2%
+              top: 70.7%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_inim_abil_convettori
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 61.2%
+              top: 70.7%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
+          style:
+            left: 61%
+            top: 68.3%
+            color: var(--primary-text-color)
+            font-size: 12px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: mandata_impianto
+          prefix: 'Mand. '
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
+          style:
+            left: 20.5%
+            top: 86.8%
+            color: var(--primary-text-color)
+            font-size: 13px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: mandata_daikin
+          prefix: 'Mand. '
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
+          style:
+            left: 20.5%
+            top: 89.7%
+            color: var(--secondary-text-color)
+            font-size: 11px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: ritorno_daikin
+          prefix: 'Rit. '
+        - type: icon
+          icon: mdi:circle-outline
+          tap_action:
+            action: none
+          title: Uscita non confermata
+          style:
+            left: 20.5%
+            top: 91.8%
+            color: var(--secondary-text-color)
+            --mdc-icon-size: 10px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_daikin_consenso
+            state: 'off'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita OFF
+            style:
+              left: 20.5%
+              top: 91.8%
+              color: var(--secondary-text-color)
+              --mdc-icon-size: 8px
+        - type: conditional
+          conditions:
+          - entity: binary_sensor.ct_daikin_consenso
+            state: 'on'
+          elements:
+          - type: icon
+            icon: mdi:circle
+            tap_action:
+              action: none
+            title: Feedback uscita ON
+            style:
+              left: 20.5%
+              top: 91.8%
+              color: 'var(--success-color, #16825d)'
+              --mdc-icon-size: 10px
+        - type: state-label
+          entity: sensor.hem_sinottico_termico
+          tap_action:
+            action: none
           style:
             left: 82%
-            top: 43.1%
-            color: 'var(--success-color, #16825d)'
-            --mdc-icon-size: 10px
-      - type: icon
-        icon: mdi:circle-outline
-        tap_action:
-          action: none
-        title: Uscita non confermata
-        style:
-          left: 25.2%
-          top: 54.3%
-          color: var(--secondary-text-color)
-          --mdc-icon-size: 10px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_dab_rele
-          state: 'off'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita OFF
-          style:
-            left: 25.2%
-            top: 54.3%
-            color: var(--secondary-text-color)
-            --mdc-icon-size: 8px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_dab_rele
-          state: 'on'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita ON
-          style:
-            left: 25.2%
-            top: 54.3%
-            color: 'var(--success-color, #16825d)'
-            --mdc-icon-size: 10px
-      - type: state-label
-        entity: sensor.ct_mandata_dab
-        prefix: 'DAB · '
-        tap_action:
-          action: none
-        style:
-          left: 41%
-          top: 54.2%
-          color: var(--primary-text-color)
-          font-size: 12px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: icon
-        icon: mdi:circle-outline
-        tap_action:
-          action: none
-        title: Uscita non confermata
-        style:
-          left: 61.2%
-          top: 70.7%
-          color: var(--secondary-text-color)
-          --mdc-icon-size: 10px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_inim_abil_convettori
-          state: 'off'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita OFF
-          style:
-            left: 61.2%
-            top: 70.7%
-            color: var(--secondary-text-color)
-            --mdc-icon-size: 8px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_inim_abil_convettori
-          state: 'on'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita ON
-          style:
-            left: 61.2%
-            top: 70.7%
-            color: 'var(--success-color, #16825d)'
-            --mdc-icon-size: 10px
-      - type: state-label
-        entity: sensor.hem_mandata_impianto
-        tap_action:
-          action: none
-        style:
-          left: 61%
-          top: 68.3%
-          color: var(--primary-text-color)
-          font-size: 12px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: state-label
-        entity: sensor.ct_daikin_mandata
-        tap_action:
-          action: none
-        style:
-          left: 20.5%
-          top: 86.8%
-          color: var(--primary-text-color)
-          font-size: 13px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: state-label
-        entity: sensor.ct_daikin_ritorno
-        tap_action:
-          action: none
-        style:
-          left: 20.5%
-          top: 89.7%
-          color: var(--secondary-text-color)
-          font-size: 11px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
-      - type: icon
-        icon: mdi:circle-outline
-        tap_action:
-          action: none
-        title: Uscita non confermata
-        style:
-          left: 20.5%
-          top: 91.8%
-          color: var(--secondary-text-color)
-          --mdc-icon-size: 10px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_daikin_consenso
-          state: 'off'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita OFF
-          style:
-            left: 20.5%
-            top: 91.8%
-            color: var(--secondary-text-color)
-            --mdc-icon-size: 8px
-      - type: conditional
-        conditions:
-        - entity: binary_sensor.ct_daikin_consenso
-          state: 'on'
-        elements:
-        - type: icon
-          icon: mdi:circle
-          tap_action:
-            action: none
-          title: Feedback uscita ON
-          style:
-            left: 20.5%
-            top: 91.8%
-            color: 'var(--success-color, #16825d)'
-            --mdc-icon-size: 10px
-      - type: state-label
-        entity: sensor.hem_puffer200
-        tap_action:
-          action: none
-        style:
-          left: 82%
-          top: 91.1%
-          color: var(--primary-text-color)
-          font-size: 12px
-          font-weight: '500'
-          white-space: nowrap
-          padding: '0'
-          transform: translate(-50%,-50%)
+            top: 91.1%
+            color: var(--primary-text-color)
+            font-size: 12px
+            font-weight: '500'
+            white-space: nowrap
+            padding: '0'
+            transform: translate(-50%,-50%)
+          attribute: puffer200
+    - type: history-graph
+      title: Temperature impianto
+      hours_to_show: 24
+      entities:
+      - sensor.ct_puffer300_alto
+      - sensor.ct_temperatura_vasca
+      - sensor.ct_mandata_dab
+      - sensor.ct_daikin_mandata
+      - sensor.ct_daikin_ritorno
     - type: grid
       columns: 2
       square: false
@@ -1716,17 +1740,6 @@ views:
         icon_tap_action:
           action: none
         color: teal
-  - type: grid
-    cards:
-    - type: history-graph
-      title: Temperature impianto
-      hours_to_show: 24
-      entities:
-      - sensor.ct_puffer300_alto
-      - sensor.ct_temperatura_vasca
-      - sensor.ct_mandata_dab
-      - sensor.ct_daikin_mandata
-      - sensor.ct_daikin_ritorno
 - title: Sicurezza
   path: sicurezza
   icon: mdi:shield-home-outline

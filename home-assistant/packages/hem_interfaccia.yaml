@@ -36,6 +36,39 @@ template:
     unit_of_measurement: W
     availability: "{{ is_number(states('sensor.ems_potenza_rete')) }}"
     state: "{{ [0, states('sensor.ems_potenza_rete') | float(0)] | max }}"
+  - name: HEM Sinottico termico
+    unique_id: hem_sinottico_termico
+    default_entity_id: sensor.hem_sinottico_termico
+    state: Letture impianto
+    attributes:
+      vasca_klover: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {{ lettura('sensor.ct_temperatura_vasca', '°C', 'N/D') }}
+      puffer300_alto: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {{ lettura('sensor.ct_puffer300_alto', '°C', 'N/D') }}
+      energia_puffer: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {% from 'hem_hardware.jinja' import entita %}
+        {% set sonde = [entita('puffer300_centro')|trim, entita('puffer300_basso')|trim] %}
+        {{ lettura('sensor.ct_energia_utile', 'kWh', 'N/D' if expand(sonde)|count == 2 else '—') }}
+      mandata_dab: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {{ lettura('sensor.ct_mandata_dab', '°C', 'N/D') }}
+      mandata_impianto: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {% from 'hem_hardware.jinja' import entita %}
+        {{ lettura('sensor.hem_mandata_impianto', '°C', 'N/D' if entita('mandata_impianto')|trim else '—') }}
+      mandata_daikin: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {{ lettura('sensor.ct_daikin_mandata', '°C', 'N/D') }}
+      ritorno_daikin: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {{ lettura('sensor.ct_daikin_ritorno', '°C', '—') }}
+      puffer200: >-
+        {% from 'hem_interfaccia.jinja' import lettura %}
+        {% from 'hem_hardware.jinja' import entita %}
+        {{ lettura('sensor.hem_puffer200', '°C', 'N/D' if entita('puffer200')|trim else '—') }}
   - name: HEM Scheda Ingresso
     unique_id: hem_scheda_ingresso
     default_entity_id: sensor.hem_scheda_ingresso

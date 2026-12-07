@@ -1,4 +1,4 @@
-101 casi Jinja simulati PASS; 332 template compilati (inclusi dashboard).
+113 casi Jinja simulati PASS; 340 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -75,9 +75,13 @@ PASS Rientro dell’anomalia con feedback riconciliato
 PASS Heartbeat scaduto
 PASS Heartbeat ripristinato
 PASS Sei sezioni native
+PASS Sinottico a tutta larghezza
 PASS Floorplan originale presente
 PASS Alternativa grafica termica nativa
 PASS Alternativa termica usa lo schema mobile
+PASS Visibilità complementare a 1024 px
+PASS Grafico temperature sotto il sinottico
+PASS Pannello di log Floorplan nascosto
 PASS Sei schede ambiente grafiche
 PASS Boost integrato nelle cinque schede installate
 PASS Prima della migrazione resta il valore Boost rc.1
@@ -86,6 +90,14 @@ PASS Schema 2 usa il valore numerico migrato
 PASS Parametro legacy non valido usa il default
 PASS Richiesta calore con feedback OFF mantiene indicazione OFF
 PASS Feedback indisponibile resta distinto da OFF
+PASS mandata_impianto non disponibile con unità
+PASS ritorno_daikin non disponibile con unità
+PASS puffer200 non disponibile con unità
+PASS Stima non calcolabile con unità
+PASS Stima indisponibile con entrambe le sonde presenti
+PASS Telemetria Daikin attesa e indisponibile
+PASS Zero misurato conservato
+PASS Misura superiore puffer visualizzata
 PASS Direzione rete con -480
 PASS Direzione rete con 225
 PASS Direzione rete con 0
