@@ -26,3 +26,7 @@ Default globali 25 °C inverno, 23 °C estate e 60 minuti, configurabili. Scaden
 ## Stato del candidato 5.0.0-rc.4
 
 Il [registro di collaudo della rc.4](STATO-RC4.md) riporta stato reale, verifiche di messa in servizio e dati mancanti per il failover. Inverno parte dalla baseline già provata; le nuove modalità sono eseguibili dopo abilitazione e collaudo. La soglia antigelo in HEM rileva la condizione e la protezione autonoma resta responsabile dell'intervento.
+
+## Ottimizzazione fotovoltaica nella rc.5
+
+Priorità invernale, curva climatica, diagnostica e presenza Inim sono integrate. Verificare sul campo attivazione e ripristino della curva con surplus reale e l'offset disponibile in Estate. La commutazione Onecta resta subordinata al collaudo. [Stato e procedura rc.5](STATO-RC5.md)

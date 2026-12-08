@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0-rc.5 — 8 dicembre 2026
+
+- Priorità PDC fotovoltaica in Inverno con domanda, permanenze, isteresi e interblocchi. Strategia Produzione o Surplus con compensazione della sola verifica di mantenimento.
+- Curva climatica FV separata con offset assoluti, riscontro Onecta, ripristino persistente e riarmo al ciclo successivo del consenso. Soglie e limiti della macchina conservati.
+- Stato FV in Energia e Diagnostica Advanced. LED del consenso Inim nella scheda Daikin della Home, con layout conservato.
+- Assenza con inserimento Totale confermato, ritardo regolabile e opzione Inim senza GPS. Commutazione Onecta predisposta con collaudo e conferma separati. Migrazione schema 4 dei soli nuovi parametri.
+
 ## 5.0.0-rc.4 — 7 dicembre 2026
 
 - Domotica Casa con Home a quattro sezioni responsive con flussi animati condivisi, LED di feedback ambiente, riepilogo termico, collegamenti diretti e pulsanti luce Sala/Cucina. Manuale/Automatico è in apertura di Impostazioni.
