@@ -2143,19 +2143,21 @@ views:
       - input_boolean.hem_fuori_casa_da_inim
       - input_boolean.hem_fuori_casa_solo_inim
       - input_number.hem_fuori_casa_ritardo
+      - input_number.hem_fuori_casa_fv_soglia
     - type: markdown
       content: >-
         Casa segue Giorno/Notte. Assente indica Fuori casa. Una Vacanza selezionata resta attiva
         fino a un cambio manuale. Per l'assenza senza GPS abilita il profilo automatico e l'opzione
         Solo Inim. Servono inserimento Totale e scenario Totale confermato per il ritardo impostato.
-        Ospiti sospende l'automatismo.
+        Ospiti sospende l'automatismo. Con Fuori casa automatico, consenso PDC ON e surplus sopra
+        soglia, vengono applicati i setpoint Giorno.
   - type: grid
     cards:
     - type: conditional
       conditions:
       - condition: state
         entity: input_text.hem_schema
-        state: ['3', '4']
+        state: ['3', '4', '5']
       card:
         type: entities
         title: Setpoint ridotti

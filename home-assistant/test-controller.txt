@@ -1,4 +1,4 @@
-227 casi Jinja simulati PASS; 428 template compilati (inclusi dashboard).
+251 casi Jinja simulati PASS; 429 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -226,4 +226,28 @@ PASS Totale verificato consente Fuori casa anche senza GPS
 PASS Inserimento Notte mai Fuori casa
 PASS Ospiti prevale sullo scenario Totale
 PASS Lo scenario non modifica il profilo Vacanza scelto
+PASS Fuori casa automatico con PDC e surplus usa il Giorno
+PASS La plancia mantiene visibile l’assenza con target diurno
+PASS Il profilo arriva al dispatcher come setpoint ordinario
+PASS Il surplus non riabilita Boost durante Fuori casa
+PASS Soglia esatta non attiva il Giorno
+PASS Surplus non disponibile usa il target Fuori casa
+PASS Cambiare la soglia modifica il criterio senza cambiare setpoint
+PASS Fuori casa conserva il ridotto con binary_sensor.ct_daikin_consenso off
+PASS Fuori casa conserva il ridotto con binary_sensor.ct_daikin_consenso unavailable
+PASS Fuori casa conserva il ridotto con binary_sensor.ct_dab_rele on
+PASS Fuori casa conserva il ridotto con binary_sensor.ct_controller_guardia_termica on
+PASS Fuori casa conserva il ridotto con input_boolean.ct_controller_override_fan on
+PASS Fuori casa conserva il ridotto con sensor.ct_daikin_modalita_operativa cooling
+PASS Fuori casa conserva il ridotto con input_select.ct_controller_modo Manuale
+PASS Vacanza prevale anche con surplus elevato
+PASS Fuori casa manuale conserva il ridotto selezionato
+PASS Estate confermata usa il proprio target Giorno
+PASS In Estate senza surplus torna al target ridotto di stagione
+PASS Schema 4 può avviare la migrazione incrementale
+PASS Schema 4 salta gli interventi di migrazioni precedenti: {{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}
+PASS Schema 4 salta gli interventi di migrazioni precedenti: {{ states('input_text.hem_schema') in ['', 'unknown', '1', '2'] }}
+PASS Schema 4 salta gli interventi di migrazioni precedenti: {{ states('input_text.hem_schema') in ['', 'unknown', '1', '2', '3'] }}
+PASS Soglia per il solo Fuori casa inizializzata a 1000 W
+PASS Schema 5 non riscrive la soglia personalizzata
 Limiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.

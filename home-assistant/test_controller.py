@@ -614,4 +614,71 @@ st.change('input_boolean.hem_ospiti','off')
 st.change('input_select.hem_profilo_richiesto','Vacanza')
 check('Lo scenario non modifica il profilo Vacanza scelto', render(fuori_template), 'False')
 
+# Fuori casa conserva i setpoint Giorno solo con surplus effettivo e PDC coerente.
+reset()
+v_fv_assenza = 'input_number.hem_fuori_casa_fv_soglia'
+surplus_fv = 'sensor.ems_surplus_fv'
+ridotti = 'input_boolean.hem_profili_ridotti_verificati'
+consenso = 'binary_sensor.ct_daikin_consenso'
+riscontro_dab = 'binary_sensor.ct_dab_rele'
+daikin_operativa = 'sensor.ct_daikin_modalita_operativa'
+for entita, valore in {
+    'input_text.hem_schema':'5', requested:'Inverno', 'input_select.hem_profilo_richiesto':'Casa',
+    ridotti:'on', 'binary_sensor.hem_fuori_casa_automatico':'on', 'input_boolean.hem_ospiti':'off',
+    effective:'Inverno', consenso:'on', riscontro_dab:'off', daikin_operativa:'heating',
+    'input_number.hem_fuori_casa_inverno':17.5, 'input_number.hem_vacanza_inverno':15,
+    'input_number.ct_inverno_ingresso':20.5, 'input_number.ct_setpoint_notte':18.5,
+    v_fv_assenza:1000, surplus_fv:1001,
+}.items():
+    st.set(entita,valore)
+def target_ingresso(stagione='Inverno', notte=True):
+    return render(macro_setpoint, stanza='ingresso', stagione=stagione, notte=notte)
+check('Fuori casa automatico con PDC e surplus usa il Giorno', target_ingresso(), '20.5')
+check('La plancia mantiene visibile l’assenza con target diurno', sense('sensor.ct_controller_profilo'), 'Fuori casa · Giorno FV')
+check('Il profilo arriva al dispatcher come setpoint ordinario', prof(), ts[0]+'|temperature|20.5')
+st.set(boost,f'Inverno|{int(NOW.timestamp())+1200}')
+check('Il surplus non riabilita Boost durante Fuori casa', target_ingresso(), '20.5')
+st.change(surplus_fv,1000)
+check('Soglia esatta non attiva il Giorno', target_ingresso(), '17.5')
+st.change(surplus_fv,'unavailable')
+check('Surplus non disponibile usa il target Fuori casa', target_ingresso(), '17.5')
+st.change(surplus_fv,1200)
+st.change(v_fv_assenza,1300)
+check('Cambiare la soglia modifica il criterio senza cambiare setpoint', target_ingresso(), '17.5')
+st.change(v_fv_assenza,1000)
+for entita, valore in (
+    (consenso,'off'),(consenso,'unavailable'),(riscontro_dab,'on'),(G,'on'),(O,'on'),
+    (daikin_operativa,'cooling'),('input_select.ct_controller_modo','Manuale'),
+):
+    precedente=st(entita)
+    st.change(entita,valore)
+    check(f'Fuori casa conserva il ridotto con {entita} {valore}', target_ingresso(), '17.5')
+    st.change(entita,precedente)
+st.change('input_select.hem_profilo_richiesto','Vacanza')
+check('Vacanza prevale anche con surplus elevato', target_ingresso(), '15')
+st.change('input_select.hem_profilo_richiesto','Assente')
+check('Fuori casa manuale conserva il ridotto selezionato', target_ingresso(), '17.5')
+st.change('input_select.hem_profilo_richiesto','Casa')
+st.change(effective,'Estate')
+st.set('input_boolean.hem_estate_verificata','on')
+st.change(daikin_operativa,'cooling')
+st.set('input_number.hem_fuori_casa_estate',28)
+st.set('input_number.ct_estate_ingresso',25)
+check('Estate confermata usa il proprio target Giorno', target_ingresso('Estate'), '25')
+st.change(surplus_fv,200)
+check('In Estate senza surplus torna al target ridotto di stagione', target_ingresso('Estate'), '28')
+
+# Schema 4: solo la nuova soglia viene inizializzata.
+migrazione = yaml.safe_load((root/'packages/hem_manutenzione.yaml').read_text())['script']['hem_configura']['sequence']
+st.change('input_text.hem_schema','4')
+check('Schema 4 può avviare la migrazione incrementale', render(migrazione[2]['value_template']), 'True')
+for step in migrazione:
+    if 'then' in step and 'if' in step:
+        check('Schema 4 salta gli interventi di migrazioni precedenti: '+step['if'],
+              render(step['if']), 'False')
+check('Soglia per il solo Fuori casa inizializzata a 1000 W',
+      migrazione[-2]['data']['value'], 1000)
+st.change('input_text.hem_schema','5')
+check('Schema 5 non riscrive la soglia personalizzata', render(migrazione[2]['value_template']), 'False')
+
 text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text, end="")

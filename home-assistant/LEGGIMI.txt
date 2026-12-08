@@ -1,3 +1,7 @@
+HOME ENERGY MANAGER 5.0.0-rc.6
+Per elenco file, migrazione a schema 5 e rollback da rc.5
+seguire docs/STATO-RC6.md.
+
 HOME ENERGY MANAGER 5.0.0-rc.5
 Per elenco file, migrazione a schema 4, attivazione FV e rollback da rc.4
 seguire docs/STATO-RC5.md.

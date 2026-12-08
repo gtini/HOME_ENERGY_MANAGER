@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.0-rc.6 — 8 dicembre 2026
+
+- Fuori casa automatico applica i setpoint Giorno con PDC confermata e surplus reale superiore alla nuova soglia regolabile. Profilo effettivo visibile in plancia, con ritorno automatico ai setpoint ridotti.
+- Migrazione allo schema 5 dei soli parametri nuovi. Fuori casa manuale, Vacanza e regole Boost conservano le precedenti impostazioni.
+
 ## 5.0.0-rc.5 — 8 dicembre 2026
 
 - Priorità PDC fotovoltaica in Inverno con domanda, permanenze, isteresi e interblocchi. Strategia Produzione o Surplus con compensazione della sola verifica di mantenimento.

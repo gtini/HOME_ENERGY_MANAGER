@@ -509,11 +509,11 @@ template:
       {% set timeok = nt|length == 8 and mt|length == 8 and mt < nt %}
       {% set night = timeok and (is_state('input_select.hem_profilo_richiesto', 'Notte') or now().strftime('%H:%M:%S') >= nt or now().strftime('%H:%M:%S') < mt) %}
       {% set ready = is_state('input_boolean.ct_controller_profili_pronti','on') and is_state('input_boolean.ct_parametri_inizializzati','on') and is_state('input_boolean.ct_controller_v46_pronto','on') %}
-      {% from 'hem_comfort.jinja' import occupazione %}
+      {% from 'hem_comfort.jinja' import profilo_effettivo %}
       {% if season == 'Solo ACS' %}
         Sospeso
       {% else %}
-        {{ occupazione(season, night)|trim if timeok else 'Orari non validi' }}
+        {{ profilo_effettivo(season, night)|trim if timeok else 'Orari non validi' }}
       {% endif %}
   - name: CT Termostati con feedback valido
     unique_id: ct_controller_termostati_validi

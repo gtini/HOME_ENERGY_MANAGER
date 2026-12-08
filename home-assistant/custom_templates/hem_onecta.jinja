@@ -3,7 +3,7 @@
 {% macro cambio_onecta(c) -%}
   {% set h = 'climate.balcone_pdc_altherma_acqua_in_uscita' %}
   {% set attiva = is_state('input_boolean.hem_onecta_commutazione','on')
-      and is_state('input_select.ct_controller_modo','Automatico') and is_state('input_text.hem_schema','4') %}
+      and is_state('input_select.ct_controller_modo','Automatico') and states('input_text.hem_schema') in ['4','5'] %}
   {% set stagione = stagione_confermata() | trim %}
   {% set c.richiesta = {'Inverno':'heating','Estate':'cooling'}.get(stagione) %}
   {% set c.hvac = {'Inverno':'heat','Estate':'cool'}.get(stagione) %}

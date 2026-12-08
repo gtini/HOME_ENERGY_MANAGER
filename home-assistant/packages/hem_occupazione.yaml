@@ -14,6 +14,13 @@ input_number:
     step: 30
     unit_of_measurement: s
     mode: box
+  hem_fuori_casa_fv_soglia:
+    name: Soglia surplus FV per Fuori casa
+    min: 0
+    max: 10000
+    step: 50
+    unit_of_measurement: W
+    mode: box
   hem_fuori_casa_inverno:
     name: Fuori casa inverno
     min: 15

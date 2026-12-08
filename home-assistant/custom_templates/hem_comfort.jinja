@@ -1,6 +1,6 @@
 {% macro parametro_boost(parametro, sorgente='') -%}
   {% set limiti = {'inverno': [15, 25, 25], 'estate': [20, 30, 23], 'durata': [5, 180, 60]}[parametro] %}
-  {% set dominio = sorgente or ('input_number' if states('input_text.hem_schema') in ['2','3','4'] else 'input_text') %}
+  {% set dominio = sorgente or ('input_number' if states('input_text.hem_schema') in ['2','3','4','5'] else 'input_text') %}
   {% set valore = states(dominio ~ '.hem_boost_' ~ parametro) | float(none) %}
   {{ valore if valore is not none and limiti[0] <= valore <= limiti[1] else limiti[2] }}
 {%- endmacro %}
@@ -24,7 +24,7 @@
   {% set boost = parametro_boost(suffisso)|float(none) %}
   {% set valido = boost is not none and (15 <= boost <= 25 if stagione == 'Inverno'
       else 20 <= boost <= 30) %}
-  {% set profilo = occupazione(stagione, notte)|trim %}
+  {% set profilo = profilo_effettivo(stagione, notte)|trim %}
   {% set target = 'input_number.hem_fuori_casa_' ~ suffisso if profilo == 'Fuori casa' else
       'input_number.hem_vacanza_' ~ suffisso if profilo == 'Vacanza' else
       ridotto if profilo == 'Notte' else giorno %}
@@ -36,7 +36,7 @@
   {% set richiesto = states('input_select.hem_profilo_richiesto') %}
   {% set stagione_pronta = stagione == 'Inverno' or (stagione == 'Estate'
       and is_state('input_boolean.hem_estate_verificata', 'on')) %}
-  {% set ridotti = stagione_pronta and states('input_text.hem_schema') in ['3','4']
+  {% set ridotti = stagione_pronta and states('input_text.hem_schema') in ['3','4','5']
       and is_state('input_boolean.hem_profili_ridotti_verificati', 'on') %}
   {% if ridotti and richiesto == 'Vacanza' %}
     Vacanza
@@ -48,5 +48,26 @@
     Notte
   {% else %}
     Giorno
+  {% endif %}
+{%- endmacro %}
+
+{# L'eccezione cambia il target, senza cambiare la presenza o riabilitare il Boost. #}
+{% macro profilo_effettivo(stagione, notte) -%}
+  {% set profilo = occupazione(stagione, notte) | trim %}
+  {% if profilo == 'Fuori casa' and is_state('input_select.hem_profilo_richiesto', 'Casa')
+      and is_state('input_text.hem_schema', '5')
+      and is_state('input_select.ct_controller_modo', 'Automatico')
+      and is_state('sensor.hem_modalita_effettiva', stagione)
+      and is_state('binary_sensor.ct_daikin_consenso', 'on')
+      and is_state('binary_sensor.ct_dab_rele', 'off')
+      and is_state('binary_sensor.ct_controller_guardia_termica', 'off')
+      and is_state('input_boolean.ct_controller_override_fan', 'off')
+      and is_state('sensor.ct_daikin_modalita_operativa', 'heating' if stagione == 'Inverno' else 'cooling') %}
+    {% set soglia = states('input_number.hem_fuori_casa_fv_soglia') | float(none) %}
+    {% set surplus = states('sensor.ems_surplus_fv') | float(none) %}
+    {{ 'Fuori casa · Giorno FV' if soglia is not none and surplus is not none
+        and 0 <= soglia <= 10000 and surplus > soglia else profilo }}
+  {% else %}
+    {{ profilo }}
   {% endif %}
 {%- endmacro %}
