@@ -432,4 +432,186 @@ check('I soli toggle della Home sono le due luci richieste',
       {'switch.inim_smartliving_luce_sala','switch.inim_smartliving_luce_cucina'})
 check('Manuale/Automatico è fuori dalla Home', 'input_select.ct_controller_modo' in str(casa), False)
 
+# FV: permanenze, preferenza e ripristino offset sulle macro effettive.
+tempo_fv = """{% from 'hem_fotovoltaico.jinja' import permanenza %}
+{% set p=namespace() %}
+{% set _ = permanenza(p, fase, prima, candidato, cfg, vecchia, durata_on,
+                      durata_off, adesso, riavvio) %}
+{{ [p.attiva,p.da,p.residuo] }}"""
+def permanenza_fv(fase, prima=False, candidato=0, adesso=1000, riavvio=False,
+                 cfg='1', vecchia='1', durata_on=120, durata_off=600):
+    return render(tempo_fv, fase=fase, prima=prima, candidato=candidato, adesso=adesso,
+                  riavvio=riavvio, cfg=cfg, vecchia=vecchia, durata_on=durata_on, durata_off=durata_off)
+
+check('FV intermittente: inizio della permanenza sopra soglia', permanenza_fv('Alta'), '[False, 1000, 120]')
+check('FV intermittente: una nube annulla la permanenza', permanenza_fv('Banda', candidato=1000, adesso=1119), '[False, 0, 0]')
+check('FV rientra sopra soglia e avvia un nuovo timer', permanenza_fv('Alta', adesso=1120), '[False, 1120, 120]')
+check('FV 119 secondi: nessuna preferenza', permanenza_fv('Alta', candidato=1000, adesso=1119), '[False, 1000, 1]')
+check('FV 120 secondi: priorità acquisita', permanenza_fv('Alta', candidato=1000, adesso=1120), '[True, 0, 0]')
+check('FV nella banda mantiene la preferenza', permanenza_fv('Banda', prima=True), '[True, 0, 0]')
+check('FV a 599 secondi sotto soglia mantiene la preferenza', permanenza_fv('Bassa', True, 1000, 1599), '[True, 1000, 1]')
+check('FV risale: il rilascio si annulla', permanenza_fv('Banda', True, 1000, 1599), '[True, 0, 0]')
+check('FV a 600 secondi sotto soglia rilascia', permanenza_fv('Bassa', True, 1000, 1600), '[False, 0, 0]')
+check('Misura assente annulla immediatamente la preferenza', permanenza_fv('Dato FV indisponibile', True), '[False, 0, 0]')
+check('Riavvio non conteggia permanenza senza osservazioni', permanenza_fv('Alta', False, 900, 1100, True), '[False, 1100, 120]')
+check('Riavvio mantiene uno stato acquisito nella banda valida', permanenza_fv('Banda', True, 0, 1100, True), '[True, 0, 0]')
+check('Cambio strategia invalida la vecchia preferenza', permanenza_fv('Banda', True, cfg='2'), '[False, 0, 0]')
+
+reset()
+fv_pref = 'binary_sensor.hem_fv_preferenza_pdc'
+fv_production = 'sensor.ems_potenza_fv'
+st.set(fv_production,1300)
+st.set('input_select.hem_fv_strategia','Produzione FV')
+st.set('input_boolean.hem_fv_priorita','on')
+st.set(fv_pref,'on',{'strategia':'Produzione FV'})
+check('Puffer caldo: con FV il DAB cede alla PDC', gen(), D+'|state|off')
+st.set(P,'off',age=299)
+check('Puffer caldo: DAB conserva servizio fino al minimo OFF PDC', gen(), 'ATTESA')
+st.set(P,'off',age=300)
+st.set(D,'off',age=9)
+st.change(F,'off')
+check('PDC con FV rispetta interblocco DAB-PDC', gen(), 'ATTESA')
+st.set(D,'off',age=10)
+st.change(F,'off')
+check('La PDC riceve consenso solo dopo DAB confermato OFF', gen(), P+'|state|on')
+st.change(B,25)
+check('FV con puffer freddo individua comunque PDC', decision(), 'PDC · Priorità fotovoltaica')
+st.attr(ts[0],'hvac_action','idle')
+check('Produzione alta senza domanda non avvia il riscaldamento', gen(), 'ATTESA')
+st.attr(ts[0],'hvac_action','heating')
+st.change(B,85)
+st.change(P,'on')
+st.change(G,'on')
+check('La guardia prevale sul FV', gen(), P+'|state|off')
+st.change(B,55)
+st.change(G,'off')
+st.change(D,'on')
+st.change(P,'off')
+st.change(fv_production,'unavailable')
+check('Perdita produzione: torna DAB senza sostituire la misura con zero', decision(), 'Accumulo')
+st.change(fv_production,1300)
+st.change('input_select.ct_controller_modo','Manuale')
+check('In Manuale l’ottimizzazione non prepara una commutazione FV', decision(), 'Accumulo')
+
+misura_surplus = """{% from 'hem_fotovoltaico.jinja' import misura_fv %}
+{% set m=namespace() %}{% set _ = misura_fv(m,'Surplus FV',attiva) %}
+{{ [m.valore,m.compensazione] }}"""
+st.set('sensor.ems_potenza_rete',200)
+st.set('input_number.hem_fv_assorbimento_pdc',1000)
+st.change(P,'on')
+check('Surplus: non usa una stima per acquisire la priorità', render(misura_surplus,attiva=False), "[0, 'Nessuna']")
+check('Caduta surplus dopo avvio: usa lo scambio firmato e la stima', render(misura_surplus,attiva=True), "[800.0, 'Stima PDC']")
+st.set('sensor.ems_potenza_pdc',710)
+check('Surplus usa l’eventuale misura dedicata', render(misura_surplus,attiva=True), "[510.0, 'Misura PDC']")
+st.change('sensor.ems_potenza_rete','unavailable')
+check('Surplus indisponibile resta tale anche con stima', render(misura_surplus,attiva=True), "[None, 'Nessuna']")
+
+macro_curva = """{% from 'hem_curva_fv.jinja' import piano_curva %}
+{% set p=namespace() %}{% set _ = piano_curva(p) %}
+{{ [p.azione,p.valore,p.ordinario,p.attiva] }}"""
+reset()
+registro_curva = 'input_text.hem_curva_fv_registro'
+offset_daikin = 'number.balcone_pdc_altherma_offset_dell_acqua_in_uscita'
+curva_attesa = 'binary_sensor.hem_fv_richiesta_curva'
+st.set('input_text.hem_schema','4')
+for entity, value in {
+    'input_boolean.hem_curva_fv':'on', 'input_boolean.hem_curva_fv_blocco':'off',
+    effective:'Inverno', 'sensor.ct_daikin_modalita_operativa':'heating',
+    'sensor.ct_daikin_regolazione':'weather_dependent', 'sensor.ct_controller_guardia_config':'Valida',
+    'sensor.ct_controller_richieste':1, 'sensor.ct_controller_decisione':'Riscaldamento PDC',
+    'binary_sensor.ct_daikin_errore':'off','binary_sensor.ct_daikin_emergenza':'off',
+    'sensor.hem_condizione_curva_fv':'Alta','sensor.ems_surplus_fv':1250,
+    'input_number.hem_curva_fv_intervallo':600, 'input_number.hem_offset_inverno':-9,
+    'input_number.hem_offset_fv_inverno':0, 'input_number.hem_offset_estate':0,
+    'input_number.hem_offset_fv_estate':-5, curva_attesa:'on', P:'on', D:'off',
+}.items():
+    st.set(entity,value)
+st.set(offset_daikin,-9,{'min':-10,'max':10,'step':1,'unit_of_measurement':'°C'})
+check('Curva Inverno: propone il target assoluto 0 °C', render(macro_curva), "['avvia', 0.0, -9.0, False]")
+st.change('sensor.ct_controller_richieste',0)
+check('Curva senza domanda non modifica l’offset', render(macro_curva), "['', None, -9.0, False]")
+st.change('sensor.ct_controller_richieste',1)
+st.set(registro_curva,f'applica|Inverno|-9|0|1|{int(NOW.timestamp())-800}')
+st.set('input_text.hem_curva_fv_ultima_scrittura', int(NOW.timestamp())-800)
+st.change(offset_daikin,0)
+check('Offset confermato dopo riavvio si riconcilia senza riscrivere', render(macro_curva), "['registra', None, -9.0, True]")
+st.change(registro_curva,f'attivo|Inverno|-9|0|0|{int(NOW.timestamp())-800}')
+st.change('sensor.ems_surplus_fv','unavailable')
+check('Perdita FV: ripristino offset assoluto invernale', render(macro_curva), "['scrivi', -9.0, -9.0, True]")
+st.change(offset_daikin,'unavailable')
+check('Perdita Onecta conserva il ripristino pendente', render(macro_curva), "['registra', None, -9.0, False]")
+st.change(registro_curva,f'ripristina|Inverno|-9|0|0|{int(NOW.timestamp())-800}')
+st.change(offset_daikin,0)
+check('Rientro Onecta ripropone il ripristino pendente', render(macro_curva), "['scrivi', -9.0, -9.0, True]")
+st.change('input_select.ct_controller_modo','Manuale')
+check('Manuale lascia il registro ma non scrive offset', render(macro_curva), "['', None, -9.0, True]")
+st.change('input_select.ct_controller_modo','Automatico')
+st.change(offset_daikin,-9)
+check('Un riscontro ordinario tardivo libera il registro', render(macro_curva), "['registra', None, -9.0, False]")
+st.change(registro_curva,'')
+st.change('input_boolean.hem_curva_fv_blocco','on')
+st.change('sensor.ems_surplus_fv',1250)
+check('Rimbalzo del surplus non riapplica la curva nello stesso consenso', render(macro_curva), "['', None, -9.0, False]")
+st.change(P,'off')
+check('Consenso realmente OFF consente riarmo dopo il ripristino', render(macro_curva), "['sblocca', None, -9.0, False]")
+st.change('input_boolean.hem_curva_fv_blocco','off')
+st.set('input_boolean.hem_estate_verificata','on')
+st.change(selected,'Estate')
+st.change(effective,'Estate')
+st.change(daikin,'cool')
+st.change(P,'on')
+st.change('sensor.ct_daikin_modalita_operativa','cooling')
+st.change('sensor.ct_controller_decisione','Raffrescamento PDC')
+st.change(offset_daikin,0)
+check('Curva Estate: offset assoluto -5 °C se supportato', render(macro_curva), "['avvia', -5.0, 0.0, False]")
+st.change('sensor.ct_daikin_regolazione','weather_dependent_heating_fixed_cooling')
+check('In Estate con regolazione fissa non scrive un setpoint sostitutivo', render(macro_curva), "['', None, 0.0, False]")
+
+# Commutazione Onecta separata e con una sola richiesta in attesa.
+cambio = """{% from 'hem_onecta.jinja' import cambio_onecta %}
+{% set c=namespace() %}{% set _ = cambio_onecta(c) %}
+{{ [c.in_corso,c.scrivi,c.confermato] }}"""
+st.change(selected,'Estate')
+st.set(requested,'Estate')
+st.change(daikin,'heat')
+st.attr(daikin,'hvac_modes',['off','heat','cool'])
+st.change('sensor.ct_daikin_modalita_operativa','heating')
+st.set('sensor.ct_controller_stato_feedback','Nessun comando in attesa')
+st.set('input_text.hem_onecta_ultimo_cambio','')
+check('La commutazione Onecta richiede abilitazione dedicata', render(cambio), '[False, False, False]')
+st.set('input_boolean.hem_onecta_commutazione','on')
+check('La commutazione non avviene con consenso PDC ON', render(cambio), '[True, False, False]')
+st.change(P,'off')
+check('Commutazione consentita con generatori OFF e feedback risolti', render(cambio), '[True, True, False]')
+st.change(G,'on')
+check('La guardia sospende anche la commutazione cloud', render(cambio), '[True, False, False]')
+st.change(G,'off')
+st.change('input_text.hem_onecta_ultimo_cambio','cooling')
+check('Commutazione pendente non viene ripetuta', render(cambio), '[True, False, False]')
+st.change(daikin,'cool')
+st.change('sensor.ct_daikin_modalita_operativa','cooling')
+check('Riscontro modalità Daikin riconcilia la commutazione', render(cambio), '[False, False, True]')
+
+# La sola autorizzazione di presenza non scrive mai la centrale.
+occupazione_pkg = yaml.safe_load((root/'packages/hem_occupazione.yaml').read_text())
+fuori_template = occupazione_pkg['template'][0]['binary_sensor'][0]['state']
+reset()
+for entity,value in [
+    ('input_boolean.hem_fuori_casa_da_inim','on'),('input_boolean.hem_fuori_casa_solo_inim','on'),
+    ('input_boolean.hem_profili_ridotti_verificati','on'),('input_boolean.hem_ospiti','off'),
+    ('input_select.hem_profilo_richiesto','Casa'),('alarm_control_panel.inim_smartliving','armed_away'),
+    ('sensor.hem_presenza','Possibile assenza da confermare'),
+]:
+    st.set(entity,value)
+st.set('sensor.inim_smartliving_active_scenario','Ins. Totale (Index 0)',{'active_scenario_index':0})
+check('Totale verificato consente Fuori casa anche senza GPS', render(fuori_template), 'True')
+st.change('alarm_control_panel.inim_smartliving','armed_night')
+check('Inserimento Notte mai Fuori casa', render(fuori_template), 'False')
+st.change('alarm_control_panel.inim_smartliving','armed_away')
+st.change('input_boolean.hem_ospiti','on')
+check('Ospiti prevale sullo scenario Totale', render(fuori_template), 'False')
+st.change('input_boolean.hem_ospiti','off')
+st.change('input_select.hem_profilo_richiesto','Vacanza')
+check('Lo scenario non modifica il profilo Vacanza scelto', render(fuori_template), 'False')
+
 text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text, end="")

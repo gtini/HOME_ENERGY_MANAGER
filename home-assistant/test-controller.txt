@@ -1,4 +1,4 @@
-179 casi Jinja simulati PASS; 384 template compilati (inclusi dashboard).
+227 casi Jinja simulati PASS; 428 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -178,4 +178,52 @@ PASS Navigazione Home interna alla plancia installata
 PASS Anomalie e profili hanno un collegamento diretto
 PASS I soli toggle della Home sono le due luci richieste
 PASS Manuale/Automatico è fuori dalla Home
+PASS FV intermittente: inizio della permanenza sopra soglia
+PASS FV intermittente: una nube annulla la permanenza
+PASS FV rientra sopra soglia e avvia un nuovo timer
+PASS FV 119 secondi: nessuna preferenza
+PASS FV 120 secondi: priorità acquisita
+PASS FV nella banda mantiene la preferenza
+PASS FV a 599 secondi sotto soglia mantiene la preferenza
+PASS FV risale: il rilascio si annulla
+PASS FV a 600 secondi sotto soglia rilascia
+PASS Misura assente annulla immediatamente la preferenza
+PASS Riavvio non conteggia permanenza senza osservazioni
+PASS Riavvio mantiene uno stato acquisito nella banda valida
+PASS Cambio strategia invalida la vecchia preferenza
+PASS Puffer caldo: con FV il DAB cede alla PDC
+PASS Puffer caldo: DAB conserva servizio fino al minimo OFF PDC
+PASS PDC con FV rispetta interblocco DAB-PDC
+PASS La PDC riceve consenso solo dopo DAB confermato OFF
+PASS FV con puffer freddo individua comunque PDC
+PASS Produzione alta senza domanda non avvia il riscaldamento
+PASS La guardia prevale sul FV
+PASS Perdita produzione: torna DAB senza sostituire la misura con zero
+PASS In Manuale l’ottimizzazione non prepara una commutazione FV
+PASS Surplus: non usa una stima per acquisire la priorità
+PASS Caduta surplus dopo avvio: usa lo scambio firmato e la stima
+PASS Surplus usa l’eventuale misura dedicata
+PASS Surplus indisponibile resta tale anche con stima
+PASS Curva Inverno: propone il target assoluto 0 °C
+PASS Curva senza domanda non modifica l’offset
+PASS Offset confermato dopo riavvio si riconcilia senza riscrivere
+PASS Perdita FV: ripristino offset assoluto invernale
+PASS Perdita Onecta conserva il ripristino pendente
+PASS Rientro Onecta ripropone il ripristino pendente
+PASS Manuale lascia il registro ma non scrive offset
+PASS Un riscontro ordinario tardivo libera il registro
+PASS Rimbalzo del surplus non riapplica la curva nello stesso consenso
+PASS Consenso realmente OFF consente riarmo dopo il ripristino
+PASS Curva Estate: offset assoluto -5 °C se supportato
+PASS In Estate con regolazione fissa non scrive un setpoint sostitutivo
+PASS La commutazione Onecta richiede abilitazione dedicata
+PASS La commutazione non avviene con consenso PDC ON
+PASS Commutazione consentita con generatori OFF e feedback risolti
+PASS La guardia sospende anche la commutazione cloud
+PASS Commutazione pendente non viene ripetuta
+PASS Riscontro modalità Daikin riconcilia la commutazione
+PASS Totale verificato consente Fuori casa anche senza GPS
+PASS Inserimento Notte mai Fuori casa
+PASS Ospiti prevale sullo scenario Totale
+PASS Lo scenario non modifica il profilo Vacanza scelto
 Limiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.

@@ -1,6 +1,8 @@
 {# Strategia condivisa da diagnostica e dispatcher. #}
 {% from 'hem_stagione.jinja' import stagione_confermata %}
 {% from 'hem_profili.jinja' import profilo %}
+{% from 'hem_fotovoltaico.jinja' import priorita_fv %}
+{% from 'hem_onecta.jinja' import cambio_onecta %}
 
 {% macro strategia(campo) %}
 {% set season = states('input_select.modalita_climatica') %}
@@ -41,6 +43,8 @@
 {% set don = stamp - as_timestamp(states['switch.ripostiglio_controllo_puffer_300l_circolatore_puffer'].last_changed,stamp) if d in ['on','off'] else 0 %}
 {% set aon = stamp - as_timestamp(states['switch.inim_smartliving_pompa_di_calore'].last_changed,stamp) if a in ['on','off'] else 0 %}
 {% set idle = stamp - as_timestamp(states['binary_sensor.ct_controller_nessuna_richiesta'].last_changed,stamp) if is_state('binary_sensor.ct_controller_nessuna_richiesta','on') and q.calls == 0 and q.valid == 5 else 0 %}
+{% set cambio = namespace() %}
+{% set _ = cambio_onecta(cambio) %}
 {% set plan = 'ATTESA' %}{% set c = '' %}
 {% if season != 'Inverno' and not confermata %}
   {% set plan = 'Stagione da collaudare' %}
@@ -63,6 +67,13 @@
     {% elif d == 'on' %}
       {% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|off' %}
     {% endif %}
+  {% endif %}
+{% elif cambio.in_corso %}
+  {% set plan = 'Transizione Daikin · attesa riscontro' if cambio.in_bilancio else 'Transizione Daikin · attesa generatori OFF' %}
+  {% if a == 'on' and minon is not none and aon >= minon %}
+    {% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}
+  {% elif a == 'off' and d == 'on' %}
+    {% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|off' %}
   {% endif %}
 {% elif confermata in ['Solo ACS','OFF'] %}
   {% set plan = confermata %}
@@ -108,14 +119,16 @@
 {% elif d == 'off' and a == 'off' and f == 'on' %}
   {% set plan = 'Allineamento consenso fan' %}{% set c = 'switch.inim_smartliving_abil_convettori|state|off' %}
 {% elif q.calls > 0 %}
-  {% if p > poff and (d == 'on' or p >= pon) %}
+  {% set pdc_pronta = is_state('climate.balcone_pdc_altherma_acqua_in_uscita','heat') %}
+  {% set solare = confermata == 'Inverno' and pdc_pronta and (a == 'on' or aon >= minoff) and (priorita_fv() | trim) == 'True' %}
+  {% if p > poff and (d == 'on' or p >= pon) and not solare %}
     {% set plan = 'Accumulo' %}
     {% if a == 'on' and aon >= minon %}{% set c = 'switch.inim_smartliving_pompa_di_calore|state|off' %}
     {% elif a == 'off' and d == 'off' and aon >= waita %}{% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|on' %}
     {% elif d == 'on' and f == 'off' and wgood and w >= fon %}{% set c = 'switch.inim_smartliving_abil_convettori|state|on' %}
     {% elif d == 'on' and f == 'on' and wgood and w <= foff %}{% set c = 'switch.inim_smartliving_abil_convettori|state|off' %}{% endif %}
   {% else %}
-    {% set plan = 'Riscaldamento PDC' %}
+    {% set plan = 'PDC · Priorità fotovoltaica' if solare else 'Riscaldamento PDC' %}
     {% if d == 'on' %}{% set c = 'switch.ripostiglio_controllo_puffer_300l_circolatore_puffer|state|off' %}
     {% elif a == 'off' and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','heat') and aon >= minoff and don >= waitd %}{% set c = 'switch.inim_smartliving_pompa_di_calore|state|on' %}
     {% elif a == 'on' and f == 'off' and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','heat') %}{% set c = 'switch.inim_smartliving_abil_convettori|state|on' %}{% endif %}

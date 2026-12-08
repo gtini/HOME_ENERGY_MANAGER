@@ -1,0 +1,331 @@
+input_boolean:
+  hem_onecta_commutazione:
+    name: Commutazione Onecta automatica collaudata
+  hem_fv_priorita:
+    name: Priorità fotovoltaica
+  hem_curva_fv:
+    name: Ottimizzazione climatica FV
+  hem_curva_fv_blocco:
+    name: HEM Curva FV · già impegnata in questo ciclo PDC
+input_select:
+  hem_fv_strategia:
+    name: Strategia priorità FV
+    options:
+    - Produzione FV
+    - Surplus FV
+input_number:
+  hem_fv_soglia_on:
+    name: Priorità FV · attivazione
+    min: 0
+    max: 10000
+    step: 50
+    mode: box
+    unit_of_measurement: W
+  hem_fv_soglia_off:
+    name: Priorità FV · rilascio
+    min: 0
+    max: 10000
+    step: 50
+    mode: box
+    unit_of_measurement: W
+  hem_fv_tempo_on:
+    name: Priorità FV · permanenza alta
+    min: 10
+    max: 3600
+    step: 10
+    mode: box
+    unit_of_measurement: s
+  hem_fv_tempo_off:
+    name: Priorità FV · permanenza bassa
+    min: 10
+    max: 3600
+    step: 10
+    mode: box
+    unit_of_measurement: s
+  hem_fv_assorbimento_pdc:
+    name: Assorbimento PDC stimato
+    min: 0
+    max: 10000
+    step: 50
+    mode: box
+    unit_of_measurement: W
+  hem_curva_fv_soglia_on:
+    name: Curva FV · surplus attivazione
+    min: 0
+    max: 10000
+    step: 50
+    mode: box
+    unit_of_measurement: W
+  hem_curva_fv_soglia_off:
+    name: Curva FV · surplus rilascio
+    min: 0
+    max: 10000
+    step: 50
+    mode: box
+    unit_of_measurement: W
+  hem_curva_fv_tempo_on:
+    name: Curva FV · permanenza alta
+    min: 10
+    max: 3600
+    step: 10
+    mode: box
+    unit_of_measurement: s
+  hem_curva_fv_tempo_off:
+    name: Curva FV · permanenza bassa
+    min: 10
+    max: 3600
+    step: 10
+    mode: box
+    unit_of_measurement: s
+  hem_curva_fv_intervallo:
+    name: Intervallo scritture offset
+    min: 60
+    max: 3600
+    step: 10
+    mode: box
+    unit_of_measurement: s
+  hem_offset_inverno:
+    name: Offset ordinario Inverno
+    min: -10
+    max: 10
+    step: 1
+    mode: box
+    unit_of_measurement: °C
+  hem_offset_fv_inverno:
+    name: Offset FV Inverno
+    min: -10
+    max: 10
+    step: 1
+    mode: box
+    unit_of_measurement: °C
+  hem_offset_estate:
+    name: Offset ordinario Estate
+    min: -10
+    max: 10
+    step: 1
+    mode: box
+    unit_of_measurement: °C
+  hem_offset_fv_estate:
+    name: Offset FV Estate
+    min: -10
+    max: 10
+    step: 1
+    mode: box
+    unit_of_measurement: °C
+input_text:
+  hem_curva_fv_registro:
+    name: HEM Registro offset FV
+    max: 100
+  hem_curva_fv_ultima_scrittura:
+    name: HEM Ultima scrittura offset FV
+    max: 20
+  hem_onecta_ultimo_cambio:
+    name: HEM Ultimo tentativo commutazione Onecta
+    max: 100
+
+template:
+- sensor:
+  - name: HEM Condizione priorità FV
+    unique_id: hem_condizione_priorita_fv
+    default_entity_id: sensor.hem_condizione_priorita_fv
+    state: >-
+      {% from 'hem_fotovoltaico.jinja' import misura_fv, fascia_fv %}
+      {% set tipo = states('input_select.hem_fv_strategia') %}
+      {% set m = namespace(valore=none, produzione=none, surplus=none, compensazione='') %}
+      {% set mantenimento = is_state('binary_sensor.hem_fv_preferenza_pdc','on')
+          and state_attr('binary_sensor.hem_fv_preferenza_pdc','strategia') == tipo %}
+      {% set _ = misura_fv(m, tipo, mantenimento) %}
+      {{ fascia_fv(m.valore, states('input_number.hem_fv_soglia_on') | float(none),
+         states('input_number.hem_fv_soglia_off') | float(none),
+         is_state('input_boolean.hem_fv_priorita','on')
+         and is_state('input_select.ct_controller_modo','Automatico')
+         and is_state('sensor.hem_modalita_effettiva','Inverno')
+         and is_state('input_text.hem_schema','4')) | trim }}
+    attributes:
+      parametri: >-
+        {{ [states('input_select.hem_fv_strategia'), states('input_number.hem_fv_soglia_on'),
+            states('input_number.hem_fv_soglia_off'), states('input_number.hem_fv_tempo_on'),
+            states('input_number.hem_fv_tempo_off'), states('input_number.hem_fv_assorbimento_pdc')] | join('|') }}
+  - name: HEM Condizione curva FV
+    unique_id: hem_condizione_curva_fv
+    default_entity_id: sensor.hem_condizione_curva_fv
+    state: >-
+      {% from 'hem_fotovoltaico.jinja' import fascia_fv %}
+      {% from 'hem_curva_fv.jinja' import contesto_curva %}
+      {% set c = namespace() %}
+      {% set _ = contesto_curva(c) %}
+      {{ fascia_fv(states('sensor.ems_surplus_fv') | float(none),
+         states('input_number.hem_curva_fv_soglia_on') | float(none),
+         states('input_number.hem_curva_fv_soglia_off') | float(none), c.ammessa) | trim }}
+    attributes:
+      parametri: >-
+        {{ [states('sensor.hem_modalita_effettiva'), states('input_number.hem_curva_fv_soglia_on'),
+            states('input_number.hem_curva_fv_soglia_off'), states('input_number.hem_curva_fv_tempo_on'),
+            states('input_number.hem_curva_fv_tempo_off')] | join('|') }}
+
+- triggers:
+  - trigger: homeassistant
+    event: start
+    id: avvio
+  - trigger: time_pattern
+    seconds: '/10'
+  - trigger: state
+    entity_id: sensor.hem_condizione_priorita_fv
+  binary_sensor:
+  - name: HEM Preferenza FV PDC
+    unique_id: hem_fv_preferenza_pdc
+    default_entity_id: binary_sensor.hem_fv_preferenza_pdc
+    state: >-
+      {% from 'hem_fotovoltaico.jinja' import permanenza %}
+      {% set t = namespace() %}
+      {% set _ = permanenza(t, states('sensor.hem_condizione_priorita_fv'), this.state == 'on',
+          this.attributes.da | default(0) | int(0), state_attr('sensor.hem_condizione_priorita_fv','parametri'),
+          this.attributes.parametri | default(''), states('input_number.hem_fv_tempo_on') | int(none),
+          states('input_number.hem_fv_tempo_off') | int(none), as_timestamp(now()) | int,
+          trigger.id == 'avvio') %}
+      {{ t.attiva }}
+    attributes:
+      da: >-
+        {% from 'hem_fotovoltaico.jinja' import permanenza %}
+        {% set t = namespace() %}
+        {% set _ = permanenza(t, states('sensor.hem_condizione_priorita_fv'), this.state == 'on',
+            this.attributes.da | default(0) | int(0), state_attr('sensor.hem_condizione_priorita_fv','parametri'),
+            this.attributes.parametri | default(''), states('input_number.hem_fv_tempo_on') | int(none),
+            states('input_number.hem_fv_tempo_off') | int(none), as_timestamp(now()) | int,
+            trigger.id == 'avvio') %}
+        {{ t.da }}
+      parametri: "{{ state_attr('sensor.hem_condizione_priorita_fv','parametri') }}"
+      strategia: "{{ states('input_select.hem_fv_strategia') }}"
+
+- triggers:
+  - trigger: homeassistant
+    event: start
+    id: avvio
+  - trigger: time_pattern
+    seconds: '/10'
+  - trigger: state
+    entity_id: sensor.hem_condizione_curva_fv
+  binary_sensor:
+  - name: HEM Richiesta curva FV
+    unique_id: hem_fv_richiesta_curva
+    default_entity_id: binary_sensor.hem_fv_richiesta_curva
+    state: >-
+      {% from 'hem_fotovoltaico.jinja' import permanenza %}
+      {% set t = namespace() %}
+      {% set _ = permanenza(t, states('sensor.hem_condizione_curva_fv'), this.state == 'on',
+          this.attributes.da | default(0) | int(0), state_attr('sensor.hem_condizione_curva_fv','parametri'),
+          this.attributes.parametri | default(''), states('input_number.hem_curva_fv_tempo_on') | int(none),
+          states('input_number.hem_curva_fv_tempo_off') | int(none), as_timestamp(now()) | int,
+          trigger.id == 'avvio') %}
+      {{ t.attiva }}
+    attributes:
+      da: >-
+        {% from 'hem_fotovoltaico.jinja' import permanenza %}
+        {% set t = namespace() %}
+        {% set _ = permanenza(t, states('sensor.hem_condizione_curva_fv'), this.state == 'on',
+            this.attributes.da | default(0) | int(0), state_attr('sensor.hem_condizione_curva_fv','parametri'),
+            this.attributes.parametri | default(''), states('input_number.hem_curva_fv_tempo_on') | int(none),
+            states('input_number.hem_curva_fv_tempo_off') | int(none), as_timestamp(now()) | int,
+            trigger.id == 'avvio') %}
+        {{ t.da }}
+      parametri: "{{ state_attr('sensor.hem_condizione_curva_fv','parametri') }}"
+
+automation:
+# La corsia cloud è seriale e separata dal ciclo dei relè. Un timeout Onecta
+# non deve bloccare la guardia puffer o il riscontro locale di DAB e PDC.
+- id: hem_dispatcher_curva_fv
+  alias: HEM Dispatcher Onecta
+  mode: single
+  max_exceeded: silent
+  triggers:
+  - trigger: time_pattern
+    seconds: '/10'
+  conditions:
+  - condition: state
+    entity_id: input_select.ct_controller_modo
+    state: Automatico
+  actions:
+  - variables:
+      piano: >-
+        {% from 'hem_curva_fv.jinja' import piano_curva %}
+        {% set p = namespace() %}
+        {% set _ = piano_curva(p) %}
+        {{ dict(azione=p.azione, valore=p.valore, registro=p.registro) }}
+  - choose:
+    - conditions: "{{ piano.azione == 'sblocca' }}"
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.hem_curva_fv_blocco
+    - conditions: "{{ piano.azione in ['registra','avvia','scrivi'] }}"
+      sequence:
+      - condition: state
+        entity_id: input_select.ct_controller_modo
+        state: Automatico
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hem_curva_fv_registro
+        data:
+          value: "{{ piano.registro }}"
+      - condition: template
+        value_template: "{{ piano.azione in ['avvia','scrivi'] }}"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.hem_curva_fv_blocco
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hem_curva_fv_ultima_scrittura
+        data:
+          value: "{{ as_timestamp(now()) | int }}"
+      - condition: template
+        value_template: >-
+          {% from 'hem_curva_fv.jinja' import contesto_curva, offset_valido %}
+          {% set c = namespace() %}
+          {% set _ = contesto_curva(c) %}
+          {{ c.automatico and c.supportato and c.stabile and c.reale == piano.registro.split('|')[1]
+              and (offset_valido(piano.valore,c.minimo,c.massimo,c.passo)|trim) == 'True'
+              and (piano.registro.startswith('ripristina|') or (c.ammessa
+              and is_state('binary_sensor.hem_fv_richiesta_curva','on')
+              and is_number(states('sensor.ems_surplus_fv')))) }}
+      - action: number.set_value
+        target:
+          entity_id: number.balcone_pdc_altherma_offset_dell_acqua_in_uscita
+        data:
+          value: "{{ piano.valore }}"
+        continue_on_error: true
+      # Il ciclo successivo riconcilia la lettura, anche dopo riavvio o timeout.
+    default:
+    - variables:
+        cambio: >-
+          {% from 'hem_onecta.jinja' import cambio_onecta %}
+          {% set c = namespace() %}
+          {% set _ = cambio_onecta(c) %}
+          {{ dict(scrivi=c.scrivi, richiesta=c.richiesta, confermato=c.confermato) }}
+    - choose:
+      - conditions: "{{ cambio.confermato }}"
+        sequence:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.hem_onecta_ultimo_cambio
+          data:
+            value: ''
+      - conditions: "{{ cambio.scrivi }}"
+        sequence:
+        - action: input_text.set_value
+          target:
+            entity_id: input_text.hem_onecta_ultimo_cambio
+          data:
+            value: "{{ cambio.richiesta }}"
+        - condition: template
+          value_template: >-
+            {{ is_state('input_select.ct_controller_modo','Automatico')
+                 and is_state('binary_sensor.ct_controller_guardia_termica','off')
+                 and is_state('input_boolean.ct_controller_override_fan','off')
+                 and is_state('switch.inim_smartliving_pompa_di_calore','off')
+                 and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off') }}
+        - action: daikin_onecta.set_operation_mode
+          target:
+            entity_id: climate.balcone_pdc_altherma_acqua_in_uscita
+          data:
+            operation_mode: "{{ cambio.richiesta }}"
+          continue_on_error: true

@@ -26,6 +26,10 @@
   {% if is_state('binary_sensor.hem_richiesta_antigelo','on') %}
     {% set esito.operative = esito.operative + ['Temperatura ambiente sotto la soglia antigelo'] %}
   {% endif %}
+  {% set curva = states('sensor.hem_fv_curva') %}
+  {% if curva.startswith(('Onecta o offset indisponibile','Riscontro Onecta non confermato')) %}
+    {% set esito.operative = esito.operative + [curva] %}
+  {% endif %}
   {% set anomalia = states('sensor.hem_anomalia_attiva') %}
   {% if anomalia not in ['unknown','unavailable','Nessuna','Diagnostica indisponibile'] %}
     {% set esito.operative = esito.operative + [anomalia] %}

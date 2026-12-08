@@ -718,11 +718,11 @@ automation:
           {% elif e == a and field == 'state' %}
             {{ (v == 'off' or (v == 'on' and safe and not owner and is_state(d,'off')
                 and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','cool' if estate else 'heat')))
-                and (inverno or (strategia('command') | trim) == comando) }}
+                and (strategia('command') | trim) == comando }}
           {% elif e == d and field == 'state' %}
             {{ ((v == 'off' and safe and (not owner or not inverno)) or (v == 'on' and pgood and gc and is_state(a,'off')
                 and (inverno or active)))
-                and (inverno or (strategia('command') | trim) == comando) }}
+                and (strategia('command') | trim) == comando }}
           {% elif e == f and field == 'state' %}
             {{ (v == 'on' or (v == 'off' and safe and not owner))
                 and (inverno or (strategia('command') | trim) == comando) }}

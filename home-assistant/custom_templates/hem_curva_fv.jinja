@@ -1,0 +1,125 @@
+{% from 'hem_stagione.jinja' import stagione_confermata %}
+
+{% macro offset_valido(valore, minimo, massimo, passo) -%}
+  {{ none not in [valore, minimo, massimo, passo] and passo > 0
+      and -10 <= valore <= 10 and minimo <= valore <= massimo
+      and (((valore - minimo) / passo) - (((valore - minimo) / passo) | round(0))) | abs < 0.0001 }}
+{%- endmacro %}
+
+{% macro contesto_curva(c) -%}
+  {% set c.entita = 'number.balcone_pdc_altherma_offset_dell_acqua_in_uscita' %}
+  {% set c.automatico = is_state('input_select.ct_controller_modo','Automatico') %}
+  {% set c.stagione = stagione_confermata() | trim %}
+  {% set operativa = states('sensor.ct_daikin_modalita_operativa') %}
+  {% set c.reale = {'heating':'Inverno','cooling':'Estate'}.get(operativa) %}
+  {% set modo_pdc = {'Inverno':'heat','Estate':'cool'}.get(c.reale) %}
+  {% set regolazione = states('sensor.ct_daikin_regolazione') %}
+  {% set meteo = regolazione == 'weather_dependent'
+      or (c.reale == 'Inverno' and regolazione == 'weather_dependent_heating_fixed_cooling')
+      or (c.reale == 'Estate' and regolazione == 'weather_dependent_cooling_fixed_heating') %}
+  {% set c.attuale = states(c.entita) | float(none) %}
+  {% set c.minimo = state_attr(c.entita,'min') | float(none) %}
+  {% set c.massimo = state_attr(c.entita,'max') | float(none) %}
+  {% set c.passo = state_attr(c.entita,'step') | float(none) %}
+  {% set c.supportato = meteo and modo_pdc is not none and c.attuale is not none
+      and state_attr(c.entita,'unit_of_measurement') == '°C'
+      and is_state('climate.balcone_pdc_altherma_acqua_in_uscita',modo_pdc) %}
+  {% set c.ordinario = states('input_number.hem_offset_' ~ c.stagione | lower) | float(none)
+      if c.stagione in ['Inverno','Estate'] else none %}
+  {% set c.solare = states('input_number.hem_offset_fv_' ~ c.stagione | lower) | float(none)
+      if c.stagione in ['Inverno','Estate'] else none %}
+  {% set c.consenso = states('switch.inim_smartliving_pompa_di_calore') %}
+  {% set c.abilitata = is_state('input_boolean.hem_curva_fv','on') %}
+  {% set c.stabile = is_state('binary_sensor.ct_controller_guardia_termica','off')
+      and is_state('input_boolean.ct_controller_override_fan','off') %}
+  {% set gon = states('input_number.ct_guardia_puffer_on') | float(none) %}
+  {% set puffer = states('sensor.ct_puffer300_alto') | float(none) %}
+  {% set c.ammessa = c.abilitata and c.automatico and is_state('input_text.hem_schema','4')
+      and c.stagione == c.reale and is_state('sensor.hem_modalita_effettiva',c.stagione)
+      and c.consenso == 'on' and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off')
+      and is_state('sensor.ct_controller_guardia_config','Valida') and c.stabile
+      and puffer is not none and gon is not none and 0 <= puffer < gon
+      and states('sensor.ct_controller_richieste') | int(0) > 0
+      and states('sensor.ct_controller_decisione') in ['PDC · Priorità fotovoltaica','Riscaldamento PDC','Raffrescamento PDC']
+      and is_state('binary_sensor.ct_daikin_errore','off') and is_state('binary_sensor.ct_daikin_emergenza','off')
+      and ';' not in states('input_text.ct_controller_retry_pdc')
+      and ';' not in states('input_text.ct_controller_retry_dab')
+      and c.supportato and (offset_valido(c.ordinario,c.minimo,c.massimo,c.passo) | trim) == 'True'
+      and (offset_valido(c.solare,c.minimo,c.massimo,c.passo) | trim) == 'True'
+      and ((c.stagione == 'Inverno' and c.solare > c.ordinario) or (c.stagione == 'Estate' and c.solare < c.ordinario)) %}
+{%- endmacro %}
+
+{# Una sola presa in carico per ciclo di consenso. Il registro precede la scrittura
+   e mantiene il valore ordinario della stagione originale fino al riscontro. #}
+{% macro piano_curva(p) -%}
+  {% set c = namespace() %}
+  {% set _ = contesto_curva(c) %}
+  {% set record = states('input_text.hem_curva_fv_registro').split('|') %}
+  {% set owned = record | length == 6 and record[0] in ['applica','attivo','ripristina']
+      and record[1] in ['Inverno','Estate'] and is_number(record[2]) and is_number(record[3]) %}
+  {% set richiesta = c.ammessa and states('sensor.hem_condizione_curva_fv') in ['Alta','Bassa','Banda']
+      and is_number(states('sensor.ems_surplus_fv')) and is_state('binary_sensor.hem_fv_richiesta_curva','on') %}
+  {% set intervallo = states('input_number.hem_curva_fv_intervallo') | int(600) %}
+  {% set adesso = as_timestamp(now()) | int %}
+  {% set passato = adesso - states('input_text.hem_curva_fv_ultima_scrittura') | int(0) %}
+  {% set p.azione = '' %}
+  {% set p.valore = none %}
+  {% set p.registro = '' %}
+  {% set p.ordinario = record[2] | float(none) if owned else c.ordinario %}
+  {% set p.richiesto = p.ordinario %}
+  {% set p.confermato = c.attuale %}
+  {% set p.attiva = owned and c.reale == record[1] and c.supportato and c.attuale == record[3] | float(none) %}
+  {% set p.attesa = [0, intervallo - passato] | max if owned else 0 %}
+  {% set p.diagnosi = 'In attesa di surplus' %}
+  {% set p.fase = record[0] if owned else '' %}
+  {% if not c.automatico %}
+    {% set p.diagnosi = 'Manuale · comandi sospesi' %}
+  {% elif owned %}
+    {% set conserva = richiesta and c.stagione == record[1] and record[0] != 'ripristina'
+        and c.ordinario == p.ordinario and c.solare == record[3] | float(none) %}
+    {% set target = record[3] | float(none) if conserva else p.ordinario %}
+    {% set fase = 'applica' if conserva else 'ripristina' %}
+    {% set tentativi = record[4] | int(0) if record[0] == fase else 0 %}
+    {% set trascorso = adesso - record[5] | int(0) %}
+    {% set p.richiesto = target %}
+    {% if not c.supportato or c.reale != record[1] or (offset_valido(target,c.minimo,c.massimo,c.passo) | trim) != 'True' %}
+      {% set p.diagnosi = 'Onecta o offset indisponibile · ripristino conservato' %}
+      {% if not conserva and (record[0] != 'ripristina' or (record[4] | int(0) > 0 and not c.supportato)) %}
+        {% set p.azione = 'registra' %}
+        {% set p.registro = [fase, record[1], record[2], record[3], 0, record[5]] | join('|') %}
+      {% endif %}
+    {% elif c.attuale == target %}
+      {% if conserva and record[0] != 'attivo' %}
+        {% set p.azione = 'registra' %}
+        {% set p.registro = ['attivo', record[1], record[2], record[3], 0, record[5]] | join('|') %}
+      {% elif not conserva and (record[0] != 'applica' or trascorso >= intervallo) %}
+        {% set p.azione = 'registra' %}
+      {% endif %}
+      {% set p.diagnosi = 'Offset FV confermato' if conserva else 'Ripristino offset ordinario' %}
+    {% elif tentativi >= 3 %}
+      {% set p.diagnosi = 'Riscontro Onecta non confermato · registro conservato' %}
+    {% else %}
+      {% set p.diagnosi = 'Attesa riscontro offset FV' if conserva else 'Ripristino offset ordinario' %}
+      {% if passato >= intervallo and c.stabile %}
+        {% set p.azione = 'scrivi' %}
+        {% set p.valore = target %}
+        {% set p.registro = [fase, record[1], record[2], record[3], tentativi + 1, adesso] | join('|') %}
+      {% endif %}
+    {% endif %}
+  {% elif c.consenso == 'off' and is_state('input_boolean.hem_curva_fv_blocco','on') %}
+    {% set p.azione = 'sblocca' %}
+  {% elif not c.abilitata %}
+    {% set p.diagnosi = 'Disabilitata' %}
+  {% elif c.stagione in ['Inverno','Estate'] and not c.supportato %}
+    {% set p.diagnosi = 'Offset climatico non disponibile nella modalità Daikin' %}
+  {% elif is_state('input_boolean.hem_curva_fv_blocco','on') %}
+    {% set p.diagnosi = 'Riattivazione al prossimo ciclo di consenso PDC' %}
+  {% elif richiesta and c.attuale != c.ordinario %}
+    {% set p.diagnosi = 'Offset attuale diverso dall’ordinario configurato' %}
+  {% elif richiesta and passato >= intervallo %}
+    {% set p.azione = 'avvia' %}
+    {% set p.richiesto = c.solare %}
+    {% set p.valore = c.solare %}
+    {% set p.registro = ['applica', c.stagione, c.ordinario, c.solare, 1, adesso] | join('|') %}
+  {% endif %}
+{%- endmacro %}

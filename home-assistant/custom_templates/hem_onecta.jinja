@@ -1,0 +1,26 @@
+{% from 'hem_stagione.jinja' import stagione_confermata %}
+
+{% macro cambio_onecta(c) -%}
+  {% set h = 'climate.balcone_pdc_altherma_acqua_in_uscita' %}
+  {% set attiva = is_state('input_boolean.hem_onecta_commutazione','on')
+      and is_state('input_select.ct_controller_modo','Automatico') and is_state('input_text.hem_schema','4') %}
+  {% set stagione = stagione_confermata() | trim %}
+  {% set c.richiesta = {'Inverno':'heating','Estate':'cooling'}.get(stagione) %}
+  {% set c.hvac = {'Inverno':'heat','Estate':'cool'}.get(stagione) %}
+  {% set c.in_corso = attiva and c.richiesta is not none and is_state('input_select.hem_modalita_richiesta',stagione)
+      and (not is_state(h,c.hvac) or not is_state('sensor.ct_daikin_modalita_operativa',c.richiesta)) %}
+  {% set guasto = is_state('binary_sensor.ct_daikin_errore','off') and is_state('binary_sensor.ct_daikin_emergenza','off') %}
+  {% set registro = states('input_text.hem_onecta_ultimo_cambio') %}
+  {% set c.in_bilancio = registro in ['heating','cooling'] %}
+  {% set c.confermato = attiva and c.in_bilancio and is_state('sensor.ct_daikin_modalita_operativa',registro)
+      and is_state(h,'heat' if registro == 'heating' else 'cool') %}
+  {% set c.scrivi = c.in_corso and not c.in_bilancio and guasto and has_value(h)
+      and c.hvac in (state_attr(h,'hvac_modes') or [])
+      and is_state('binary_sensor.ct_controller_guardia_termica','off')
+      and is_state('sensor.ct_controller_guardia_config','Valida')
+      and is_state('input_boolean.ct_controller_override_fan','off')
+      and is_state('switch.inim_smartliving_pompa_di_calore','off')
+      and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off')
+      and is_state('sensor.ct_controller_stato_feedback','Nessun comando in attesa')
+      and states('input_text.hem_curva_fv_registro') == '' %}
+{%- endmacro %}

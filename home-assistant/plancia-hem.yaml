@@ -57,7 +57,7 @@ views:
         navigation_path: /centrale-termica/centrale-termica
       icon_tap_action: *id005
     - type: tile
-      entity: sensor.ct_controller_decisione
+      entity: sensor.hem_fv_scelta
       name: Stato EMS
       icon: mdi:chart-timeline-variant
       color: teal
@@ -1298,6 +1298,30 @@ views:
         color: teal
   - type: grid
     cards:
+    - &diagnostica_fv
+      type: markdown
+      title: Ottimizzazione fotovoltaica
+      content: |-
+        {% macro offset(v) -%}
+          {{ v ~ ' °C' if is_number(v) else '— °C' }}
+        {%- endmacro %}
+        {% set scelta = 'sensor.hem_fv_scelta' %}
+        {% set curva = 'sensor.hem_fv_curva' %}
+        {% set o = state_attr(curva,'offset') or {} %}
+
+        **{{ states(scelta) }}**
+        Priorità {{ 'attiva' if state_attr(scelta,'priorita_attiva') else
+          'in attesa' if state_attr(scelta,'priorita_abilitata') else 'disabilitata' }} · {{ state_attr(scelta,'strategia') }}
+
+        FV {{ states('sensor.ems_potenza_fv', with_unit=True) }} · Surplus {{ states('sensor.ems_surplus_fv', with_unit=True) }}
+
+        {{ state_attr(scelta,'condizione') }}{% if state_attr(scelta,'permanenza_secondi') | int(0) %} · {{ state_attr(scelta,'permanenza_secondi') }} s{% endif %}{% if state_attr(scelta,'compensazione') not in ['Nessuna',none] %} · {{ state_attr(scelta,'compensazione') }}{% endif %}
+
+        **Curva FV** · {{ states(curva) }}{% if o.fv_confermato | default(false) %} · FV confermato{% endif %}
+
+        Ordinario {{ offset(o.ordinario | default(none)) }} · Richiesto {{ offset(o.richiesto | default(none)) }} · Confermato {{ offset(o.confermato | default(none)) }}
+
+        {{ state_attr(curva,'condizione') }}{% if state_attr(curva,'permanenza_secondi') | int(0) %} · {{ state_attr(curva,'permanenza_secondi') }} s{% endif %}{% if state_attr(curva,'nuova_scrittura_secondi') | int(0) %} · Pausa scritture {{ state_attr(curva,'nuova_scrittura_secondi') }} s{% endif %}
     - type: energy-distribution
       collection_key: energy_hem_storica
       title: Bilancio del periodo
@@ -2050,6 +2074,7 @@ views:
         - input_boolean.ct_controller_inverno_verificato
         - input_boolean.hem_profili_ridotti_verificati
         - input_boolean.hem_estate_verificata
+        - input_boolean.hem_onecta_commutazione
         - input_boolean.hem_solo_acs_verificata
         - input_number.hem_antigelo
         - type: simple-entity
@@ -2057,6 +2082,41 @@ views:
           name: Avviso soglia antigelo in OFF
         - entity: script.hem_configura
           name: Migra impostazioni
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: entities
+        title: Ottimizzazione fotovoltaica
+        show_header_toggle: false
+        entities:
+        - input_boolean.hem_fv_priorita
+        - input_select.hem_fv_strategia
+        - input_number.hem_fv_soglia_on
+        - input_number.hem_fv_tempo_on
+        - input_number.hem_fv_soglia_off
+        - input_number.hem_fv_tempo_off
+        - input_number.hem_fv_assorbimento_pdc
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card:
+        type: entities
+        title: Ottimizzazione climatica FV
+        show_header_toggle: false
+        entities:
+        - input_boolean.hem_curva_fv
+        - input_number.hem_curva_fv_soglia_on
+        - input_number.hem_curva_fv_tempo_on
+        - input_number.hem_curva_fv_soglia_off
+        - input_number.hem_curva_fv_tempo_off
+        - input_number.hem_curva_fv_intervallo
+        - input_number.hem_offset_inverno
+        - input_number.hem_offset_fv_inverno
+        - input_number.hem_offset_estate
+        - input_number.hem_offset_fv_estate
 - title: Profili di occupazione
   path: profili
   subview: true
@@ -2081,15 +2141,21 @@ views:
       - input_number.ct_estate_notte
       - input_boolean.hem_ospiti
       - input_boolean.hem_fuori_casa_da_inim
+      - input_boolean.hem_fuori_casa_solo_inim
+      - input_number.hem_fuori_casa_ritardo
     - type: markdown
-      content: Casa segue Giorno/Notte. Assente indica Fuori casa. Una Vacanza selezionata resta attiva fino a un
-        cambio manuale.
+      content: >-
+        Casa segue Giorno/Notte. Assente indica Fuori casa. Una Vacanza selezionata resta attiva
+        fino a un cambio manuale. Per l'assenza senza GPS abilita il profilo automatico e l'opzione
+        Solo Inim. Servono inserimento Totale e scenario Totale confermato per il ritardo impostato.
+        Ospiti sospende l'automatismo.
   - type: grid
     cards:
     - type: conditional
       conditions:
-      - entity: input_text.hem_schema
-        state: '3'
+      - condition: state
+        entity: input_text.hem_schema
+        state: ['3', '4']
       card:
         type: entities
         title: Setpoint ridotti
@@ -2164,6 +2230,11 @@ views:
         - type: simple-entity
           entity: input_text.hem_notifiche_ultimo
           name: Ultimo avviso inviato
+    - type: conditional
+      conditions:
+      - entity: input_boolean.hem_impostazioni_avanzate
+        state: 'on'
+      card: *diagnostica_fv
 - title: Scenari Inim
   path: scenari-inim
   subview: true
@@ -2182,4 +2253,5 @@ views:
       icon_tap_action: *id020
     - type: markdown
       content: L’integrazione esegue il disinserimento usando il codice memorizzato. Usa la tastiera Inim per il
-        disinserimento. Gli inserimenti con conferma sono disponibili nella plancia separata per amministratori.
+        disinserimento, oppure usa InimHome. Per gli inserimenti con conferma serve la plancia separata
+        Scenari Inim, disponibile nel menu dopo installazione amministrativa.

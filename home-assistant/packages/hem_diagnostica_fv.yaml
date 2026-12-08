@@ -1,0 +1,48 @@
+template:
+- sensor:
+  - name: HEM Scelta fotovoltaica
+    unique_id: hem_fv_scelta
+    default_entity_id: sensor.hem_fv_scelta
+    state: >-
+      {% set piano = states('sensor.ct_controller_decisione') %}
+      {% set descrizione = {'Accumulo':'DAB · Utilizzo accumulo',
+          'Riscaldamento PDC':'PDC · Accumulo esaurito', 'Dissipazione puffer':'DAB · Dissipazione prioritaria',
+          'Standby':'Standby · Nessuna richiesta', 'Conservazione notturna':'Standby · Nessuna richiesta'} %}
+      {{ 'Manuale' if is_state('input_select.ct_controller_modo','Manuale') else descrizione.get(piano,piano) }}
+    attributes:
+      priorita_abilitata: "{{ is_state('input_boolean.hem_fv_priorita','on') }}"
+      priorita_attiva: "{{ is_state('sensor.ct_controller_decisione','PDC · Priorità fotovoltaica') and is_state('input_select.ct_controller_modo','Automatico') }}"
+      strategia: "{{ states('input_select.hem_fv_strategia') }}"
+      condizione: "{{ states('sensor.hem_condizione_priorita_fv') }}"
+      permanenza_secondi: >-
+        {% set da = state_attr('binary_sensor.hem_fv_preferenza_pdc','da') | int(0) %}
+        {{ [0,(as_timestamp(now()) | int) - da] | max if da else 0 }}
+      compensazione: >-
+        {% from 'hem_fotovoltaico.jinja' import misura_fv %}
+        {% set m = namespace(valore=none, produzione=none, surplus=none, compensazione='') %}
+        {% set _ = misura_fv(m,states('input_select.hem_fv_strategia'),is_state('binary_sensor.hem_fv_preferenza_pdc','on')) %}
+        {{ m.compensazione }}
+  - name: HEM Curva fotovoltaica
+    unique_id: hem_fv_curva
+    default_entity_id: sensor.hem_fv_curva
+    state: >-
+      {% from 'hem_curva_fv.jinja' import piano_curva %}
+      {% set p = namespace() %}
+      {% set _ = piano_curva(p) %}
+      {{ p.diagnosi }}
+    attributes:
+      offset: >-
+        {% from 'hem_curva_fv.jinja' import piano_curva %}
+        {% set p = namespace() %}
+        {% set _ = piano_curva(p) %}
+        {{ dict(ordinario=p.ordinario, richiesto=p.richiesto, confermato=p.confermato, fv_confermato=p.attiva) }}
+      permanenza_secondi: >-
+        {% set da = state_attr('binary_sensor.hem_fv_richiesta_curva','da') | int(0) %}
+        {{ [0,(as_timestamp(now()) | int) - da] | max if da else 0 }}
+      condizione: "{{ states('sensor.hem_condizione_curva_fv') }}"
+      offset_ripristino_pendente: >-
+        {{ states('input_text.hem_curva_fv_registro').startswith('ripristina|') }}
+      nuova_scrittura_secondi: >-
+        {% set durata = states('input_number.hem_curva_fv_intervallo') | int(600) %}
+        {% set scrittura = states('input_text.hem_curva_fv_ultima_scrittura') | int(0) %}
+        {{ [0, durata - ((as_timestamp(now()) | int) - scrittura)] | max if scrittura else 0 }}

@@ -1,0 +1,72 @@
+{# Il segno positivo del contatore di rete indica prelievo. #}
+{% macro misura_fv(contesto, tipo, attiva=false) -%}
+  {% set produzione = states('sensor.ems_potenza_fv') | float(none) %}
+  {% set rete = states('sensor.ems_potenza_rete') | float(none) %}
+  {% set contesto.produzione = produzione if produzione is not none and 0 <= produzione < 100000 else none %}
+  {% set contesto.surplus = [0, -rete] | max if rete is not none and -100000 < rete < 100000
+      and contesto.produzione is not none else none %}
+  {% set contesto.compensazione = 'Nessuna' %}
+  {% set contesto.valore = contesto.produzione if tipo == 'Produzione FV' else
+      contesto.surplus if tipo == 'Surplus FV' else none %}
+  {# Compensazione solo nel mantenimento. Il consenso è una condizione, non una misura. #}
+  {% if tipo == 'Surplus FV' and attiva and contesto.surplus is not none
+      and is_state('switch.inim_smartliving_pompa_di_calore','on') %}
+    {% set potenza = states('sensor.ems_potenza_pdc') | float(none) %}
+    {% set stima = states('input_number.hem_fv_assorbimento_pdc') | float(none) %}
+    {% if potenza is not none and 0 <= potenza < 100000 %}
+      {% set contesto.valore = [[0, -rete + potenza] | max, contesto.produzione] | min %}
+      {% set contesto.compensazione = 'Misura PDC' %}
+    {% elif stima is not none and stima > 0 %}
+      {% set contesto.valore = [[0, -rete + stima] | max, contesto.produzione] | min %}
+      {% set contesto.compensazione = 'Stima PDC' %}
+    {% endif %}
+  {% endif %}
+{%- endmacro %}
+
+{% macro fascia_fv(valore, salita, discesa, abilitata) -%}
+  {% if not abilitata %}
+    Disabilitata
+  {% elif valore is none %}
+    Dato FV indisponibile
+  {% elif salita is none or discesa is none or not 0 <= discesa < salita %}
+    Soglie non valide
+  {% elif valore > salita %}
+    Alta
+  {% elif valore < discesa %}
+    Bassa
+  {% else %}
+    Banda
+  {% endif %}
+{%- endmacro %}
+
+{# Un campione contrario annulla la permanenza. Al riavvio ripartono i tempi,
+   mentre una preferenza già acquisita si mantiene solo con un dato valido. #}
+{% macro permanenza(esito, fase, prima, candidato, configurazione, prima_config,
+                    durata_on, durata_off, adesso, riavvio=false) -%}
+  {% set valido = fase in ['Alta', 'Bassa', 'Banda'] and durata_on is not none
+      and durata_off is not none and durata_on > 0 and durata_off > 0 %}
+  {% set coerente = configurazione == prima_config %}
+  {% set esito.attiva = valido and prima and coerente %}
+  {% set esito.da = 0 %}
+  {% set esito.residuo = 0 %}
+  {% if valido and ((esito.attiva and fase == 'Bassa') or (not esito.attiva and fase == 'Alta')) %}
+    {% set esito.da = candidato if coerente and not riavvio and 0 < candidato <= adesso else adesso %}
+    {% set durata = durata_off if esito.attiva else durata_on %}
+    {% set esito.residuo = [0, durata - (adesso - esito.da)] | max %}
+    {% if esito.residuo == 0 %}
+      {% set esito.attiva = not esito.attiva %}
+      {% set esito.da = 0 %}
+    {% endif %}
+  {% endif %}
+{%- endmacro %}
+
+{% macro priorita_fv() -%}
+  {% set tipo = states('input_select.hem_fv_strategia') %}
+  {% set misure = namespace(valore=none, produzione=none, surplus=none, compensazione='') %}
+  {% set _ = misura_fv(misure, tipo, true) %}
+  {{ is_state('input_boolean.hem_fv_priorita','on')
+      and is_state('input_select.ct_controller_modo','Automatico')
+      and is_state('binary_sensor.hem_fv_preferenza_pdc','on')
+      and state_attr('binary_sensor.hem_fv_preferenza_pdc','strategia') == tipo
+      and misure.valore is not none }}
+{%- endmacro %}

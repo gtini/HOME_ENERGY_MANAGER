@@ -335,12 +335,11 @@ template:
     unique_id: hem_casa_daikin
     default_entity_id: sensor.hem_casa_daikin
     state: >-
-      {% from 'hem_interfaccia.jinja' import lettura %}
-      {% set consenso = states('binary_sensor.ct_daikin_consenso') %}
-      {% set operativa = states('sensor.ct_daikin_modalita_operativa') %}
-      {{ lettura('sensor.ct_daikin_mandata', '°C', '—') }} · Consenso
-      {{ consenso|upper if consenso in ['on','off'] else 'N/D' }} ·
-      {{ operativa if operativa not in ['unknown','unavailable'] else 'Modo N/D' }}
+      {% from 'hem_interfaccia.jinja' import riepilogo_stanza %}
+      {% set modo = states('sensor.ct_daikin_modalita_operativa') %}
+      {% set etichetta = {'heating':'Caldo','cooling':'Freddo','auto':'Auto'}.get(modo) %}
+      {{ riepilogo_stanza('sensor.ct_daikin_mandata', 'binary_sensor.ct_daikin_consenso') }}
+      {{ ' · ' ~ etichetta if etichetta else (' · ' ~ modo if modo not in ['unknown','unavailable'] else ' · Modo N/D') }}
   - name: HEM Casa ACS
     unique_id: hem_casa_acs
     default_entity_id: sensor.hem_casa_acs

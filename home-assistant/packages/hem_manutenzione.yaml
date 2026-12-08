@@ -20,7 +20,7 @@ script:
            and is_state('input_boolean.ct_controller_override_fan', 'off')
            and is_state('binary_sensor.ct_controller_guardia_termica', 'off') }}
     - condition: template
-      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown', '1', '2'] }}"
+      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown', '1', '2', '3'] }}"
     - if: "{{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}"
       then:
       - repeat:
@@ -33,13 +33,39 @@ script:
               value: >-
                 {% from 'hem_comfort.jinja' import parametro_boost %}
                 {{ parametro_boost(repeat.item, 'input_text') | float }}
+    - if: "{{ states('input_text.hem_schema') in ['', 'unknown', '1', '2'] }}"
+      then:
+      - repeat:
+          for_each:
+          - {entita: input_number.hem_fuori_casa_inverno, valore: 17.5}
+          - {entita: input_number.hem_fuori_casa_estate, valore: 28}
+          - {entita: input_number.hem_vacanza_inverno, valore: 15}
+          - {entita: input_number.hem_vacanza_estate, valore: 30}
+          - {entita: input_number.hem_antigelo, valore: 8}
+          sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: "{{ repeat.item.entita }}"
+            data:
+              value: "{{ repeat.item.valore }}"
+    # Parametri nuovi dello schema 4. I valori già personalizzati in schema 3 restano intatti.
     - repeat:
         for_each:
-        - {entita: input_number.hem_fuori_casa_inverno, valore: 17.5}
-        - {entita: input_number.hem_fuori_casa_estate, valore: 28}
-        - {entita: input_number.hem_vacanza_inverno, valore: 15}
-        - {entita: input_number.hem_vacanza_estate, valore: 30}
-        - {entita: input_number.hem_antigelo, valore: 8}
+        - {entita: input_number.hem_fv_soglia_on, valore: 1000}
+        - {entita: input_number.hem_fv_soglia_off, valore: 400}
+        - {entita: input_number.hem_fv_tempo_on, valore: 120}
+        - {entita: input_number.hem_fv_tempo_off, valore: 600}
+        - {entita: input_number.hem_fv_assorbimento_pdc, valore: 1000}
+        - {entita: input_number.hem_curva_fv_soglia_on, valore: 1000}
+        - {entita: input_number.hem_curva_fv_soglia_off, valore: 400}
+        - {entita: input_number.hem_curva_fv_tempo_on, valore: 300}
+        - {entita: input_number.hem_curva_fv_tempo_off, valore: 600}
+        - {entita: input_number.hem_curva_fv_intervallo, valore: 600}
+        - {entita: input_number.hem_offset_inverno, valore: -9}
+        - {entita: input_number.hem_offset_fv_inverno, valore: 0}
+        - {entita: input_number.hem_offset_estate, valore: 0}
+        - {entita: input_number.hem_offset_fv_estate, valore: -5}
+        - {entita: input_number.hem_fuori_casa_ritardo, valore: 600}
         sequence:
         - action: input_number.set_value
           target:
@@ -51,4 +77,4 @@ script:
       target:
         entity_id: input_text.hem_schema
       data:
-        value: '3'
+        value: '4'

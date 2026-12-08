@@ -1,6 +1,6 @@
 {% macro parametro_boost(parametro, sorgente='') -%}
   {% set limiti = {'inverno': [15, 25, 25], 'estate': [20, 30, 23], 'durata': [5, 180, 60]}[parametro] %}
-  {% set dominio = sorgente or ('input_number' if states('input_text.hem_schema') in ['2','3'] else 'input_text') %}
+  {% set dominio = sorgente or ('input_number' if states('input_text.hem_schema') in ['2','3','4'] else 'input_text') %}
   {% set valore = states(dominio ~ '.hem_boost_' ~ parametro) | float(none) %}
   {{ valore if valore is not none and limiti[0] <= valore <= limiti[1] else limiti[2] }}
 {%- endmacro %}
@@ -36,7 +36,7 @@
   {% set richiesto = states('input_select.hem_profilo_richiesto') %}
   {% set stagione_pronta = stagione == 'Inverno' or (stagione == 'Estate'
       and is_state('input_boolean.hem_estate_verificata', 'on')) %}
-  {% set ridotti = stagione_pronta and is_state('input_text.hem_schema', '3')
+  {% set ridotti = stagione_pronta and states('input_text.hem_schema') in ['3','4']
       and is_state('input_boolean.hem_profili_ridotti_verificati', 'on') %}
   {% if ridotti and richiesto == 'Vacanza' %}
     Vacanza
