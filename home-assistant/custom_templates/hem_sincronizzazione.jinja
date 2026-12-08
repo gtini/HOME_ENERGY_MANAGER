@@ -1,0 +1,96 @@
+{% from 'hem_comfort.jinja' import fascia, helper_ordinario, occupazione, residuo %}
+{% from 'hem_stagione.jinja' import stagione_confermata %}
+{% from 'hem_mappa.jinja' import feedback_mappa %}
+
+{# Una stanza si arma solo dopo aver osservato il target già allineato nella stessa
+   fascia, con feedback stabile. La firma cambia anche dopo disconnessione o rientro. #}
+{% macro sincronizzazione(stanza, termostato, memoria, riscontro) -%}
+  {% set stagione = stagione_confermata()|trim %}
+  {% set periodo = fascia()|trim %}
+  {% set richiesto = states('input_select.hem_profilo_richiesto') %}
+  {% set modo = 'heat' if stagione == 'Inverno' else 'cool' %}
+  {% set helper = helper_ordinario(stanza, stagione, periodo == 'Notte')|trim %}
+  {% set target = states(helper)|float(none) %}
+  {% set corrente = state_attr(termostato, 'temperature')|float(none) %}
+  {% set mappa = namespace(valori={}) %}
+  {% set _ = feedback_mappa(mappa) %}
+  {% set registro = mappa.valori[termostato] %}
+  {% set puffer = states('sensor.ct_puffer300_alto')|float(none) %}
+  {% set soglia = states('input_number.ct_guardia_puffer_on')|float(none) %}
+  {% set soglia_off = states('input_number.ct_guardia_puffer_off')|float(none) %}
+  {% set stagione_stabile = stagione in ['Inverno','Estate']
+      and is_state('input_select.hem_modalita_richiesta', stagione)
+      and is_state('sensor.hem_modalita_effettiva', stagione) %}
+  {% set ordinario = periodo in ['Giorno','Notte'] and richiesto in ['Casa','Notte']
+      and occupazione(stagione, periodo == 'Notte')|trim == periodo %}
+  {% set boost = residuo(stanza, stagione)|int(0) > 0 %}
+  {% set puffer_stabile = is_state('binary_sensor.ct_controller_guardia_termica', 'off')
+      and is_state('input_boolean.ct_controller_override_fan', 'off')
+      and puffer is not none and soglia is not none and soglia_off is not none
+      and 75 <= soglia <= 85 and 65 <= soglia_off <= 82 and soglia_off < soglia
+      and 0 <= puffer < soglia %}
+  {% set condizioni = stagione_stabile and ordinario and not boost and puffer_stabile
+      and is_state('input_text.hem_schema', '6')
+      and is_state('input_select.ct_controller_modo', 'Automatico')
+      and is_state('input_boolean.ct_parametri_inizializzati', 'on')
+      and is_state('input_boolean.ct_controller_profili_pronti', 'on') %}
+  {% set valido = is_state(riscontro, modo) and is_state(termostato, modo)
+      and state_attr(termostato, 'preset_mode') == 'manual'
+      and corrente is not none and 10 <= corrente <= 35.5
+      and target is not none and 10 <= target <= 35.5 %}
+  {% set azione = 'sospesa' %}
+  {% set firma = '' %}
+  {% if condizioni and valido and is_state(registro, '') %}
+    {% set osservate = [riscontro, termostato, helper, registro,
+      'input_select.modalita_climatica', 'input_select.ct_controller_modo',
+      'input_select.hem_modalita_richiesta', 'sensor.hem_modalita_effettiva',
+      'input_select.hem_profilo_richiesto', 'binary_sensor.hem_fuori_casa_automatico',
+      'input_boolean.hem_ospiti', 'input_datetime.ct_ora_notte', 'input_datetime.ct_ora_mattina',
+      'binary_sensor.ct_controller_guardia_termica', 'input_boolean.ct_controller_override_fan',
+      'input_text.hem_schema', 'input_text.hem_boost_' ~ stanza] %}
+    {% set ultima = namespace(istante=0) %}
+    {% for entita in expand(osservate) %}
+      {% set ultima.istante = [ultima.istante, as_timestamp(entita.last_changed)]|max %}
+    {% endfor %}
+    {% set firma = helper ~ '|' ~ ultima.istante %}
+    {# Il polling Inim installato è di 60 s. Lascia passare un ciclo del
+       dispatcher in più prima di considerare un valore successivo al comando. #}
+    {% set stabilizzazione = 30 %}
+    {% set assestamento_comando = 70 %}
+    {% set stabile = as_timestamp(now()) - ultima.istante >= stabilizzazione
+        and as_timestamp(now()) - as_timestamp(states[registro].last_changed) >= assestamento_comando %}
+    {% if (corrente - target)|abs <= 0.11 %}
+      {% set azione = 'osserva' if not is_state(memoria, firma) else 'allineata' %}
+    {% elif stabile and is_state(memoria, firma)
+        and as_timestamp(now()) - as_timestamp(states[memoria].last_changed) >= stabilizzazione
+        and state_attr(helper, 'min')|float(100) <= corrente <= state_attr(helper, 'max')|float(-100)
+        and (corrente * 2 - (corrente * 2)|round)|abs <= 0.001 %}
+      {% set azione = 'adotta' %}
+    {% else %}
+      {% set azione = 'ambigua' %}
+    {% endif %}
+  {% elif is_state('input_text.hem_schema', '6') and corrente is not none and target is not none
+      and (corrente - target)|abs > 0.11 and is_state(termostato, modo)
+      and (not is_state(memoria, '') or '|' in states(registro)) %}
+    {% set azione = 'ambigua' %}
+  {% endif %}
+  {% set motivo = '' %}
+  {% if azione == 'ambigua' %}
+    {% set motivo = 'feedback HEM in attesa' if '|' in states(registro) else
+       'stagione in transizione' if not stagione_stabile else
+       'profilo non ordinario' if not ordinario else
+       'Boost in corso' if boost else
+       'puffer o riconsegna' if not puffer_stabile else
+       'allineamento o origine incerta' %}
+  {% endif %}
+  {{ {'azione': azione, 'firma': firma, 'helper': helper, 'valore': corrente, 'motivo': motivo}|to_json }}
+{%- endmacro %}
+
+{# Conserva l'istante del cambio di preset, modalità o disponibilità separatamente
+   dagli aggiornamenti della temperatura misurata e del setpoint. #}
+{% macro qualita_riscontro(termostato) -%}
+  {% set valore = state_attr(termostato, 'temperature')|float(none) %}
+  {{ states(termostato) if states(termostato) in ['heat','cool']
+      and state_attr(termostato,'preset_mode') == 'manual'
+      and valore is not none and 10 <= valore <= 35.5 else 'Sospeso' }}
+{%- endmacro %}

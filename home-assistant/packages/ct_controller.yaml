@@ -501,19 +501,15 @@ template:
     unique_id: ct_controller_profilo
     default_entity_id: sensor.ct_controller_profilo
     state: |-
-      {% set season = states('input_select.modalita_climatica') %}
-      {% set ts = ['climate.inim_smartliving_thermostat_1', 'climate.inim_smartliving_thermostat_2', 'climate.inim_smartliving_thermostat_3', 'climate.inim_smartliving_thermostat_4', 'climate.inim_smartliving_thermostat_5'] %}
-      {% set rooms = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
-      {% set nt = states('input_datetime.ct_ora_notte') %}
-      {% set mt = states('input_datetime.ct_ora_mattina') %}
-      {% set timeok = nt|length == 8 and mt|length == 8 and mt < nt %}
-      {% set night = timeok and (is_state('input_select.hem_profilo_richiesto', 'Notte') or now().strftime('%H:%M:%S') >= nt or now().strftime('%H:%M:%S') < mt) %}
-      {% set ready = is_state('input_boolean.ct_controller_profili_pronti','on') and is_state('input_boolean.ct_parametri_inizializzati','on') and is_state('input_boolean.ct_controller_v46_pronto','on') %}
-      {% from 'hem_comfort.jinja' import profilo_effettivo %}
-      {% if season == 'Solo ACS' %}
+      {% from 'hem_comfort.jinja' import fascia, profilo_effettivo %}
+      {% set stagione = states('input_select.modalita_climatica') %}
+      {% set periodo = fascia()|trim %}
+      {% if stagione == 'Solo ACS' %}
         Sospeso
+      {% elif periodo == 'Non valida' %}
+        Orari non validi
       {% else %}
-        {{ profilo_effettivo(season, night)|trim if timeok else 'Orari non validi' }}
+        {{ profilo_effettivo(stagione, periodo == 'Notte')|trim }}
       {% endif %}
   - name: CT Termostati con feedback valido
     unique_id: ct_controller_termostati_validi
@@ -643,6 +639,59 @@ automation:
     - action: input_boolean.turn_off
       target:
         entity_id: input_boolean.ct_controller_override_fan
+  - if: "{{ is_state('input_text.hem_schema', '6') }}"
+    then:
+    - variables:
+        stanze_sync: >-
+          {% from 'hem_mappa.jinja' import stanze_termostati %}
+          {% set m = namespace(valori={}) %}
+          {% set _ = stanze_termostati(m) %}
+          {{ m.valori }}
+    - repeat:
+        for_each: "{{ stanze_sync.keys()|list }}"
+        sequence:
+        - variables:
+            stanza: "{{ repeat.item }}"
+            termostato: "{{ stanze_sync[repeat.item] }}"
+            memoria: "{{ 'input_text.hem_sync_' ~ repeat.item }}"
+            riscontro: "{{ 'sensor.hem_sync_riscontro_' ~ repeat.item }}"
+        - variables:
+            sync: >-
+              {% from 'hem_sincronizzazione.jinja' import sincronizzazione %}
+              {{ sincronizzazione(stanza, termostato, memoria, riscontro)|from_json }}
+        - variables:
+            osservazione: >-
+              {{ sync.firma if sync.azione in ['osserva', 'allineata'] else
+                 '?' ~ sync.firma ~ '|' ~ sync.valore ~ '|' ~ sync.motivo if sync.azione == 'ambigua' else '' }}
+        - choose:
+          - conditions: "{{ sync.azione == 'adotta' }}"
+            sequence:
+            - condition: template
+              value_template: >-
+                {% from 'hem_sincronizzazione.jinja' import sincronizzazione %}
+                {{ (sincronizzazione(stanza, termostato, memoria, riscontro)|from_json) == sync }}
+            - action: input_number.set_value
+              target:
+                entity_id: "{{ sync.helper }}"
+              data:
+                value: "{{ sync.valore }}"
+              continue_on_error: true
+          - conditions: "{{ not is_state(memoria, osservazione) }}"
+            sequence:
+            - if: "{{ sync.azione == 'ambigua' }}"
+              then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.hem_sync_ultimo_dubbio
+                data:
+                  value: "{{ now().isoformat(timespec='seconds') }} · {{ stanza|capitalize }} · {{ sync.valore }} °C · {{ sync.motivo }}"
+                continue_on_error: true
+            - action: input_text.set_value
+              target:
+                entity_id: "{{ memoria }}"
+              data:
+                value: "{{ osservazione }}"
+              continue_on_error: true
   - variables:
       stagione_ciclo: |-
         {% from 'hem_stagione.jinja' import stagione_confermata %}
@@ -714,7 +763,7 @@ automation:
           {% set tutte = expand(mappa.valori.keys() | list) | selectattr('state','eq','on') | list | count == 5 %}
           {% if e in mappa.valori.values() and field in ['state','preset_mode','temperature'] %}
             {{ (safe or (inverno and active and owner and carico and tutte))
-                and (inverno or (profilo('comando') | trim) == comando) }}
+                and (profilo('comando') | trim) == comando }}
           {% elif e == a and field == 'state' %}
             {{ (v == 'off' or (v == 'on' and safe and not owner and is_state(d,'off')
                 and is_state('climate.balcone_pdc_altherma_acqua_in_uscita','cool' if estate else 'heat')))

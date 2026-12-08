@@ -1,0 +1,16 @@
+inserisci:
+  name: Attiva scenario Inim
+  description: Richiede Totale, Notte o Disinserito e verifica il riscontro della centrale.
+  fields:
+    scenario:
+      name: Scenario
+      required: true
+      selector:
+        select:
+          options:
+          - value: totale
+            label: Ins. Totale
+          - value: notte
+            label: Ins. Notte
+          - value: disinserito
+            label: Disinserito

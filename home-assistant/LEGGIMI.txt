@@ -1,3 +1,10 @@
+HOME ENERGY MANAGER 5.0.0-rc.8
+Per aggiornare il componente e la plancia amministrativa Inim seguire docs/STATO-RC8.md.
+
+HOME ENERGY MANAGER 5.0.0-rc.7
+Per file, migrazione allo schema 6, configurazione scenari e rollback da rc.6
+seguire docs/STATO-RC7.md.
+
 HOME ENERGY MANAGER 5.0.0-rc.6
 Per elenco file, migrazione a schema 5 e rollback da rc.5
 seguire docs/STATO-RC6.md.

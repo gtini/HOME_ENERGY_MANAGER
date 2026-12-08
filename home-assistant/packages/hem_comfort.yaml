@@ -11,6 +11,104 @@ input_boolean:
     name: HEM Impostazioni avanzate
     initial: false
 input_number:
+  ct_inverno_notte_ingresso:
+    name: CT Ingresso · inverno notte
+    min: 12
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_inverno_notte_camera:
+    name: CT Camera · inverno notte
+    min: 12
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_inverno_notte_cucina:
+    name: CT Cucina · inverno notte
+    min: 12
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_inverno_notte_cameretta:
+    name: CT Cameretta · inverno notte
+    min: 12
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_inverno_notte_studio:
+    name: CT Studio · inverno notte
+    min: 12
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_inverno_stanzino:
+    name: CT Ripostiglio · inverno giorno
+    min: 15
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_inverno_notte_stanzino:
+    name: CT Ripostiglio · inverno notte
+    min: 12
+    max: 25
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_notte_ingresso:
+    name: CT Ingresso · estate notte
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_notte_camera:
+    name: CT Camera · estate notte
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_notte_cucina:
+    name: CT Cucina · estate notte
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_notte_cameretta:
+    name: CT Cameretta · estate notte
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_notte_studio:
+    name: CT Studio · estate notte
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_stanzino:
+    name: CT Ripostiglio · estate giorno
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
+  ct_estate_notte_stanzino:
+    name: CT Ripostiglio · estate notte
+    min: 20
+    max: 30
+    step: 0.5
+    mode: box
+    unit_of_measurement: °C
   hem_boost_inverno:
     name: Temperatura Boost inverno
     min: 15
@@ -34,6 +132,29 @@ input_number:
     unit_of_measurement: min
 # Le tre entità storiche restano disponibili per migrazione e rollback.
 input_text:
+  hem_sync_ingresso:
+    name: HEM Osservazione setpoint ingresso
+    initial: ''
+    max: 128
+  hem_sync_camera:
+    name: HEM Osservazione setpoint camera
+    initial: ''
+    max: 128
+  hem_sync_cucina:
+    name: HEM Osservazione setpoint cucina
+    initial: ''
+    max: 128
+  hem_sync_cameretta:
+    name: HEM Osservazione setpoint cameretta
+    initial: ''
+    max: 128
+  hem_sync_studio:
+    name: HEM Osservazione setpoint studio
+    initial: ''
+    max: 128
+  hem_sync_ultimo_dubbio:
+    name: HEM Ultimo setpoint non adottato
+    max: 200
   hem_boost_inverno:
     name: HEM Setpoint Boost inverno (°C)
     max: 5
@@ -134,6 +255,37 @@ automation:
       value: ''
 
 template:
+- sensor:
+  - name: HEM Riscontro termostato ingresso
+    unique_id: hem_sync_riscontro_ingresso
+    default_entity_id: sensor.hem_sync_riscontro_ingresso
+    state: >-
+      {% from 'hem_sincronizzazione.jinja' import qualita_riscontro %}
+      {{ qualita_riscontro('climate.inim_smartliving_thermostat_1') }}
+  - name: HEM Riscontro termostato camera
+    unique_id: hem_sync_riscontro_camera
+    default_entity_id: sensor.hem_sync_riscontro_camera
+    state: >-
+      {% from 'hem_sincronizzazione.jinja' import qualita_riscontro %}
+      {{ qualita_riscontro('climate.inim_smartliving_thermostat_2') }}
+  - name: HEM Riscontro termostato cucina
+    unique_id: hem_sync_riscontro_cucina
+    default_entity_id: sensor.hem_sync_riscontro_cucina
+    state: >-
+      {% from 'hem_sincronizzazione.jinja' import qualita_riscontro %}
+      {{ qualita_riscontro('climate.inim_smartliving_thermostat_3') }}
+  - name: HEM Riscontro termostato cameretta
+    unique_id: hem_sync_riscontro_cameretta
+    default_entity_id: sensor.hem_sync_riscontro_cameretta
+    state: >-
+      {% from 'hem_sincronizzazione.jinja' import qualita_riscontro %}
+      {{ qualita_riscontro('climate.inim_smartliving_thermostat_4') }}
+  - name: HEM Riscontro termostato studio
+    unique_id: hem_sync_riscontro_studio
+    default_entity_id: sensor.hem_sync_riscontro_studio
+    state: >-
+      {% from 'hem_sincronizzazione.jinja' import qualita_riscontro %}
+      {{ qualita_riscontro('climate.inim_smartliving_thermostat_5') }}
 - sensor:
   - name: HEM Modalità effettiva
     unique_id: hem_modalita_effettiva

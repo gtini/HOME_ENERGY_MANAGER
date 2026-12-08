@@ -1,5 +1,6 @@
-{% from 'hem_comfort.jinja' import setpoint %}
-{% from 'hem_mappa.jinja' import feedback_mappa, fancoil_mappa %}
+{% from 'hem_comfort.jinja' import fascia, setpoint %}
+{% from 'hem_mappa.jinja' import feedback_mappa, fancoil_mappa, stanze_termostati %}
+{% from 'hem_sincronizzazione.jinja' import sincronizzazione %}
 
 {% macro profilo(campo) %}
   {% set stagione = states('input_select.modalita_climatica') %}
@@ -7,20 +8,18 @@
   {% set mappa_feedback = namespace(valori={}) %}
   {% set _ = fancoil_mappa(mappa_fan) %}
   {% set _ = feedback_mappa(mappa_feedback) %}
-  {% set termostati = mappa_fan.valori.values() | list %}
-  {% set stanze = ['ingresso', 'camera', 'cucina', 'cameretta', 'studio'] %}
-  {% set notte_da = states('input_datetime.ct_ora_notte') %}
-  {% set giorno_da = states('input_datetime.ct_ora_mattina') %}
-  {% set orari_validi = notte_da|length == 8 and giorno_da|length == 8 and giorno_da < notte_da %}
+  {% set mappa_stanze = namespace(valori={}) %}
+  {% set _ = stanze_termostati(mappa_stanze) %}
+  {% set stanze = mappa_stanze.valori.keys()|list %}
+  {% set fascia_attiva = fascia()|trim %}
   {% if stagione == 'Solo ACS' %}
     {{ 'Sospeso · Solo ACS' if campo == 'stato' else 'ATTESA' }}
-  {% elif not orari_validi or not is_state('input_boolean.ct_controller_profili_pronti', 'on')
+  {% elif fascia_attiva == 'Non valida' or not is_state('input_boolean.ct_controller_profili_pronti', 'on')
       or not is_state('input_boolean.ct_parametri_inizializzati', 'on')
       or not is_state('input_boolean.ct_controller_v46_pronto', 'on') %}
     {{ 'Parametri non validi' if campo == 'stato' else 'ATTESA' }}
   {% else %}
-    {% set ora = now().strftime('%H:%M:%S') %}
-    {% set notte = is_state('input_select.hem_profilo_richiesto', 'Notte') or ora >= notte_da or ora < giorno_da %}
+    {% set notte = fascia_attiva == 'Notte' %}
     {% set modo = 'heat' if stagione == 'Inverno' else 'cool' if stagione == 'Estate' else 'off' %}
     {% set temperatura_puffer = states('sensor.ct_puffer300_alto') | float(none) %}
     {% set carico_confermato = is_state('input_boolean.ct_controller_override_fan', 'on')
@@ -41,8 +40,9 @@
     {% set inizio = (as_timestamp(now()) // 10) | int % 5 %}
     {% for indice in range(5) %}
       {% set posizione = (indice + inizio) % 5 %}
-      {% set termostato = termostati[posizione] %}
-      {% set atteso = setpoint(stanze[posizione], stagione, notte) | trim | float(none) %}
+      {% set stanza = stanze[posizione] %}
+      {% set termostato = mappa_stanze.valori[stanza] %}
+      {% set atteso = setpoint(stanza, stagione, notte) | trim | float(none) %}
       {% set corrente = state_attr(termostato, 'temperature') | float(none) %}
       {% set comando = '' %}
       {% if states(termostato) not in ['heat', 'cool', 'off']
@@ -53,7 +53,15 @@
       {% elif modo != 'off' and state_attr(termostato, 'preset_mode') != 'manual' %}
         {% set comando = termostato ~ '|preset_mode|manual' %}
       {% elif modo != 'off' and (corrente is none or (corrente - atteso)|abs > 0.11) %}
-        {% set comando = termostato ~ '|temperature|' ~ atteso %}
+        {# Anche tra la lettura del dispatcher e l'invio può arrivare un setpoint. #}
+        {% set esterno = is_state('input_text.hem_schema', '6')
+            and (sincronizzazione(stanza, termostato, 'input_text.hem_sync_' ~ stanza,
+              'sensor.hem_sync_riscontro_' ~ stanza)|from_json).azione == 'adotta' %}
+        {% if not esterno %}
+          {% set comando = termostato ~ '|temperature|' ~ atteso %}
+        {% else %}
+          {% set esito.da_allineare = esito.da_allineare + 1 %}
+        {% endif %}
       {% endif %}
       {% if comando %}
         {% set esito.da_allineare = esito.da_allineare + 1 %}

@@ -1,6 +1,6 @@
 {% macro parametro_boost(parametro, sorgente='') -%}
   {% set limiti = {'inverno': [15, 25, 25], 'estate': [20, 30, 23], 'durata': [5, 180, 60]}[parametro] %}
-  {% set dominio = sorgente or ('input_number' if states('input_text.hem_schema') in ['2','3','4','5'] else 'input_text') %}
+  {% set dominio = sorgente or ('input_number' if states('input_text.hem_schema') in ['2','3','4','5','6','6','6'] else 'input_text') %}
   {% set valore = states(dominio ~ '.hem_boost_' ~ parametro) | float(none) %}
   {{ valore if valore is not none and limiti[0] <= valore <= limiti[1] else limiti[2] }}
 {%- endmacro %}
@@ -16,18 +16,32 @@
      if consentito and record|length == 2 and record[0] == stagione else 0 }}
 {%- endmacro %}
 
+{% macro helper_ordinario(stanza, stagione, notte) -%}
+  {{ 'input_number.ct_' ~ stagione|lower ~ ('_notte_' if notte else '_') ~ stanza }}
+{%- endmacro %}
+
+{% macro fascia() -%}
+  {% set notte = states('input_datetime.ct_ora_notte') %}
+  {% set giorno = states('input_datetime.ct_ora_mattina') %}
+  {% set ora = now().strftime('%H:%M:%S') %}
+  {{ 'Non valida' if not (giorno|length == notte|length == 8 and giorno < notte) else
+     'Notte' if is_state('input_select.hem_profilo_richiesto', 'Notte') or ora >= notte or ora < giorno
+     else 'Giorno' }}
+{%- endmacro %}
+
 {% macro setpoint(stanza, stagione, notte) -%}
   {% set suffisso = 'inverno' if stagione == 'Inverno' else 'estate' %}
-  {% set giorno = 'input_number.ct_' ~ suffisso ~ '_' ~ stanza %}
-  {% set ridotto = 'input_number.ct_setpoint_notte' if stagione == 'Inverno'
+  {% set profilo = profilo_effettivo(stagione, notte)|trim %}
+  {% set ordinario = helper_ordinario(stanza, stagione, profilo == 'Notte')|trim %}
+  {% set ridotto_legacy = 'input_number.ct_setpoint_notte' if stagione == 'Inverno'
       else 'input_number.ct_estate_notte' %}
   {% set boost = parametro_boost(suffisso)|float(none) %}
   {% set valido = boost is not none and (15 <= boost <= 25 if stagione == 'Inverno'
       else 20 <= boost <= 30) %}
-  {% set profilo = profilo_effettivo(stagione, notte)|trim %}
   {% set target = 'input_number.hem_fuori_casa_' ~ suffisso if profilo == 'Fuori casa' else
       'input_number.hem_vacanza_' ~ suffisso if profilo == 'Vacanza' else
-      ridotto if profilo == 'Notte' else giorno %}
+      ridotto_legacy if profilo == 'Notte' and not is_state('input_text.hem_schema', '6')
+      else ordinario %}
   {{ boost if residuo(stanza, stagione)|int(0) > 0 and valido else states(target) }}
 {%- endmacro %}
 
@@ -36,7 +50,7 @@
   {% set richiesto = states('input_select.hem_profilo_richiesto') %}
   {% set stagione_pronta = stagione == 'Inverno' or (stagione == 'Estate'
       and is_state('input_boolean.hem_estate_verificata', 'on')) %}
-  {% set ridotti = stagione_pronta and states('input_text.hem_schema') in ['3','4','5']
+  {% set ridotti = stagione_pronta and states('input_text.hem_schema') in ['3','4','5','6','6']
       and is_state('input_boolean.hem_profili_ridotti_verificati', 'on') %}
   {% if ridotti and richiesto == 'Vacanza' %}
     Vacanza
@@ -55,7 +69,7 @@
 {% macro profilo_effettivo(stagione, notte) -%}
   {% set profilo = occupazione(stagione, notte) | trim %}
   {% if profilo == 'Fuori casa' and is_state('input_select.hem_profilo_richiesto', 'Casa')
-      and is_state('input_text.hem_schema', '5')
+      and states('input_text.hem_schema') in ['5','6']
       and is_state('input_select.ct_controller_modo', 'Automatico')
       and is_state('sensor.hem_modalita_effettiva', stagione)
       and is_state('binary_sensor.ct_daikin_consenso', 'on')

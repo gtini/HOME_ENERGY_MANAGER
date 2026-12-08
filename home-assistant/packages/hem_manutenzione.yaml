@@ -20,7 +20,15 @@ script:
            and is_state('input_boolean.ct_controller_override_fan', 'off')
            and is_state('binary_sensor.ct_controller_guardia_termica', 'off') }}
     - condition: template
-      value_template: "{{ states('input_text.hem_schema') in ['', 'unknown', '1', '2', '3', '4'] }}"
+      value_template: >-
+        {% set inverno = states('input_number.ct_setpoint_notte')|float(none) %}
+        {% set estate = states('input_number.ct_estate_notte')|float(none) %}
+        {{ states('input_text.hem_schema') in ['', 'unknown', '1', '2', '3', '4', '5']
+           and inverno is not none and 12 <= inverno <= 25
+           and estate is not none and 20 <= estate <= 30 }}
+    - variables:
+        notte_inverno: "{{ states('input_number.ct_setpoint_notte')|float }}"
+        notte_estate: "{{ states('input_number.ct_estate_notte')|float }}"
     - if: "{{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}"
       then:
       - repeat:
@@ -74,14 +82,40 @@ script:
               entity_id: "{{ repeat.item.entita }}"
             data:
               value: "{{ repeat.item.valore }}"
+    - if: "{{ not is_state('input_text.hem_schema', '5') }}"
+      then:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.hem_fuori_casa_fv_soglia
+        data:
+          value: 1000
+    - repeat:
+        for_each: [ingresso, camera, cucina, cameretta, studio, stanzino]
+        sequence:
+        - action: input_number.set_value
+          target:
+            entity_id: "{{ 'input_number.ct_inverno_notte_' ~ repeat.item }}"
+          data:
+            value: "{{ notte_inverno }}"
+        - action: input_number.set_value
+          target:
+            entity_id: "{{ 'input_number.ct_estate_notte_' ~ repeat.item }}"
+          data:
+            value: "{{ notte_estate }}"
+    # I nuovi Giorno del Ripostiglio partono dai valori globali di riferimento.
     - action: input_number.set_value
       target:
-        entity_id: input_number.hem_fuori_casa_fv_soglia
+        entity_id: input_number.ct_inverno_stanzino
       data:
-        value: 1000
+        value: "{{ [15, notte_inverno]|max }}"
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.ct_estate_stanzino
+      data:
+        value: "{{ notte_estate }}"
     # Registrare lo schema solo dopo la copia di tutti i valori.
     - action: input_text.set_value
       target:
         entity_id: input_text.hem_schema
       data:
-        value: '5'
+        value: '6'

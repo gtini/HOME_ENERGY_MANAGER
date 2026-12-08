@@ -304,7 +304,8 @@ views:
           entity: sensor.hem_scheda_ingresso
           attribute: temperatura
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_1
           style:
             left: 7%
             top: 32%
@@ -318,7 +319,8 @@ views:
           entity: sensor.hem_scheda_ingresso
           attribute: setpoint
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_1
           style:
             left: 7%
             top: 51%
@@ -465,7 +467,8 @@ views:
           entity: sensor.hem_scheda_camera
           attribute: temperatura
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_2
           style:
             left: 7%
             top: 32%
@@ -479,7 +482,8 @@ views:
           entity: sensor.hem_scheda_camera
           attribute: setpoint
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_2
           style:
             left: 7%
             top: 51%
@@ -626,7 +630,8 @@ views:
           entity: sensor.hem_scheda_cucina
           attribute: temperatura
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_3
           style:
             left: 7%
             top: 32%
@@ -640,7 +645,8 @@ views:
           entity: sensor.hem_scheda_cucina
           attribute: setpoint
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_3
           style:
             left: 7%
             top: 51%
@@ -787,7 +793,8 @@ views:
           entity: sensor.hem_scheda_cameretta
           attribute: temperatura
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_4
           style:
             left: 7%
             top: 32%
@@ -801,7 +808,8 @@ views:
           entity: sensor.hem_scheda_cameretta
           attribute: setpoint
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_4
           style:
             left: 7%
             top: 51%
@@ -948,7 +956,8 @@ views:
           entity: sensor.hem_scheda_studio
           attribute: temperatura
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_5
           style:
             left: 7%
             top: 32%
@@ -962,7 +971,8 @@ views:
           entity: sensor.hem_scheda_studio
           attribute: setpoint
           tap_action:
-            action: none
+            action: more-info
+            entity: climate.inim_smartliving_thermostat_5
           style:
             left: 7%
             top: 51%
@@ -1828,16 +1838,17 @@ views:
       name: Scenario confermato
       icon: mdi:shield-check-outline
       color: teal
-      tap_action: &id020
+      tap_action:
         action: none
-      icon_tap_action: *id020
+      icon_tap_action:
+        action: none
     - type: button
-      name: Scenari per amministratori
+      name: Inserimenti Inim
       icon: mdi:shield-key-outline
       icon_height: 28px
       tap_action:
         action: navigate
-        navigation_path: /centrale-termica/scenari-inim
+        navigation_path: /hem-inim/scenari
     - type: entities
       title: Presenza e ospiti
       show_header_toggle: false
@@ -2009,26 +2020,78 @@ views:
         variabile configurato qui.'
   - type: grid
     cards:
-    - type: entities
-      title: Setpoint inverno
-      show_header_toggle: false
-      entities:
-      - input_number.ct_inverno_ingresso
-      - input_number.ct_inverno_camera
-      - input_number.ct_inverno_cucina
-      - input_number.ct_inverno_cameretta
-      - input_number.ct_inverno_studio
-      - input_number.ct_setpoint_notte
-    - type: entities
-      title: Setpoint estate
-      show_header_toggle: false
-      entities:
-      - input_number.ct_estate_ingresso
-      - input_number.ct_estate_camera
-      - input_number.ct_estate_cucina
-      - input_number.ct_estate_cameretta
-      - input_number.ct_estate_studio
-      - input_number.ct_estate_notte
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: input_text.hem_schema
+        state: '6'
+      card:
+        type: vertical-stack
+        cards:
+        - type: entities
+          title: Setpoint inverno
+          show_header_toggle: false
+          entities:
+          - entity: input_number.ct_inverno_ingresso
+            name: Ingresso · Giorno
+          - entity: input_number.ct_inverno_notte_ingresso
+            name: Ingresso · Notte
+          - entity: input_number.ct_inverno_camera
+            name: Camera · Giorno
+          - entity: input_number.ct_inverno_notte_camera
+            name: Camera · Notte
+          - entity: input_number.ct_inverno_cucina
+            name: Cucina · Giorno
+          - entity: input_number.ct_inverno_notte_cucina
+            name: Cucina · Notte
+          - entity: input_number.ct_inverno_cameretta
+            name: Cameretta · Giorno
+          - entity: input_number.ct_inverno_notte_cameretta
+            name: Cameretta · Notte
+          - entity: input_number.ct_inverno_studio
+            name: Studio · Giorno
+          - entity: input_number.ct_inverno_notte_studio
+            name: Studio · Notte
+          - entity: input_number.ct_inverno_stanzino
+            name: Ripostiglio · da installare · Giorno
+          - entity: input_number.ct_inverno_notte_stanzino
+            name: Ripostiglio · da installare · Notte
+        - type: entities
+          title: Setpoint estate
+          show_header_toggle: false
+          entities:
+          - entity: input_number.ct_estate_ingresso
+            name: Ingresso · Giorno
+          - entity: input_number.ct_estate_notte_ingresso
+            name: Ingresso · Notte
+          - entity: input_number.ct_estate_camera
+            name: Camera · Giorno
+          - entity: input_number.ct_estate_notte_camera
+            name: Camera · Notte
+          - entity: input_number.ct_estate_cucina
+            name: Cucina · Giorno
+          - entity: input_number.ct_estate_notte_cucina
+            name: Cucina · Notte
+          - entity: input_number.ct_estate_cameretta
+            name: Cameretta · Giorno
+          - entity: input_number.ct_estate_notte_cameretta
+            name: Cameretta · Notte
+          - entity: input_number.ct_estate_studio
+            name: Studio · Giorno
+          - entity: input_number.ct_estate_notte_studio
+            name: Studio · Notte
+          - entity: input_number.ct_estate_stanzino
+            name: Ripostiglio · da installare · Giorno
+          - entity: input_number.ct_estate_notte_stanzino
+            name: Ripostiglio · da installare · Notte
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: input_text.hem_schema
+        state_not: '6'
+      card:
+        type: markdown
+        content: Per configurare Giorno e Notte per ambiente, eseguire Migra impostazioni in Advanced.
     - type: entities
       title: Boost
       show_header_toggle: false
@@ -2137,8 +2200,6 @@ views:
         name: Profilo effettivo
       - input_datetime.ct_ora_notte
       - input_datetime.ct_ora_mattina
-      - input_number.ct_setpoint_notte
-      - input_number.ct_estate_notte
       - input_boolean.hem_ospiti
       - input_boolean.hem_fuori_casa_da_inim
       - input_boolean.hem_fuori_casa_solo_inim
@@ -2157,7 +2218,7 @@ views:
       conditions:
       - condition: state
         entity: input_text.hem_schema
-        state: ['3', '4', '5']
+        state: ['3', '4', '5', '6']
       card:
         type: entities
         title: Setpoint ridotti
@@ -2213,6 +2274,8 @@ views:
         - sensor.ct_controller_prossimo_comando
         - sensor.ct_controller_stato_profilo
         - type: simple-entity
+          entity: input_text.hem_sync_ultimo_dubbio
+        - type: simple-entity
           entity: input_text.hem_ultima_anomalia_risolta
         - type: simple-entity
           entity: input_text.ct_controller_ultimo_errore
@@ -2237,23 +2300,3 @@ views:
       - entity: input_boolean.hem_impostazioni_avanzate
         state: 'on'
       card: *diagnostica_fv
-- title: Scenari Inim
-  path: scenari-inim
-  subview: true
-  icon: mdi:shield-key-outline
-  type: sections
-  max_columns: 2
-  sections:
-  - type: grid
-    cards:
-    - type: tile
-      entity: sensor.inim_smartliving_active_scenario
-      name: Scenario confermato
-      icon: mdi:shield-check-outline
-      color: teal
-      tap_action: *id020
-      icon_tap_action: *id020
-    - type: markdown
-      content: L’integrazione esegue il disinserimento usando il codice memorizzato. Usa la tastiera Inim per il
-        disinserimento, oppure usa InimHome. Per gli inserimenti con conferma serve la plancia separata
-        Scenari Inim, disponibile nel menu dopo installazione amministrativa.

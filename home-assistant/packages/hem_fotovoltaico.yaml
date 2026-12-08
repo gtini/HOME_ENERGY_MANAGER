@@ -140,7 +140,7 @@ template:
          is_state('input_boolean.hem_fv_priorita','on')
          and is_state('input_select.ct_controller_modo','Automatico')
          and is_state('sensor.hem_modalita_effettiva','Inverno')
-         and states('input_text.hem_schema') in ['4','5']) | trim }}
+         and states('input_text.hem_schema') in ['4','5','6']) | trim }}
     attributes:
       parametri: >-
         {{ [states('input_select.hem_fv_strategia'), states('input_number.hem_fv_soglia_on'),

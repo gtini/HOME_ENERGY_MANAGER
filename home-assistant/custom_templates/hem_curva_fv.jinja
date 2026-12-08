@@ -34,7 +34,7 @@
       and is_state('input_boolean.ct_controller_override_fan','off') %}
   {% set gon = states('input_number.ct_guardia_puffer_on') | float(none) %}
   {% set puffer = states('sensor.ct_puffer300_alto') | float(none) %}
-  {% set c.ammessa = c.abilitata and c.automatico and states('input_text.hem_schema') in ['4','5']
+  {% set c.ammessa = c.abilitata and c.automatico and states('input_text.hem_schema') in ['4','5','6']
       and c.stagione == c.reale and is_state('sensor.hem_modalita_effettiva',c.stagione)
       and c.consenso == 'on' and is_state('switch.ripostiglio_controllo_puffer_300l_circolatore_puffer','off')
       and is_state('sensor.ct_controller_guardia_config','Valida') and c.stabile

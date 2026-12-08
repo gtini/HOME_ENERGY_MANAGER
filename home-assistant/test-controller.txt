@@ -1,4 +1,4 @@
-251 casi Jinja simulati PASS; 429 template compilati (inclusi dashboard).
+337 casi Jinja simulati PASS; 461 template compilati (inclusi dashboard).
 PASS Caso reale 23:16: guardia OFF
 PASS Caso reale: accumulo
 PASS Profilo notte cambia con vasca calda
@@ -245,9 +245,95 @@ PASS Fuori casa manuale conserva il ridotto selezionato
 PASS Estate confermata usa il proprio target Giorno
 PASS In Estate senza surplus torna al target ridotto di stagione
 PASS Schema 4 può avviare la migrazione incrementale
-PASS Schema 4 salta gli interventi di migrazioni precedenti: {{ states('input_text.hem_schema') in ['', 'unknown', '1'] }}
-PASS Schema 4 salta gli interventi di migrazioni precedenti: {{ states('input_text.hem_schema') in ['', 'unknown', '1', '2'] }}
-PASS Schema 4 salta gli interventi di migrazioni precedenti: {{ states('input_text.hem_schema') in ['', 'unknown', '1', '2', '3'] }}
-PASS Soglia per il solo Fuori casa inizializzata a 1000 W
+PASS Schema 4 inizializza la soglia Fuori casa
+PASS Soglia di partenza Fuori casa
+PASS Schema 5 migra le notti
 PASS Schema 5 non riscrive la soglia personalizzata
+PASS La migrazione comprende il Ripostiglio
+PASS Destinazione notte inverno ingresso
+PASS Copia il globale effettivo inverno ingresso
+PASS Destinazione notte estate ingresso
+PASS Copia il globale effettivo estate ingresso
+PASS Destinazione notte inverno camera
+PASS Copia il globale effettivo inverno camera
+PASS Destinazione notte estate camera
+PASS Copia il globale effettivo estate camera
+PASS Destinazione notte inverno cucina
+PASS Copia il globale effettivo inverno cucina
+PASS Destinazione notte estate cucina
+PASS Copia il globale effettivo estate cucina
+PASS Destinazione notte inverno cameretta
+PASS Copia il globale effettivo inverno cameretta
+PASS Destinazione notte estate cameretta
+PASS Copia il globale effettivo estate cameretta
+PASS Destinazione notte inverno studio
+PASS Copia il globale effettivo inverno studio
+PASS Destinazione notte estate studio
+PASS Copia il globale effettivo estate studio
+PASS Destinazione notte inverno stanzino
+PASS Copia il globale effettivo inverno stanzino
+PASS Destinazione notte estate stanzino
+PASS Copia il globale effettivo estate stanzino
+PASS Migrazione sospesa se il valore sorgente è ignoto
+PASS Schema 6 tutela i valori personalizzati
+PASS Inverno · osservazione allineata
+PASS Inverno · adotta tastiera Giorno
+PASS Inverno · destinazione tastiera Giorno
+PASS Inverno · valore tastiera Giorno
+PASS Inverno · proposta HEM lascia spazio all’adozione
+PASS Inverno · nessun comando dopo la persistenza
+PASS Inverno · osservazione allineata
+PASS Inverno · adotta tastiera Notte
+PASS Inverno · destinazione tastiera Notte
+PASS Inverno · valore tastiera Notte
+PASS Inverno · proposta HEM lascia spazio all’adozione
+PASS Inverno · nessun comando dopo la persistenza
+PASS Estate · osservazione allineata
+PASS Estate · adotta climate.set_temperature Giorno
+PASS Estate · destinazione climate.set_temperature Giorno
+PASS Estate · valore climate.set_temperature Giorno
+PASS Estate · proposta HEM lascia spazio all’adozione
+PASS Estate · nessun comando dopo la persistenza
+PASS Estate · osservazione allineata
+PASS Estate · adotta climate.set_temperature Notte
+PASS Estate · destinazione climate.set_temperature Notte
+PASS Estate · valore climate.set_temperature Notte
+PASS Estate · proposta HEM lascia spazio all’adozione
+PASS Estate · nessun comando dopo la persistenza
+PASS Riavvio: il primo valore divergente non viene adottato
+PASS Riconnessione tra cicli invalida la base
+PASS Riconnessione: feedback non disponibile escluso
+PASS Riconnessione: prima lettura valida divergente esclusa
+PASS Conferma HEM pendente non adottata
+PASS Modifica simultanea a scrittura HEM: origine ambigua
+PASS Feedback tardivo dopo la conferma non modifica il profilo
+PASS Impostazione HEM attiva prevale sul feedback simultaneo
+PASS Modificare Notte durante Giorno non riscrive il climate
+PASS Modificare un helper inattivo non disarma la fascia corrente
+PASS Alle 23:00 non adotta una modifica coincidente
+PASS Alle 23:00 ricalcola l’helper della fascia
+PASS Alle 05:00 non adotta una modifica coincidente
+PASS Alle 05:00 ricalcola l’helper della fascia
+PASS Boost non modifica il target ordinario
+PASS Termine Boost scarta il valore Boost come input esterno
+PASS Termine Boost riallinea alla Notte individuale
+PASS Sincronizzazione sospesa con input_boolean.ct_controller_override_fan = on
+PASS Sincronizzazione sospesa con binary_sensor.ct_controller_guardia_termica = on
+PASS Sincronizzazione sospesa con input_select.hem_modalita_richiesta = Estate
+PASS Sincronizzazione sospesa con sensor.hem_modalita_effettiva = Transizione Estate
+PASS Sincronizzazione sospesa con input_select.hem_profilo_richiesto = Assente
+PASS Sincronizzazione sospesa con input_select.hem_profilo_richiesto = Vacanza
+PASS Sincronizzazione sospesa con input_select.hem_modalita_richiesta = OFF
+PASS Sincronizzazione sospesa con input_select.hem_modalita_richiesta = Solo ACS
+PASS Riconsegna dopo dissipazione invalida la base precedente
+PASS Cambio nativo heat/cool comporta riallineamento stagionale
+PASS Cambio nativo preset comporta ritorno a manual
+PASS Cinque controlli nativi attivi nelle dieci etichette temperatura e setpoint
+PASS Nessuna entità climate ipotizzata per Ripostiglio
+PASS Ripostiglio escluso dalla sincronizzazione e dai comandi clima
+PASS La plancia amministrativa sostituisce la sottovista informativa
+PASS Tre scenari mediati dal backend
+PASS Il disinserimento è disponibile soltanto nella plancia amministrativa
+PASS I pulsanti Inim richiedono conferma esplicita
+PASS Nessun comando diretto di disinserimento o Blocco GAS nelle plance HEM
 Limiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.

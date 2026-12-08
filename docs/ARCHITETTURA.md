@@ -7,7 +7,7 @@
 | Adattatori `ct_*` | Normalizzazione delle integrazioni Shelly, Inim e Daikin. I nomi pubblici `ct_` e `ems_` restano stabili. |
 | `hem_energia.jinja` | Decisione e proposta comando dei generatori con isteresi, tempi, validità dei dati e priorità della guardia. |
 | `hem_stagione.jinja` | Stagione del dispatcher, abilitazione funzionale dei nuovi modi e diagnostica della richiesta. Le valvole manuali sono gestite dall'utente. |
-| `hem_profili.jinja` e `hem_comfort.jinja` | Orari, setpoint stagionali, profilo di occupazione e scadenza Boost. |
+| `hem_profili.jinja`, `hem_comfort.jinja` e `hem_sincronizzazione.jinja` | Orari, target per stagione e ambiente, Boost e adozione prudente del setpoint esterno nel ciclo seriale. |
 | `hem_dissipazione.jinja` | Forzatura dei cinque fancoil, confronto con richiesta corrente e condizioni di riconsegna. |
 | `ct_controller.yaml` | Dispatcher seriale. Ricontrollo degli interblocchi, registro persistente prima della scrittura fisica e attesa del riscontro. |
 | `hem_diagnostica.yaml` e `hem_avvisi.yaml` | Stato attuale, feedback, ultimo rientro, supervisione del dispatcher e notifiche facoltative dei guasti persistenti. |
@@ -18,11 +18,13 @@ Il registro usa `entità|campo|valore;epoch;tentativo`. I record v4.6 di due cam
 
 ## Presentazione
 
-`hem_interfaccia.yaml` e la macro omonima espongono valori di sola lettura per Domotica Casa, le schede ambiente e il bilancio di rete. Il LED fancoil usa il feedback dell'uscita e distingue ON, OFF e stato ignoto. La scheda ambiente invoca `script.hem_boost` per attivazione e annullamento. Lo schema 2 rende autoritativi i parametri numerici del Boost, lo schema 3 aggiunge solo quattro target ridotti e la soglia d'avviso antigelo. Le scadenze restano negli helper rc.1.
+`hem_interfaccia.yaml` e la macro omonima espongono valori di sola lettura per Domotica Casa, le schede ambiente e il bilancio di rete. Il LED fancoil usa il feedback dell'uscita e distingue ON, OFF e stato ignoto. La scheda ambiente invoca `script.hem_boost` per attivazione e annullamento. Lo schema 2 rende autoritativi i parametri numerici del Boost, lo schema 3 aggiunge solo quattro target ridotti e la soglia d'avviso antigelo. Le scadenze restano negli helper rc.1. Dallo schema 6 l’allineamento usa Giorno e Notte individuali. Il dispatcher può adottare un setpoint Inim dopo un allineamento osservato nella stessa fascia. Il registro pendente e la stabilità del feedback bloccano l’adozione nelle transizioni.
 
 La vista Centrale termica usa un pannello a tutta larghezza con due condizioni `screen` complementari. Da 1024 px CSS collega il Floorplan originale, sotto la soglia collega lo schema verticale tramite Picture Elements. In consultazione la card condizionale lascia scollegato il contenuto nascosto. Il modulo registrato nelle risorse Lovelace può essere precaricato dal frontend. Le frecce indicano il percorso idraulico e i LED mostrano il feedback logico.
 
 Nel compatto i valori provengono dagli attributi di `sensor.hem_sinottico_termico`, in sola lettura. Il trattino con unità indica hardware non integrato o una stima priva delle sonde necessarie. N/D indica un dato atteso ma indisponibile. La mandata dei convettori non si ricava dalla sonda DAB. Il ritorno Daikin richiede una misura dedicata e il valore energetico del puffer da 300 L richiede tutte e tre le sonde. Casa include il segno e la direzione dello scambio, Energia usa l'istanza Power Flow Card Plus già installata. Si vedano [Picture Elements](https://www.home-assistant.io/dashboards/picture-elements/) e [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus).
+
+I pulsanti della plancia amministrativa passano per `hem_inim.inserisci`. Il servizio valida utente, programmazione e disponibilità. Accetta anche Disinserito dalla rc.8. Verifica poi scenario attivo e modi delle tre aree. La diagnosi del rifiuto resta nell’integrazione Inim. I permessi delle azioni native Inim vanno verificati separatamente.
 
 ## Proprietà delle uscite e failover
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0-rc.8 — 8 dicembre 2026
+
+- Aggiunto Disinserito accanto a Totale e Notte nella plancia Inim amministrativa. Il servizio conferma il disinserimento dalle tre aree e rimane utilizzabile con allarme attivo.
+
+## 5.0.0-rc.7 — 8 dicembre 2026
+
+- Sincronizzazione dei setpoint Inim nella fascia ordinaria attiva, con protezione durante comandi e transizioni. Diagnostica dei valori di origine incerta.
+- Schema 6 con Notte individuale per stagione, migrazione dai globali esistenti e impostazioni Giorno e Notte per sei ambienti. La temperatura delle cinque schede Inim apre il controllo nativo.
+- Inserimenti Totale e Notte per amministratori con conferma, verifica della programmazione e riscontro delle tre aree. Disinserimento tramite InimHome o tastiera.
+
 ## 5.0.0-rc.6 — 8 dicembre 2026
 
 - Fuori casa automatico applica i setpoint Giorno con PDC confermata e surplus reale superiore alla nuova soglia regolabile. Profilo effettivo visibile in plancia, con ritorno automatico ai setpoint ridotti.

@@ -1,31 +1,62 @@
-# Registrare questa plancia YAML con require_admin: true. I pulsanti
-# conservano anche i permessi delle entità definiti in Home Assistant.
+# Registrare come plancia YAML hem-inim con require_admin: true.
 title: Scenari Inim
 views:
-- title: Scenari autorizzati
+- title: Scenari Inim
   path: scenari
   icon: mdi:shield-key-outline
   cards:
-  - type: tile
-    entity: sensor.inim_smartliving_active_scenario
-    name: Scenario confermato
+  - type: entities
+    title: Riscontro centrale
+    show_header_toggle: false
+    entities:
+    - entity: sensor.inim_smartliving_active_scenario
+      name: Scenario attivo
+    - type: simple-entity
+      entity: select.inim_smartliving_area_1_arming_mode
+      name: Tapparelle
+      tap_action:
+        action: none
+    - type: simple-entity
+      entity: select.inim_smartliving_area_2_arming_mode
+      name: Sens. Casa
+      tap_action:
+        action: none
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+    - type: button
+      name: Ins. Totale
+      icon: mdi:shield-lock-outline
+      tap_action:
+        action: perform-action
+        perform_action: hem_inim.inserisci
+        data:
+          scenario: totale
+        confirmation:
+          text: Inserire Tapparelle, Sens. Casa e Perimetrale?
+    - type: button
+      name: Ins. Notte
+      icon: mdi:shield-moon-outline
+      tap_action:
+        action: perform-action
+        perform_action: hem_inim.inserisci
+        data:
+          scenario: notte
+        confirmation:
+          text: Inserire Tapparelle e Perimetrale e disinserire Sens. Casa?
   - type: button
-    name: Ins. Totale
-    icon: mdi:shield-lock-outline
+    name: Disinserito
+    icon: mdi:shield-off-outline
     tap_action:
       action: perform-action
-      perform_action: button.press
-      target:
-        entity_id: button.inim_smartliving_scenario_0
+      perform_action: hem_inim.inserisci
+      data:
+        scenario: disinserito
       confirmation:
-        text: Attivare lo scenario Inim Ins. Totale?
-  - type: button
-    name: Ins. Notte
-    icon: mdi:shield-moon-outline
-    tap_action:
-      action: perform-action
-      perform_action: button.press
-      target:
-        entity_id: button.inim_smartliving_scenario_1
-      confirmation:
-        text: Attivare lo scenario Inim Ins. Notte?
+        text: Disinserire tutte le aree Inim?
+  - type: markdown
+    content: >-
+      Le azioni richiedono un amministratore Home Assistant. Il disinserimento
+      usa il codice configurato in Inim. In caso di rifiuto consulta il
+      messaggio dell’azione e le notifiche Home Assistant.

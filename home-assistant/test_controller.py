@@ -1,4 +1,4 @@
-import yaml, pathlib, datetime as dt, jinja2, re, copy
+import yaml, pathlib, datetime as dt, jinja2, re, copy, json
 root=pathlib.Path(__file__).resolve().parent;p=yaml.safe_load((root/'packages/ct_controller.yaml').read_text()); a=p['automation'][0]; sensors={x['default_entity_id']:x['state'] for l in p['template'] for k,v in l.items() for x in v}
 D='switch.ripostiglio_controllo_puffer_300l_circolatore_puffer';P='switch.inim_smartliving_pompa_di_calore';F='switch.inim_smartliving_abil_convettori'; fans=['switch.inim_smartliving_conv_'+x for x in ['sala','camera','cucina','cameretta','studio']];ts=['climate.inim_smartliving_thermostat_'+str(i) for i in range(1,6)]; O='input_boolean.ct_controller_override_fan';G='binary_sensor.ct_controller_guardia_termica';B='sensor.ct_puffer300_alto';N='binary_sensor.ct_controller_nessuna_richiesta';S='sensor.ct_controller_stato_profilo'; GP='input_number.ct_guardia_puffer_on';GM='input_number.ct_guardia_puffer_off';NOW=dt.datetime(2026,12,6,23,16,30,tzinfo=dt.timezone(dt.timedelta(hours=1)))
 class St:
@@ -16,7 +16,7 @@ def ffloat(v,default=0):
  try:return float(v)
  except (ValueError,TypeError):return default
 def isn(v):return ffloat(v,None) is not None
-for k,v in {'float':ffloat}.items():env.filters[k]=v
+for k,v in {'float':ffloat,'to_json':json.dumps,'from_json':json.loads}.items():env.filters[k]=v
 env.globals.update(states=st,is_state=lambda e,v:st(e)==v,state_attr=lambda e,k:st[e].attributes.get(k),has_value=lambda e:st(e) not in ['unknown','unavailable'],is_number=isn,expand=st.expand,now=lambda:NOW,as_timestamp=lambda x,default=None:x.timestamp() if isinstance(x,dt.datetime) else ffloat(x,default))
 compiled=0
 def walk(obj):
@@ -40,7 +40,7 @@ def reset():
 results=[]
 def check(name,actual,expected):
  assert actual==expected,(name,actual,expected);results.append('PASS '+name)
-cmds=a['actions'][4]['variables'];select=a['actions'][5]['variables']['cmd'];release=a['actions'][3]['if']; acquire=a['actions'][2]['if'];live=a['actions'][-1]['choose'][0]['sequence'][3]['value_template'];op=a['conditions'][0]['value_template']
+cmds=next(x['variables'] for x in a['actions'] if 'profile_cmd' in x.get('variables', {}));select=next(x['variables']['cmd'] for x in a['actions'] if 'cmd' in x.get('variables', {}));release=a['actions'][3]['if']; acquire=a['actions'][2]['if'];live=a['actions'][-1]['choose'][0]['sequence'][3]['value_template'];op=a['conditions'][0]['value_template']
 def decision():return sense('sensor.ct_controller_decisione')
 def gen():return render(cmds['output_cmd'])
 def fc():return render(cmds['fan_cmd'])
@@ -668,17 +668,174 @@ check('Estate confermata usa il proprio target Giorno', target_ingresso('Estate'
 st.change(surplus_fv,200)
 check('In Estate senza surplus torna al target ridotto di stagione', target_ingresso('Estate'), '28')
 
-# Schema 4: solo la nuova soglia viene inizializzata.
+# Migrazione incrementale dei setpoint, con lettura dei globali installati.
 migrazione = yaml.safe_load((root/'packages/hem_manutenzione.yaml').read_text())['script']['hem_configura']['sequence']
+st.set('input_number.ct_setpoint_notte', 17.5)
+st.set('input_number.ct_estate_notte', 27.5)
 st.change('input_text.hem_schema','4')
 check('Schema 4 può avviare la migrazione incrementale', render(migrazione[2]['value_template']), 'True')
-for step in migrazione:
-    if 'then' in step and 'if' in step:
-        check('Schema 4 salta gli interventi di migrazioni precedenti: '+step['if'],
-              render(step['if']), 'False')
-check('Soglia per il solo Fuori casa inizializzata a 1000 W',
-      migrazione[-2]['data']['value'], 1000)
+soglia_fv = next(step for step in migrazione if any(
+    step2.get('target', {}).get('entity_id') == 'input_number.hem_fuori_casa_fv_soglia'
+    for step2 in step.get('then', [])))
+check('Schema 4 inizializza la soglia Fuori casa', render(soglia_fv['if']), 'True')
+check('Soglia di partenza Fuori casa', soglia_fv['then'][0]['data']['value'], 1000)
 st.change('input_text.hem_schema','5')
-check('Schema 5 non riscrive la soglia personalizzata', render(migrazione[2]['value_template']), 'False')
+check('Schema 5 migra le notti', render(migrazione[2]['value_template']), 'True')
+check('Schema 5 non riscrive la soglia personalizzata', render(soglia_fv['if']), 'False')
+fonti = {k:float(render(v)) for k,v in migrazione[3]['variables'].items()}
+copia = next(step['repeat'] for step in migrazione if 'repeat' in step)
+check('La migrazione comprende il Ripostiglio', len(copia['for_each']), 6)
+for stanza in copia['for_each']:
+    for step, stagione, valore in zip(copia['sequence'], ('inverno','estate'), (17.5,27.5)):
+        item = type('Ripetizione', (), {'item': stanza})()
+        check('Destinazione notte '+stagione+' '+stanza,
+              render(step['target']['entity_id'], repeat=item), f'input_number.ct_{stagione}_notte_{stanza}')
+        check('Copia il globale effettivo '+stagione+' '+stanza,
+              float(render(step['data']['value'], **fonti)), valore)
+st.change('input_number.ct_setpoint_notte','unavailable')
+check('Migrazione sospesa se il valore sorgente è ignoto', render(migrazione[2]['value_template']), 'False')
+st.set('input_number.ct_setpoint_notte', 17.5)
+st.change('input_text.hem_schema','6')
+check('Schema 6 tutela i valori personalizzati', render(migrazione[2]['value_template']), 'False')
+
+# Sincronizzazione seriale. Il riscontro Inim non dipende dal context HA.
+sync_template = """{% from 'hem_sincronizzazione.jinja' import sincronizzazione %}
+{{ sincronizzazione('ingresso', termostato, memoria, riscontro) }}"""
+clima = ts[0]
+memoria = 'input_text.hem_sync_ingresso'
+riscontro = 'sensor.hem_sync_riscontro_ingresso'
+registro = 'input_text.ct_controller_retry_t1'
+scelta = 'input_select.hem_profilo_richiesto'
+richiesta = 'input_select.hem_modalita_richiesta'
+effettiva = 'sensor.hem_modalita_effettiva'
+ora_iniziale = NOW
+
+def sincronizzazione():
+    return json.loads(render(sync_template, termostato=clima, memoria=memoria, riscontro=riscontro))
+
+def avvia_sync(stagione='Inverno', ora=12, giorno=21, notte=18.5):
+    global NOW
+    NOW = ora_iniziale.replace(hour=ora, minute=0, second=0)
+    reset()
+    modo = 'heat' if stagione == 'Inverno' else 'cool'
+    st.set('input_text.hem_schema', '6')
+    st.set(scelta, 'Casa')
+    for entita in (richiesta, effettiva, 'input_select.modalita_climatica'):
+        st.set(entita, stagione)
+    st.set('input_boolean.hem_estate_verificata', 'on')
+    st.set('input_datetime.ct_ora_notte', '23:00:00')
+    st.set('input_datetime.ct_ora_mattina', '05:00:00')
+    st.set(riscontro, modo)
+    st.set(memoria, '')
+    suffisso = stagione.lower()
+    for i, stanza in enumerate(('ingresso','camera','cucina','cameretta','studio')):
+        for chiave, valore in ((f'{suffisso}_{stanza}', giorno), (f'{suffisso}_notte_{stanza}', notte)):
+            st.set('input_number.ct_'+chiave, valore, {'min': 12 if stagione == 'Inverno' else 20,
+                                                       'max': 25 if stagione == 'Inverno' else 30})
+        st.change(ts[i], modo)
+        st.attr(ts[i], 'temperature', notte if ora >= 23 or ora < 5 else giorno)
+    st.change(D, 'off')
+    return sincronizzazione()
+
+for stagione, ora, giorno, notte, valore, origine in (
+    ('Inverno', 12, 21, 18.5, 21.5, 'tastiera Giorno'),
+    ('Inverno', 23, 21, 18.5, 19, 'tastiera Notte'),
+    ('Estate', 12, 25, 27, 24.5, 'climate.set_temperature Giorno'),
+    ('Estate', 23, 25, 27, 26.5, 'climate.set_temperature Notte'),
+):
+    base = avvia_sync(stagione, ora, giorno, notte)
+    check(f'{stagione} · osservazione allineata', base['azione'], 'osserva')
+    st.set(memoria, base['firma'])
+    st.attr(clima, 'temperature', valore)
+    esterno = sincronizzazione()
+    check(f'{stagione} · adotta {origine}', esterno['azione'], 'adotta')
+    atteso = f'input_number.ct_{stagione.lower()}_{"notte_" if ora == 23 else ""}ingresso'
+    check(f'{stagione} · destinazione {origine}', esterno['helper'], atteso)
+    check(f'{stagione} · valore {origine}', esterno['valore'], valore)
+    check(f'{stagione} · proposta HEM lascia spazio all’adozione', prof(), 'ATTESA')
+    st.change(atteso, valore)
+    check(f'{stagione} · nessun comando dopo la persistenza', prof(), 'ATTESA')
+
+base = avvia_sync()
+st.attr(clima, 'temperature', 22)
+check('Riavvio: il primo valore divergente non viene adottato', sincronizzazione()['azione'], 'ambigua')
+st.set(memoria, base['firma'])
+st.set(riscontro, 'heat', age=1)
+check('Riconnessione tra cicli invalida la base', sincronizzazione()['azione'], 'ambigua')
+st.set(riscontro, 'Sospeso', age=1)
+st.change(clima, 'unavailable')
+check('Riconnessione: feedback non disponibile escluso', sincronizzazione()['azione'], 'sospesa')
+st.set(riscontro, 'heat', age=1)
+st.change(clima, 'heat')
+check('Riconnessione: prima lettura valida divergente esclusa', sincronizzazione()['azione'], 'ambigua')
+
+base = avvia_sync()
+st.set(memoria, base['firma'])
+st.set(registro, clima+'|temperature|21.0;'+str(int(NOW.timestamp()))+';1', age=1)
+check('Conferma HEM pendente non adottata', sincronizzazione()['azione'], 'sospesa')
+st.attr(clima, 'temperature', 22)
+check('Modifica simultanea a scrittura HEM: origine ambigua', sincronizzazione()['azione'], 'ambigua')
+st.set(registro, '', age=1)
+check('Feedback tardivo dopo la conferma non modifica il profilo', sincronizzazione()['azione'], 'ambigua')
+st.set('input_number.ct_inverno_ingresso', 22.5, {'min': 15, 'max': 25}, age=0)
+check('Impostazione HEM attiva prevale sul feedback simultaneo', sincronizzazione()['azione'], 'ambigua')
+
+base = avvia_sync()
+st.set(memoria, base['firma'])
+st.set('input_number.ct_inverno_notte_ingresso', 17.5, {'min': 12, 'max': 25}, age=0)
+check('Modificare Notte durante Giorno non riscrive il climate', prof(), 'ATTESA')
+st.attr(clima, 'temperature', 22)
+check('Modificare un helper inattivo non disarma la fascia corrente', sincronizzazione()['azione'], 'adotta')
+
+for inizio, fine, valore, fascia_attesa in ((22, 23, 19, 'notte_'), (4, 5, 21.5, '')):
+    base = avvia_sync(ora=inizio)
+    st.set(memoria, base['firma'])
+    NOW = NOW.replace(hour=fine)
+    st.attr(clima, 'temperature', valore)
+    check(f'Alle {fine:02}:00 non adotta una modifica coincidente', sincronizzazione()['azione'], 'ambigua')
+    check(f'Alle {fine:02}:00 ricalcola l’helper della fascia',
+          sincronizzazione()['helper'], 'input_number.ct_inverno_'+fascia_attesa+'ingresso')
+
+base = avvia_sync(ora=23)
+st.set(memoria, base['firma'])
+st.set('input_text.hem_boost_ingresso', f'Inverno|{int(NOW.timestamp())+120}', age=1)
+st.attr(clima, 'temperature', 25)
+check('Boost non modifica il target ordinario', sincronizzazione()['azione'], 'ambigua')
+NOW += dt.timedelta(minutes=3)
+check('Termine Boost scarta il valore Boost come input esterno', sincronizzazione()['azione'], 'ambigua')
+check('Termine Boost riallinea alla Notte individuale', prof(), clima+'|temperature|18.5')
+for blocco, stato in ((O,'on'),(G,'on'),(richiesta,'Estate'),(effettiva,'Transizione Estate'),
+                      (scelta,'Assente'),(scelta,'Vacanza'),(richiesta,'OFF'),(richiesta,'Solo ACS')):
+    base = avvia_sync()
+    st.set(memoria, base['firma'])
+    st.set(blocco, stato, age=0)
+    st.attr(clima, 'temperature', 22)
+    check(f'Sincronizzazione sospesa con {blocco} = {stato}', sincronizzazione()['azione'], 'ambigua')
+base = avvia_sync()
+st.set(memoria, base['firma'])
+st.set(O, 'off', age=1)
+st.attr(clima, 'temperature', 22)
+check('Riconsegna dopo dissipazione invalida la base precedente', sincronizzazione()['azione'], 'ambigua')
+st.set(clima, 'cool', st[clima].attributes, age=1)
+check('Cambio nativo heat/cool comporta riallineamento stagionale', prof(), clima+'|state|heat')
+st.change(clima, 'heat')
+st.attr(clima, 'preset_mode', 'auto')
+check('Cambio nativo preset comporta ritorno a manual', prof(), clima+'|preset_mode|manual')
+NOW = ora_iniziale
+
+plancia = (root/'plancia-hem.yaml').read_text()
+check('Cinque controlli nativi attivi nelle dieci etichette temperatura e setpoint',
+      len(re.findall(r'action: more-info\n +entity: climate\.inim_smartliving_thermostat_[1-5]\b', plancia)), 10)
+check('Nessuna entità climate ipotizzata per Ripostiglio', 'climate.inim_smartliving_thermostat_6' in plancia, False)
+mappa_sync = "{% from 'hem_mappa.jinja' import stanze_termostati %}{% set m = namespace(valori={}) %}{% set _ = stanze_termostati(m) %}{{ m.valori.keys()|list }}"
+check('Ripostiglio escluso dalla sincronizzazione e dai comandi clima', 'stanzino' in render(mappa_sync), False)
+check('La plancia amministrativa sostituisce la sottovista informativa', '/hem-inim/scenari' in plancia and 'path: scenari-inim' not in plancia, True)
+admin_ui = (root/'opzionali/plancia-inim-admin.yaml').read_text()
+check('Tre scenari mediati dal backend', admin_ui.count('perform_action: hem_inim.inserisci'), 3)
+check('Il disinserimento è disponibile soltanto nella plancia amministrativa',
+      'scenario: disinserito' in admin_ui and 'scenario: disinserito' not in plancia, True)
+check('I pulsanti Inim richiedono conferma esplicita', admin_ui.count('confirmation:'), 3)
+check('Nessun comando diretto di disinserimento o Blocco GAS nelle plance HEM',
+      any(pattern in plancia+admin_ui for pattern in ('alarm_control_panel.alarm_disarm','button.inim_smartliving_scenario_2','Blocco GAS')), False)
 
 text=f'{len(results)} casi Jinja simulati PASS; {compiled} template compilati (inclusi dashboard).\n'+'\n'.join(results)+'\nLimiti: ambiente Jinja simulato; nessun avvio HA Core o comando su hardware.\n';print(text, end="")

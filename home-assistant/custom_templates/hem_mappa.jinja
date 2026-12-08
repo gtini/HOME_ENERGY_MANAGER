@@ -26,3 +26,13 @@
     'switch.inim_smartliving_conv_studio': 'climate.inim_smartliving_thermostat_5'
   } %}
 {%- endmacro %}
+
+{% macro stanze_termostati(mappa) -%}
+  {% set fan = namespace(valori={}) %}
+  {% set _ = fancoil_mappa(fan) %}
+  {% for rele, termostato in fan.valori.items() %}
+    {% set ambiente = rele.split('_')[-1] %}
+    {% set stanza = 'ingresso' if ambiente == 'sala' else ambiente %}
+    {% set mappa.valori = dict(mappa.valori, **{stanza: termostato}) %}
+  {% endfor %}
+{%- endmacro %}
